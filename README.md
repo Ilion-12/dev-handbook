@@ -2,14 +2,26 @@
 
 A personal, practical developer quick-reference handbook covering everyday engineering workflows, CLI tools, web development patterns, databases, testing, and CI/CD.
 
-## Contents
+## Guides
 
-*(Guides and templates are added incrementally via pull requests.)*
+- [Git Essentials & Branching Cheatsheet](docs/git-cheatsheet.md)
+- [GitHub CLI (`gh`) Daily Workflows](docs/github-cli-guide.md)
+- [Windows PowerShell Developer Quick Reference](docs/powershell-reference.md)
+- [GitHub-Flavored Markdown Reference](docs/markdown-reference.md)
+- [TypeScript Practical Patterns](docs/typescript-patterns.md)
+- [React & Next.js Engineering Checklist](docs/nextjs-checklist.md)
+- [PostgreSQL & Supabase Quick Reference](docs/postgres-cheatsheet.md)
+- [REST API Design Guide](docs/rest-api-design.md)
+- [Web Security & HTTP Headers Checklist](docs/web-security-headers.md)
+- [Docker Workflow Cheatsheet](docs/docker-cheatsheet.md)
+- [Automated Testing Strategy](docs/testing-strategy.md)
+- [GitHub Actions CI/CD Patterns](docs/github-actions-ci.md)
+- [Conventional Commits & Semantic Versioning](docs/conventional-commits.md)
+- [Pull Request & Code Review Checklist](docs/code-review-checklist.md)
 
-## Purpose
+## Contributing
 
-- Keep concise, battle-tested references in one searchable repository.
-- Practice clean Git branching, Conventional Commits, pull request workflows, and documentation standards.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
