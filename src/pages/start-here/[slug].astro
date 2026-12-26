@@ -47,8 +47,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
         extraBadge={entry.data.track !== 'core' ? `${entry.data.track.toUpperCase()} Track` : undefined}
       />
 
-      <div class="card" style="margin-bottom: 1.25rem; background: var(--bg-elevated);">
-        <p style="margin-bottom: 0.45rem;"><strong>Goal:</strong> {entry.data.goal}</p>
+      <div class="editorial-note">
+        <p style="margin-bottom: 0.4rem;"><strong>Goal:</strong> {entry.data.goal}</p>
         <p style="margin-bottom: 0;">
           <strong>Prerequisites:</strong>{' '}
           {entry.data.prerequisites.length > 0 ? entry.data.prerequisites.join(' · ') : 'None — start right here.'}
@@ -59,9 +59,9 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 
       {
         entry.data.nextLesson && (
-          <div class="card" style="margin-top: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
+          <div class="completion-footer">
             <div>
-              <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);">
+              <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);">
                 Next Step
               </div>
               <div style="font-weight: 700; font-size: 1.02rem;">{entry.data.nextLesson.title}</div>

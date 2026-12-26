@@ -12,10 +12,11 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const allDocs = (await getCollection('reference')).sort((a, b) => a.data.order - b.data.order);
 const title = entry.data.title || extractMarkdownTitle(entry.body, entry.id);
 const description = entry.data.description || `Developer reference guide for ${title}.`;
+const tocHeadings = headings.filter((h) => h.depth === 2);
 ---
 
 <HandbookLayout
@@ -43,8 +44,8 @@ const description = entry.data.description || `Developer reference guide for ${t
         <span class={stageBadgeClass(entry.data.stage)}>{entry.data.stage}</span>
         <span class="badge badge-meta">{entry.data.category}</span>
         <a
-          class="badge badge-meta"
-          style="text-decoration: none; margin-left: auto;"
+          class="text-link"
+          style="font-size: 0.84rem; margin-left: auto;"
           href={`https://github.com/Ilion-12/dev-handbook/blob/main/docs/${entry.id}.md`}
           target="_blank"
           rel="noreferrer"
@@ -59,8 +60,23 @@ const description = entry.data.description || `Developer reference guide for ${t
     <aside aria-label="Reference navigation">
       <div class="sidebar-card">
         {
+          tocHeadings.length >= 3 && (
+            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+              <h3>On this page</h3>
+              <ul class="sidebar-list">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
           entry.data.relatedLessons.length > 0 && (
-            <div style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
               <h3>Related Lessons</h3>
               <ul class="sidebar-list">
                 {entry.data.relatedLessons.map((rel) => (

@@ -43,13 +43,14 @@ const paths = [
   section="start-here"
 >
   <div class="continue-banner" data-continue-banner data-visible="false">
-    <div>
-      <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);" data-continue-section>
-        Continue learning
-      </div>
-      <div style="font-weight: 700;" data-continue-title></div>
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem; min-width: 0;">
+      <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);" data-continue-section>
+        Continue reading
+      </span>
+      <a class="text-link" data-continue-link href="/start-here/setup-and-terminal" style="overflow-wrap: anywhere;">
+        <span data-continue-title>Resume last lesson</span> →
+      </a>
     </div>
-    <a class="btn btn-primary" data-continue-link href="/start-here/setup-and-terminal">Continue →</a>
   </div>
 
   <h1>Start Here</h1>
