@@ -1,4 +1,27 @@
+---
+title: "Web Security & HTTP Headers Checklist"
+description: "Core defensive HTTP headers, secure session cookie flags, and secrets hygiene before shipping any web app."
+category: "Data & Backend"
+stage: "Learn Next"
+order: 9
+relatedLessons:
+  - title: "6. Ship a Project: README, Previews & Launch Checks"
+    href: "/start-here/ship-a-project"
+  - title: "AI for Developers: Verification & Privacy"
+    href: "/ai/verification-and-tools"
+keywords:
+  - security
+  - headers
+  - csp
+  - cookies
+  - secrets
+  - env
+  - https
+---
+
 # Web Security & HTTP Headers Checklist
+
+Related lessons: [6. Ship a Project](/start-here/ship-a-project) · [AI Verification & Privacy](/ai/verification-and-tools)
 
 ## Core Response Headers
 
@@ -15,5 +38,5 @@
 
 ## Secrets Hygiene
 
-- Never commit `.env` files, API keys, or service-role tokens.
-- Rotate credentials immediately if exposed in logs or version history.
+- Never commit `.env` files, API keys, or service-role tokens to Git.
+- Rotate credentials immediately if exposed in logs, screenshots, AI chats, or Git history.

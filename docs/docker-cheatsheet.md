@@ -1,4 +1,23 @@
+---
+title: "Docker Workflow Cheatsheet"
+description: "Build images, manage Docker Compose stacks, inspect running containers, and clean up safely without deleting needed volumes."
+category: "Testing, Containers & CI/CD"
+stage: "Explore Later"
+order: 10
+relatedLessons:
+  - title: "6. Ship a Project: README, Previews & Launch Checks"
+    href: "/start-here/ship-a-project"
+keywords:
+  - docker
+  - container
+  - compose
+  - image
+  - volume
+---
+
 # Docker Workflow Cheatsheet
+
+Related lesson: [6. Ship a Project](/start-here/ship-a-project)
 
 ## Build & Run
 
@@ -12,8 +31,12 @@ docker run --rm -p 3000:3000 --env-file .env my-app:local
 ```bash
 docker compose up -d --build
 docker compose logs -f
-docker compose down -v
+docker compose down
 ```
+
+> **Warning — Destructive Docker Commands:**
+> - `docker compose down -v` **deletes named volumes** (including local database data inside Docker). Use `docker compose down` without `-v` when you want to keep your local database.
+> - `docker system prune -f` deletes all stopped containers, unused networks, and dangling images immediately without confirmation.
 
 ## Inspection & Cleanup
 

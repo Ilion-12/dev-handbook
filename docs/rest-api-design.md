@@ -1,9 +1,31 @@
+---
+title: "REST API Design Guide"
+description: "Resource naming conventions, HTTP status codes, and cursor pagination patterns for clean web APIs."
+category: "Data & Backend"
+stage: "Learn Next"
+order: 8
+relatedLessons:
+  - title: "5. Web Fundamentals: HTML, CSS, DevTools & Fetch"
+    href: "/start-here/web-fundamentals"
+  - title: "7. Explore Later: TypeScript, Frameworks, SQL & Backends"
+    href: "/start-here/next-steps-stack"
+keywords:
+  - rest
+  - api
+  - http
+  - status codes
+  - pagination
+  - json
+---
+
 # REST API Design Guide
+
+Related lessons: [5. Web Fundamentals](/start-here/web-fundamentals) · [7. Explore Later](/start-here/next-steps-stack)
 
 ## Resource Naming
 
 - Use plural nouns for collections: `/api/v1/projects`, `/api/v1/projects/:id/tasks`.
-- Use HTTP verbs for actions instead of verbs in URLs.
+- Use HTTP verbs (`GET`, `POST`, `PATCH`, `DELETE`) for actions instead of putting verbs in URLs.
 
 ## Common Status Codes
 

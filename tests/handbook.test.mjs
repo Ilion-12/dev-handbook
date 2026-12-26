@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { addTask, toggleTask, deleteTask, filterTasks, summarizePlan } from '../examples/study-planner/planner-core.mjs';
+
+test('Preserved docs/*.md reference files exist as single source of truth', () => {
+  const expectedDocs = [
+    'git-cheatsheet.md',
+    'github-cli-guide.md',
+    'powershell-reference.md',
+    'markdown-reference.md',
+    'typescript-patterns.md',
+    'nextjs-checklist.md',
+    'postgres-cheatsheet.md',
+    'rest-api-design.md',
+    'web-security-headers.md',
+    'docker-cheatsheet.md',
+    'testing-strategy.md',
+    'github-actions-ci.md',
+    'conventional-commits.md',
+    'code-review-checklist.md',
+    'curriculum-notes.md',
+  ];
+
+  for (const file of expectedDocs) {
+    const full = path.resolve('docs', file);
+    assert.equal(fs.existsSync(full), true, `Missing docs/${file}`);
+  }
+});
+
+test('AI for Developers includes the required verbatim one-hint prompt pattern', () => {
+  const aiPage = fs.readFileSync(path.resolve('src/pages/ai/index.astro'), 'utf8');
+  assert.ok(
+    aiPage.includes(
+      'Give me one hint. Tell me what file or line to inspect and what I should observe. Wait for my attempt before showing a fix.'
+    ),
+    'Missing required verbatim hint prompt pattern in AI for Developers page'
+  );
+});
+
+test('Study Planner pure core helpers work and validate input', () => {
+  let tasks = addTask([], { title: 'Learn DevTools Network tab', subject: 'Web', minutes: 25 });
+  tasks = addTask(tasks, { title: 'Write Python unittest', subject: 'Python', minutes: 35 });
+
+  assert.equal(tasks.length, 2);
+  tasks = toggleTask(tasks, tasks[0].id);
+
+  const active = filterTasks(tasks, 'active');
+  const completed = filterTasks(tasks, 'completed');
+  assert.equal(active.length, 1);
+  assert.equal(completed.length, 1);
+
+  const summary = summarizePlan(tasks);
+  assert.equal(summary.totalMinutes, 60);
+  assert.equal(summary.completedMinutes, 35);
+
+  tasks = deleteTask(tasks, tasks[0].id);
+  assert.equal(tasks.length, 1);
+});

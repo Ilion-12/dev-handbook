@@ -1,4 +1,23 @@
+---
+title: "Conventional Commits & Semantic Versioning"
+description: "Clear commit prefixes and Semantic Versioning rules so your repository history stays readable."
+category: "Documentation & Workflow"
+stage: "Learn Next"
+order: 13
+relatedLessons:
+  - title: "3. Git & GitHub: Commits, Pulls & Pull Requests"
+    href: "/start-here/git-and-github"
+keywords:
+  - conventional commits
+  - semver
+  - commit message
+  - versioning
+  - git
+---
+
 # Conventional Commits & Semantic Versioning
+
+Related lesson: [3. Git & GitHub](/start-here/git-and-github)
 
 ## Format
 
