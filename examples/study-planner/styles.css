@@ -1,0 +1,124 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #faf8f4;
+  color: #182026;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.subtitle {
+  color: #4b5563;
+  margin-top: 0;
+}
+
+.summary-bar {
+  background: #e6f3f1;
+  border: 1px solid #b7dfd9;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #dfd8cb;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+input {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c6bca9;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.btn-primary {
+  align-self: flex-start;
+  background: #0f5c57;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-msg {
+  color: #9f1d22;
+  font-weight: 600;
+  margin: 0;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.filters button {
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #c6bca9;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.filters button[aria-pressed='true'] {
+  background: #0f5c57;
+  color: #fff;
+  border-color: #0f5c57;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid #dfd8cb;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+}
+
+.task-item.done .task-title {
+  text-decoration: line-through;
+  color: #6b7280;
+}
+
+.empty {
+  color: #5a6672;
+  font-style: italic;
+}

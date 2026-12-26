@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alex Rivera — Student Developer Portfolio</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="#top">Alex Rivera</a>
+        <nav aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="eyebrow">Computer Science Student · Self-Taught Web Builder</p>
+        <h1 id="hero-heading">I build small, dependable tools and document how they work.</h1>
+        <p class="lead">
+          Focused on semantic HTML, accessible interfaces, Python automation, and learning through real shipped projects.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#projects">View Projects</a>
+          <a class="btn" href="#contact">Get in Touch</a>
+        </div>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Selected Projects</h2>
+        <div class="project-grid">
+          <article class="card">
+            <p class="tag">Python 3 · CLI</p>
+            <h3>Expense Summary CLI</h3>
+            <p>
+              Parses CSV spending logs with <code>Decimal</code> arithmetic, flags invalid rows instead of crashing,
+              and prints a ranked category breakdown.
+            </p>
+            <p class="note"><strong>Key decision:</strong> Separated pure summary logic from CLI printing so unit tests run cleanly.</p>
+          </article>
+
+          <article class="card">
+            <p class="tag">HTML · CSS · JavaScript</p>
+            <h3>Offline Study Planner</h3>
+            <p>
+              Tracks study tasks, durations, and filter views directly in the browser using versioned
+              <code>localStorage</code> persistence.
+            </p>
+            <p class="note"><strong>Key decision:</strong> Rendered user text with <code>textContent</code> to avoid HTML injection bugs.</p>
+          </article>
+
+          <article class="card">
+            <p class="tag">Semantic HTML · CSS Grid</p>
+            <h3>Responsive Student Portfolio</h3>
+            <p>
+              Zero-dependency portfolio engineered for keyboard navigation, high readability contrast, and clean mobile layouts.
+            </p>
+            <p class="note"><strong>Key decision:</strong> Used CSS Grid <code>auto-fit</code> instead of fragile fixed breakpoints.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills" class="section" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Toolkit &amp; Current Focus</h2>
+        <ul class="pill-list">
+          <li>Semantic HTML5</li>
+          <li>Responsive CSS Grid &amp; Flexbox</li>
+          <li>JavaScript (ES2023)</li>
+          <li>Python 3 &amp; unittest</li>
+          <li>Git &amp; GitHub PRs</li>
+          <li>DevTools Debugging</li>
+        </ul>
+      </section>
+
+      <section id="contact" class="section" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact</h2>
+        <p>Open to internships, study groups, and open-source collaboration.</p>
+        <p>
+          <a href="mailto:alex@example.com">alex@example.com</a> ·
+          <a href="https://github.com/Ilion-12/dev-handbook" target="_blank" rel="noreferrer">GitHub</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Built with plain HTML &amp; CSS. Verified at 375px mobile and via keyboard navigation.</p>
+      </div>
+    </footer>
+  </body>
+</html>

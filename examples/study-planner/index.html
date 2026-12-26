@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Planner — Local Browser App</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Study Planner</h1>
+      <p class="subtitle">Plan study sessions and track progress — saved automatically on this device.</p>
+
+      <section class="summary-bar" id="summary-bar" aria-live="polite"></section>
+
+      <form id="task-form" class="card" novalidate>
+        <div class="field">
+          <label for="title-input">Study task</label>
+          <input id="title-input" name="title" type="text" placeholder="e.g. Practice Python dictionaries" required />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="subject-input">Subject</label>
+            <input id="subject-input" name="subject" type="text" placeholder="Python" />
+          </div>
+          <div class="field">
+            <label for="minutes-input">Minutes</label>
+            <input id="minutes-input" name="minutes" type="number" min="5" max="480" value="30" required />
+          </div>
+        </div>
+        <p id="form-error" class="error-msg" role="alert" hidden></p>
+        <button type="submit" class="btn-primary">Add Session</button>
+      </form>
+
+      <div class="filters" role="group" aria-label="Filter study sessions">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="active" aria-pressed="false">Active</button>
+        <button type="button" data-filter="completed" aria-pressed="false">Completed</button>
+      </div>
+
+      <ul id="task-list" class="task-list"></ul>
+      <p id="empty-state" class="empty" hidden>No study sessions in this view yet.</p>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
