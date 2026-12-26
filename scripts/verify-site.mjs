@@ -77,6 +77,10 @@ const requiredPhrases = [
   'the page is blank',
   'git push rejected',
   'works locally but fails on vercel',
+  'psgc',
+  'pglite',
+  'mailpit',
+  'vercel hobby',
 ];
 
 const missingPhrases = requiredPhrases.filter((p) => !allText.includes(p));
