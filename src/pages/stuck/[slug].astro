@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
-import LessonMetaBar from '../../components/LessonMetaBar.astro';
 
 export async function getStaticPaths() {
   const guides = await getCollection('stuck');
@@ -12,9 +11,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const allGuides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.data.order);
 const lessonId = `stuck/${entry.id}`;
+const tocHeadings = headings.filter((h) => h.depth === 2);
 ---
 
 <HandbookLayout
@@ -39,31 +39,64 @@ const lessonId = `stuck/${entry.id}`;
   <div class="article-layout">
     <article class="prose">
       <h1>{entry.data.title}</h1>
-      <LessonMetaBar lessonId={lessonId} extraBadge={entry.data.category} />
+      <div class="meta-row">
+        <span class="badge badge-meta">{entry.data.category}</span>
+      </div>
+
+      <Content />
 
       {
         entry.data.errorPhrases.length > 0 && (
-          <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-muted);">
-            <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 0.4rem;">
-              Common error messages this guide covers
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-              {entry.data.errorPhrases.map((phrase) => (
+          <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-muted);">
+            <strong>Also matches:</strong>{' '}
+            {entry.data.errorPhrases.map((phrase, idx) => (
+              <>
                 <code>{phrase}</code>
-              ))}
-            </div>
+                {idx < entry.data.errorPhrases.length - 1 ? ' · ' : ''}
+              </>
+            ))}
           </div>
         )
       }
 
-      <Content />
+      <div class="completion-footer">
+        <span class="progress-note">Fixed it? Progress is saved locally in this browser.</span>
+        <button
+          type="button"
+          class="btn btn-sm btn-complete"
+          data-complete-toggle={lessonId}
+          data-completed="false"
+          aria-pressed="false"
+        >
+          Mark lesson complete
+        </button>
+      </div>
     </article>
 
-    <aside aria-label="Troubleshooting guides">
+    <aside aria-label="Troubleshooting navigation">
       <div class="sidebar-card">
+        {
+          tocHeadings.length >= 3 && (
+            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+              <h3>On this page</h3>
+              <ul class="sidebar-list">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
         <h3>I'm Stuck Guides</h3>
         <ul class="sidebar-list">
-          <li><a href="/stuck/debugging-lab" style="font-weight: 700; color: var(--amber);">★ Interactive Debugging Lab</a></li>
+          <li>
+            <a href="/stuck/debugging-lab" style="font-weight: 700; color: var(--amber);">
+              ★ Interactive Debugging Lab (10 min)
+            </a>
+          </li>
           {
             allGuides.map((item) => (
               <li>

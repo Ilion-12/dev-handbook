@@ -4,7 +4,7 @@ import '../styles/global.css';
 export interface Props {
   title: string;
   description: string;
-  section?: 'home' | 'start-here' | 'projects' | 'stuck' | 'reference' | 'ai';
+  section?: 'home' | 'start-here' | 'projects' | 'stuck' | 'free-tools' | 'reference' | 'ai';
   trackLesson?: {
     id: string;
     title: string;
@@ -20,6 +20,7 @@ const navItems = [
   { id: 'start-here', label: 'Start Here', href: '/start-here' },
   { id: 'projects', label: 'Projects', href: '/projects' },
   { id: 'stuck', label: "I'm Stuck", href: '/stuck' },
+  { id: 'free-tools', label: 'Free Tools', href: '/free-tools' },
   { id: 'reference', label: 'Reference', href: '/reference' },
   { id: 'ai', label: 'AI for Developers', href: '/ai' },
 ] as const;
@@ -34,25 +35,20 @@ const navItems = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
   </head>
-  <body
-    data-track-lesson={trackLesson ? JSON.stringify(trackLesson) : undefined}
-  >
+  <body data-track-lesson={trackLesson ? JSON.stringify(trackLesson) : undefined}>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">
-          <img class="brand-mark" src="/favicon.svg" alt="" width="28" height="28" />
+          <img class="brand-mark" src="/favicon.svg" alt="" width="26" height="26" />
           <span>Dev Handbook</span>
         </a>
 
         <nav class="primary-nav" aria-label="Main navigation">
           {
             navItems.map((item) => (
-              <a
-                href={item.href}
-                aria-current={section === item.id ? 'page' : undefined}
-              >
+              <a href={item.href} aria-current={section === item.id ? 'page' : undefined}>
                 {item.label}
               </a>
             ))
@@ -87,10 +83,7 @@ const navItems = [
         <nav aria-label="Mobile navigation">
           {
             navItems.map((item) => (
-              <a
-                href={item.href}
-                aria-current={section === item.id ? 'page' : undefined}
-              >
+              <a href={item.href} aria-current={section === item.id ? 'page' : undefined}>
                 {item.label}
               </a>
             ))
@@ -108,11 +101,12 @@ const navItems = [
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <strong>Dev Handbook</strong> — Open handbook for learning, debugging, and shipping software.
+          <strong>Dev Handbook</strong> — Practical handbook for learning, debugging, and shipping software.
         </div>
         <div class="footer-links">
           <a href="/start-here">Start Here</a>
           <a href="/stuck">I'm Stuck</a>
+          <a href="/free-tools">Free Tools</a>
           <a href="/reference/curriculum-notes">Curriculum Notes</a>
           <a href="https://github.com/Ilion-12/dev-handbook" target="_blank" rel="noreferrer">GitHub Repo</a>
         </div>
@@ -122,20 +116,20 @@ const navItems = [
     <dialog class="search-modal" id="search-modal" aria-label="Search Dev Handbook">
       <div class="search-panel">
         <div class="search-input-row">
-          <label for="global-search-input" class="skip-link">Search lessons, reference topics, and error messages</label>
+          <label for="global-search-input" class="skip-link">Search lessons, free tools, reference topics, and error messages</label>
           <input
             id="global-search-input"
             type="search"
-            placeholder="Search lessons, commands, or errors (e.g. command not found, git push rejected)..."
+            placeholder="Search lessons, free tools, commands, or errors (e.g. command not found, PSGC)..."
             autocomplete="off"
           />
-          <button type="button" class="btn" id="close-search-btn" aria-label="Close search">
+          <button type="button" class="btn btn-sm" id="close-search-btn" aria-label="Close search">
             Esc
           </button>
         </div>
         <div class="search-results" id="global-search-results" role="region" aria-live="polite">
           <p style="padding: 0.75rem; color: var(--ink-muted); margin: 0;">
-            Try searching: <strong>command not found</strong>, <strong>localhost</strong>, <strong>git</strong>, <strong>Python</strong>, or <strong>Vercel</strong>.
+            Try searching: <strong>command not found</strong>, <strong>PSGC</strong>, <strong>Supabase</strong>, <strong>git</strong>, or <strong>Vercel</strong>.
           </p>
         </div>
       </div>
@@ -204,14 +198,13 @@ const navItems = [
               const sectionEl = banner.querySelector('[data-continue-section]');
               const linkEl = banner.querySelector('[data-continue-link]');
               if (titleEl) titleEl.textContent = state.lastVisited.title;
-              if (sectionEl) sectionEl.textContent = state.lastVisited.sectionLabel || 'Continue learning';
+              if (sectionEl) sectionEl.textContent = state.lastVisited.sectionLabel || 'Continue reading';
               if (linkEl) linkEl.setAttribute('href', state.lastVisited.url);
               banner.setAttribute('data-visible', 'true');
             }
           });
         }
 
-        // Record current lesson visit
         const trackRaw = document.body.getAttribute('data-track-lesson');
         if (trackRaw) {
           try {
@@ -230,7 +223,6 @@ const navItems = [
           }
         }
 
-        // Wire completion buttons
         document.addEventListener('click', (event) => {
           const btn = event.target instanceof Element ? event.target.closest('[data-complete-toggle]') : null;
           if (!btn) return;
@@ -249,7 +241,6 @@ const navItems = [
 
         syncProgressUI();
 
-        // Mobile drawer
         const menuBtn = document.getElementById('mobile-menu-btn');
         const drawer = document.getElementById('mobile-drawer');
         if (menuBtn && drawer) {
@@ -260,7 +251,6 @@ const navItems = [
           });
         }
 
-        // Copy buttons for code blocks
         document.querySelectorAll('.prose pre').forEach((pre) => {
           if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
           const wrapper = document.createElement('div');
@@ -288,7 +278,6 @@ const navItems = [
           wrapper.appendChild(copyBtn);
         });
 
-        // Copy buttons for prompt cards
         document.addEventListener('click', async (event) => {
           const btn = event.target instanceof Element ? event.target.closest('[data-copy-prompt]') : null;
           if (!btn) return;
@@ -303,7 +292,6 @@ const navItems = [
           }
         });
 
-        // Global Search Modal
         const modal = document.getElementById('search-modal');
         const openBtn = document.getElementById('open-search-btn');
         const closeBtn = document.getElementById('close-search-btn');
@@ -356,7 +344,9 @@ const navItems = [
           const cleaned = query.trim().toLowerCase();
           const data = await loadIndex();
           if (!cleaned) {
-            const featured = data.filter((d) => d.section === "I'm Stuck" || d.section === 'Start Here').slice(0, 6);
+            const featured = data
+              .filter((d) => d.section === "I'm Stuck" || d.section === 'Start Here' || d.id === 'free-tools')
+              .slice(0, 6);
             resultsEl.innerHTML = featured
               .map(
                 (item) => `
@@ -382,7 +372,7 @@ const navItems = [
             resultsEl.innerHTML = `
               <div style="padding: 1rem; color: var(--ink-secondary);">
                 <p style="margin: 0 0 0.5rem;">No direct matches for <strong>${escapeHtml(query)}</strong>.</p>
-                <p style="margin: 0;">Try browsing <a href="/stuck">I'm Stuck</a> for common errors or <a href="/reference">Reference</a> for commands.</p>
+                <p style="margin: 0;">Try <a href="/stuck">I'm Stuck</a> for errors, <a href="/free-tools">Free Tools</a> for services, or <a href="/reference">Reference</a> for commands.</p>
               </div>
             `;
             return;
