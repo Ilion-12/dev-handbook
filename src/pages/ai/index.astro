@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { stageBadgeClass } from '../../lib/stage';
+
+const guides = (await getCollection('ai')).sort((a, b) => a.data.order - b.data.order);
+
+const prompts = [
+  {
+    name: 'Ask for One Hint (Learning Mode)',
+    when: 'Use when you are stuck on a bug or exercise and want to solve it yourself.',
+    text: 'Give me one hint. Tell me what file or line to inspect and what I should observe. Wait for my attempt before showing a fix.',
+  },
+  {
+    name: 'Explain an Error Message',
+    when: 'Use when a traceback or compiler error uses unfamiliar words.',
+    text: 'Explain this error message in plain English. Tell me what the error type means, what line triggered it, and list two likely causes to check first. Do not rewrite my whole file.\n\nError:\n[PASTE SANITIZED ERROR HERE]\n\nRelevant lines:\n[PASTE 10-20 LINES WITHOUT SECRETS]',
+  },
+  {
+    name: 'Plan a Small Change',
+    when: 'Use before editing code so you stay in control of the architecture.',
+    text: 'I want to add [SMALL FEATURE] to this project. List the smallest set of files to change, one edge case to watch for, and how to test the result manually. Wait for my approval before writing code.',
+  },
+  {
+    name: 'Review a Git Diff',
+    when: 'Use before opening a pull request or committing an AI-assisted edit.',
+    text: 'Review this git diff for bugs, unhandled edge cases, security issues, and unnecessary changes. Group findings by Must Fix vs Optional. Keep feedback concise.\n\n[PASTE git diff OUTPUT WITH SECRETS REMOVED]',
+  },
+];
+---
+
+<HandbookLayout
+  title="AI for Developers"
+  description="Practical prompts, a worked example, verification habits, and safety rules for using AI to learn and ship reliable software."
+  section="ai"
+>
+  <h1>AI for Developers</h1>
+  <p class="lead">
+    AI can speed up learning and debugging — or quietly break code you do not understand yet. Use these copyable
+    prompts, verification habits, and rules to stay the engineer in charge.
+  </p>
+
+  <section style="margin: 1.75rem 0 2.25rem;">
+    <h2 style="margin-top: 0;">Copyable Prompt Patterns</h2>
+    <div class="grid-2">
+      {
+        prompts.map((p) => (
+          <div class="card" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div>
+              <h3 style="margin: 0 0 0.25rem;">{p.name}</h3>
+              <p style="margin: 0; font-size: 0.9rem; color: var(--ink-secondary);">{p.when}</p>
+            </div>
+            <pre style="margin: 0; background: var(--bg-code); color: #e6edf3; padding: 0.85rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.84rem; white-space: pre-wrap; overflow-x: auto;">{p.text}</pre>
+            <div>
+              <button type="button" class="btn btn-primary" data-copy-prompt={p.text}>
+                Copy prompt
+              </button>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section style="margin-bottom: 2.25rem;">
+    <h2>Guides &amp; Worked Examples</h2>
+    <div class="grid-2" style="margin-top: 1rem;">
+      {
+        guides.map((guide) => (
+          <a
+            class="card card-link"
+            href={`/ai/${guide.id}`}
+            data-lesson-card={`ai/${guide.id}`}
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+              <span class={stageBadgeClass(guide.data.stage)}>{guide.data.stage}</span>
+              <span class="lesson-done-pill">✓ Done</span>
+            </div>
+            <h3>{guide.data.title}</h3>
+            <p>{guide.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="card" style="border-left: 4px solid var(--danger); background: var(--danger-soft);">
+    <h2 style="margin-top: 0; font-size: 1.3rem;">Non-Negotiable Verification &amp; Privacy Checklist</h2>
+    <ul style="margin-bottom: 0;">
+      <li><strong>Scrub secrets before pasting:</strong> Never share <code>.env</code> files, API keys, database URLs, JWTs, or private user data. Replace sensitive values with placeholders like <code>REDACTED_KEY</code>.</li>
+      <li><strong>Verify APIs against official docs:</strong> Models sometimes invent flags, outdated package methods, or deprecated syntax. Check primary docs before adopting an unfamiliar API.</li>
+      <li><strong>Review every changed file:</strong> Run <code>git diff</code> after accepting suggestions so you catch deleted code, wrong imports, or unintended config edits.</li>
+      <li><strong>Run the code and tests:</strong> Never treat plausible-looking code as working until you execute it and test at least one edge case.</li>
+      <li><strong>Explain it in your own words:</strong> If you cannot summarize what a function does in two sentences, pause and ask for a line-by-line walkthrough before committing.</li>
+    </ul>
+  </section>
+</HandbookLayout>

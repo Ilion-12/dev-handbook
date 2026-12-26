@@ -1,0 +1,196 @@
+---
+import { getCollection } from 'astro:content';
+import HandbookLayout from '../layouts/HandbookLayout.astro';
+import { stageBadgeClass, extractMarkdownTitle } from '../lib/stage';
+
+const startHere = (await getCollection('startHere')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const stuck = (await getCollection('stuck')).sort((a, b) => a.data.order - b.data.order);
+const reference = (await getCollection('reference'))
+  .filter((r) => r.id !== 'curriculum-notes')
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<HandbookLayout
+  title="Dev Handbook"
+  description="A practical coding handbook for self-taught developers, students, and working builders: clear starting paths, real projects, searchable troubleshooting, command references, and responsible AI workflows."
+  section="home"
+>
+  <div class="continue-banner" data-continue-banner data-visible="false">
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);" data-continue-section>
+        Continue learning
+      </div>
+      <div style="font-weight: 700; font-size: 1.02rem;" data-continue-title></div>
+    </div>
+    <a class="btn btn-primary" data-continue-link href="/start-here">Resume lesson →</a>
+  </div>
+
+  <section style="padding: 0.5rem 0 2rem; border-bottom: 1px solid var(--border);">
+    <div class="meta-row" style="margin-bottom: 0.75rem;">
+      <span class="badge badge-now">Learn Now</span>
+      <span class="badge badge-meta">Free &amp; static · No account needed · Progress saved in this browser</span>
+    </div>
+    <h1>A practical handbook for learning to code, fixing real bugs, and shipping your first project.</h1>
+    <p class="lead">
+      Whether you have never opened a terminal or you already build apps and need a quick command or checklist,
+      Dev Handbook keeps the path clear and the answers searchable.
+    </p>
+
+    <div class="grid-2" style="margin-top: 1.5rem;">
+      <div class="card" style="border-top: 4px solid var(--accent);">
+        <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);">
+          Where do I start?
+        </div>
+        <h2 style="margin: 0.35rem 0 0.5rem; font-size: 1.45rem;">Pick your starting point</h2>
+        <p style="color: var(--ink-secondary); margin-bottom: 1rem;">
+          Choose where you are right now and get one immediate action plus the exact next lesson to open.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <a class="btn btn-primary" href="/start-here#never-coded">I've never coded →</a>
+          <a class="btn" href="/start-here#write-a-little">I can write a little code →</a>
+          <a class="btn" href="/start-here#publish-project">I want to publish a project →</a>
+        </div>
+      </div>
+
+      <div class="card" style="border-top: 4px solid var(--amber);">
+        <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber);">
+          Where do I find a fix?
+        </div>
+        <h2 style="margin: 0.35rem 0 0.5rem; font-size: 1.45rem;">Search an error or command</h2>
+        <p style="color: var(--ink-secondary); margin-bottom: 0.85rem;">
+          Type the error message in your own words — no jargon required.
+        </p>
+        <form id="home-search-form" style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
+          <label for="home-search-input" class="skip-link">Search errors, lessons, or commands</label>
+          <input
+            id="home-search-input"
+            type="search"
+            placeholder="e.g. command not found, blank page, git push rejected"
+            style="flex: 1; min-width: 0; padding: 0.58rem 0.8rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit;"
+          />
+          <button type="submit" class="btn btn-primary">Find</button>
+        </form>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+          {
+            stuck.slice(0, 6).map((item) => (
+              <a
+                href={`/stuck/${item.id}`}
+                class="badge badge-meta"
+                style="text-decoration: none; padding: 0.3rem 0.65rem;"
+              >
+                {item.data.title}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top: 2.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="margin: 0;">The Learning Path</h2>
+      <a href="/start-here">View full roadmap &amp; progress →</a>
+    </div>
+    <p style="color: var(--ink-secondary); margin-top: 0.4rem;">
+      Built in order from first terminal command to deployed live link, with standalone Python and JavaScript tracks.
+    </p>
+    <div class="grid-3">
+      {
+        startHere.slice(0, 6).map((lesson) => (
+          <a class="card card-link" href={`/start-here/${lesson.id}`} data-lesson-card={`start-here/${lesson.id}`}>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+              <span class={stageBadgeClass(lesson.data.stage)}>{lesson.data.stage}</span>
+              <span class="lesson-done-pill">✓ Done</span>
+            </div>
+            <h3>{lesson.data.title}</h3>
+            <p>{lesson.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section style="margin-top: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;">
+      <h2 style="margin: 0;">Hands-On Projects &amp; Debugging Lab</h2>
+      <a href="/projects">All 3 complete projects →</a>
+    </div>
+    <div class="grid-2" style="margin-top: 1rem;">
+      {
+        projects.map((project) => (
+          <a class="card card-link" href={`/projects/${project.id}`} data-lesson-card={`projects/${project.id}`}>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span class={stageBadgeClass(project.data.stage)}>{project.data.stage}</span>
+              <span class="badge badge-meta">{project.data.stack}</span>
+              <span class="lesson-done-pill">✓ Done</span>
+            </div>
+            <h3>{project.data.title}</h3>
+            <p>{project.data.description}</p>
+          </a>
+        ))
+      }
+      <a class="card card-link" href="/stuck/debugging-lab" style="border-color: var(--amber); background: var(--amber-soft);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <span class="badge badge-next">Interactive Lab</span>
+          <span class="badge badge-meta">Browser Console + Network</span>
+        </div>
+        <h3>Interactive Debugging Exercise</h3>
+        <p>
+          Practice reading a real stack trace, inspecting a simulated Network JSON response, separating red herrings
+          from root causes, and verifying a fix.
+        </p>
+      </a>
+    </div>
+  </section>
+
+  <section style="margin-top: 2.5rem;">
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-now">Fast Lookup</span>
+        <h2 style="margin: 0.6rem 0 0.5rem; font-size: 1.4rem;">Command &amp; Checklist Reference</h2>
+        <p style="color: var(--ink-secondary);">
+          Already coding? Jump straight into copyable cheatsheets for Git, PowerShell, GitHub CLI, TypeScript,
+          PostgreSQL, Testing, Docker, and CI/CD — with clear warnings on destructive commands.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem;">
+          {
+            reference.slice(0, 8).map((doc) => (
+              <a class="badge badge-meta" style="text-decoration: none;" href={`/reference/${doc.id}`}>
+                {doc.data.title || extractMarkdownTitle(doc.body, doc.id)}
+              </a>
+            ))
+          }
+        </div>
+        <a class="btn" href="/reference">Browse all {reference.length} references →</a>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-now">Responsible AI</span>
+        <h2 style="margin: 0.6rem 0 0.5rem; font-size: 1.4rem;">AI for Developers</h2>
+        <p style="color: var(--ink-secondary);">
+          Use AI to get one hint at a time instead of copying code you cannot explain. Includes copyable prompts,
+          a full worked example, secret-scrubbing rules, and when official docs or a debugger are faster.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;">
+          <a class="btn btn-primary" href="/ai">Open AI for Developers →</a>
+          <a class="btn" href="/reference/curriculum-notes">How this curriculum was built</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const homeForm = document.getElementById('home-search-form');
+    const homeInput = document.getElementById('home-search-input');
+    if (homeForm && homeInput) {
+      homeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (window.__openHandbookSearch) {
+          window.__openHandbookSearch(homeInput.value);
+        }
+      });
+    }
+  </script>
+</HandbookLayout>

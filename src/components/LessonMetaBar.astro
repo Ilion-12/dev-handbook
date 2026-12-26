@@ -1,0 +1,28 @@
+---
+import { stageBadgeClass } from '../lib/stage';
+
+export interface Props {
+  lessonId: string;
+  stage?: string;
+  duration?: string;
+  extraBadge?: string;
+}
+
+const { lessonId, stage, duration, extraBadge } = Astro.props;
+---
+
+<div class="meta-row">
+  {stage && <span class={stageBadgeClass(stage)}>{stage}</span>}
+  {duration && <span class="badge badge-meta">{duration}</span>}
+  {extraBadge && <span class="badge badge-meta">{extraBadge}</span>}
+  <button
+    type="button"
+    class="btn btn-complete"
+    data-complete-toggle={lessonId}
+    data-completed="false"
+    aria-pressed="false"
+    style="margin-left: auto;"
+  >
+    Mark lesson complete
+  </button>
+</div>

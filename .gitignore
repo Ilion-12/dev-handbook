@@ -7,6 +7,17 @@ Thumbs.db
 .idea/
 *.swp
 
+# Build & dependencies
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
 # Logs & temp files
 *.log
 tmp/

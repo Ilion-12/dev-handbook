@@ -1,0 +1,440 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description: string;
+  section?: 'home' | 'start-here' | 'projects' | 'stuck' | 'reference' | 'ai';
+  trackLesson?: {
+    id: string;
+    title: string;
+    url: string;
+    sectionLabel: string;
+  };
+}
+
+const { title, description, section = 'home', trackLesson } = Astro.props;
+const fullTitle = title === 'Dev Handbook' ? 'Dev Handbook — Learn, Debug & Ship' : `${title} · Dev Handbook`;
+
+const navItems = [
+  { id: 'start-here', label: 'Start Here', href: '/start-here' },
+  { id: 'projects', label: 'Projects', href: '/projects' },
+  { id: 'stuck', label: "I'm Stuck", href: '/stuck' },
+  { id: 'reference', label: 'Reference', href: '/reference' },
+  { id: 'ai', label: 'AI for Developers', href: '/ai' },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body
+    data-track-lesson={trackLesson ? JSON.stringify(trackLesson) : undefined}
+  >
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="28" height="28" />
+          <span>Dev Handbook</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Main navigation">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={section === item.id ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="search-trigger"
+            id="open-search-btn"
+            aria-label="Search Dev Handbook"
+            aria-haspopup="dialog"
+          >
+            <span>Search</span>
+            <span class="kbd" aria-hidden="true">/</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-drawer" data-open="false">
+        <nav aria-label="Mobile navigation">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={section === item.id ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="site-main">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Dev Handbook</strong> — Open handbook for learning, debugging, and shipping software.
+        </div>
+        <div class="footer-links">
+          <a href="/start-here">Start Here</a>
+          <a href="/stuck">I'm Stuck</a>
+          <a href="/reference/curriculum-notes">Curriculum Notes</a>
+          <a href="https://github.com/Ilion-12/dev-handbook" target="_blank" rel="noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="search-modal" id="search-modal" aria-label="Search Dev Handbook">
+      <div class="search-panel">
+        <div class="search-input-row">
+          <label for="global-search-input" class="skip-link">Search lessons, reference topics, and error messages</label>
+          <input
+            id="global-search-input"
+            type="search"
+            placeholder="Search lessons, commands, or errors (e.g. command not found, git push rejected)..."
+            autocomplete="off"
+          />
+          <button type="button" class="btn" id="close-search-btn" aria-label="Close search">
+            Esc
+          </button>
+        </div>
+        <div class="search-results" id="global-search-results" role="region" aria-live="polite">
+          <p style="padding: 0.75rem; color: var(--ink-muted); margin: 0;">
+            Try searching: <strong>command not found</strong>, <strong>localhost</strong>, <strong>git</strong>, <strong>Python</strong>, or <strong>Vercel</strong>.
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <script is:inline>
+      (() => {
+        const STORAGE_KEY = 'dev-handbook:progress:v1';
+
+        function readProgress() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { completed: [], lastVisited: null };
+            const parsed = JSON.parse(raw);
+            return {
+              completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+              lastVisited: parsed.lastVisited || null,
+            };
+          } catch {
+            return { completed: [], lastVisited: null };
+          }
+        }
+
+        function writeProgress(state) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // Storage disabled or full
+          }
+        }
+
+        function syncProgressUI() {
+          const state = readProgress();
+          const completedSet = new Set(state.completed);
+
+          document.querySelectorAll('[data-complete-toggle]').forEach((btn) => {
+            const id = btn.getAttribute('data-complete-toggle');
+            const done = completedSet.has(id);
+            btn.setAttribute('data-completed', String(done));
+            btn.setAttribute('aria-pressed', String(done));
+            btn.textContent = done ? '✓ Completed' : 'Mark lesson complete';
+          });
+
+          document.querySelectorAll('[data-lesson-card]').forEach((card) => {
+            const id = card.getAttribute('data-lesson-card');
+            card.setAttribute('data-lesson-completed', String(completedSet.has(id)));
+          });
+
+          document.querySelectorAll('[data-progress-summary]').forEach((wrap) => {
+            const ids = (wrap.getAttribute('data-progress-ids') || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean);
+            const total = ids.length;
+            const count = ids.filter((id) => completedSet.has(id)).length;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            const label = wrap.querySelector('[data-progress-label]');
+            const bar = wrap.querySelector('[data-progress-bar]');
+            if (label) label.textContent = `${count} of ${total} lessons completed (${pct}%)`;
+            if (bar) bar.style.width = `${pct}%`;
+          });
+
+          document.querySelectorAll('[data-continue-banner]').forEach((banner) => {
+            if (state.lastVisited && state.lastVisited.url && state.lastVisited.url !== window.location.pathname) {
+              const titleEl = banner.querySelector('[data-continue-title]');
+              const sectionEl = banner.querySelector('[data-continue-section]');
+              const linkEl = banner.querySelector('[data-continue-link]');
+              if (titleEl) titleEl.textContent = state.lastVisited.title;
+              if (sectionEl) sectionEl.textContent = state.lastVisited.sectionLabel || 'Continue learning';
+              if (linkEl) linkEl.setAttribute('href', state.lastVisited.url);
+              banner.setAttribute('data-visible', 'true');
+            }
+          });
+        }
+
+        // Record current lesson visit
+        const trackRaw = document.body.getAttribute('data-track-lesson');
+        if (trackRaw) {
+          try {
+            const lesson = JSON.parse(trackRaw);
+            const state = readProgress();
+            state.lastVisited = {
+              id: lesson.id,
+              title: lesson.title,
+              url: lesson.url,
+              sectionLabel: lesson.sectionLabel,
+              visitedAt: new Date().toISOString(),
+            };
+            writeProgress(state);
+          } catch {
+            // ignore
+          }
+        }
+
+        // Wire completion buttons
+        document.addEventListener('click', (event) => {
+          const btn = event.target instanceof Element ? event.target.closest('[data-complete-toggle]') : null;
+          if (!btn) return;
+          const id = btn.getAttribute('data-complete-toggle');
+          if (!id) return;
+          const state = readProgress();
+          const idx = state.completed.indexOf(id);
+          if (idx >= 0) {
+            state.completed.splice(idx, 1);
+          } else {
+            state.completed.push(id);
+          }
+          writeProgress(state);
+          syncProgressUI();
+        });
+
+        syncProgressUI();
+
+        // Mobile drawer
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const drawer = document.getElementById('mobile-drawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = drawer.getAttribute('data-open') === 'true';
+            drawer.setAttribute('data-open', String(!isOpen));
+            menuBtn.setAttribute('aria-expanded', String(!isOpen));
+          });
+        }
+
+        // Copy buttons for code blocks
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-wrapper';
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(pre);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'copy-code-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.setAttribute('aria-label', 'Copy code snippet');
+          copyBtn.addEventListener('click', async () => {
+            const code = pre.querySelector('code');
+            const text = code ? code.innerText : pre.innerText;
+            try {
+              await navigator.clipboard.writeText(text);
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
+            } catch {
+              copyBtn.textContent = 'Copy failed';
+              setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
+            }
+          });
+          wrapper.appendChild(copyBtn);
+        });
+
+        // Copy buttons for prompt cards
+        document.addEventListener('click', async (event) => {
+          const btn = event.target instanceof Element ? event.target.closest('[data-copy-prompt]') : null;
+          if (!btn) return;
+          const text = btn.getAttribute('data-copy-prompt') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = 'Copied prompt!';
+            setTimeout(() => (btn.textContent = prev || 'Copy prompt'), 1600);
+          } catch {
+            btn.textContent = 'Select & copy manually';
+          }
+        });
+
+        // Global Search Modal
+        const modal = document.getElementById('search-modal');
+        const openBtn = document.getElementById('open-search-btn');
+        const closeBtn = document.getElementById('close-search-btn');
+        const input = document.getElementById('global-search-input');
+        const resultsEl = document.getElementById('global-search-results');
+        let searchIndex = null;
+
+        async function loadIndex() {
+          if (searchIndex) return searchIndex;
+          const res = await fetch('/search-index.json');
+          searchIndex = await res.json();
+          return searchIndex;
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function scoreItem(item, queryTerms, rawQuery) {
+          const title = (item.title || '').toLowerCase();
+          const desc = (item.description || '').toLowerCase();
+          const phrases = (item.errorPhrases || []).join(' ').toLowerCase();
+          const keywords = (item.keywords || []).join(' ').toLowerCase();
+          const headings = (item.headings || []).join(' ').toLowerCase();
+          const section = (item.section || '').toLowerCase();
+
+          let score = 0;
+          if (phrases.includes(rawQuery)) score += 30;
+          if (title.includes(rawQuery)) score += 25;
+          if (keywords.includes(rawQuery)) score += 15;
+          if (desc.includes(rawQuery)) score += 10;
+
+          for (const term of queryTerms) {
+            if (phrases.includes(term)) score += 10;
+            if (title.includes(term)) score += 8;
+            if (keywords.includes(term)) score += 5;
+            if (headings.includes(term)) score += 4;
+            if (desc.includes(term)) score += 3;
+            if (section.includes(term)) score += 2;
+          }
+          return score;
+        }
+
+        async function renderSearch(query) {
+          if (!resultsEl) return;
+          const cleaned = query.trim().toLowerCase();
+          const data = await loadIndex();
+          if (!cleaned) {
+            const featured = data.filter((d) => d.section === "I'm Stuck" || d.section === 'Start Here').slice(0, 6);
+            resultsEl.innerHTML = featured
+              .map(
+                (item) => `
+                  <a class="search-result-item" href="${escapeHtml(item.url)}">
+                    <div class="search-result-meta">${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}</div>
+                    <div class="search-result-title">${escapeHtml(item.title)}</div>
+                    <div class="search-result-desc">${escapeHtml(item.description)}</div>
+                  </a>
+                `
+              )
+              .join('');
+            return;
+          }
+
+          const terms = cleaned.split(/\s+/).filter(Boolean);
+          const ranked = data
+            .map((item) => ({ item, score: scoreItem(item, terms, cleaned) }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 12);
+
+          if (ranked.length === 0) {
+            resultsEl.innerHTML = `
+              <div style="padding: 1rem; color: var(--ink-secondary);">
+                <p style="margin: 0 0 0.5rem;">No direct matches for <strong>${escapeHtml(query)}</strong>.</p>
+                <p style="margin: 0;">Try browsing <a href="/stuck">I'm Stuck</a> for common errors or <a href="/reference">Reference</a> for commands.</p>
+              </div>
+            `;
+            return;
+          }
+
+          resultsEl.innerHTML = ranked
+            .map(
+              ({ item }) => `
+                <a class="search-result-item" href="${escapeHtml(item.url)}">
+                  <div class="search-result-meta">${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}</div>
+                  <div class="search-result-title">${escapeHtml(item.title)}</div>
+                  <div class="search-result-desc">${escapeHtml(item.description)}</div>
+                </a>
+              `
+            )
+            .join('');
+        }
+
+        function openSearch(prefill = '') {
+          if (!modal || !input) return;
+          if (!modal.open) modal.showModal();
+          if (prefill) input.value = prefill;
+          input.focus();
+          renderSearch(input.value);
+        }
+
+        window.__openHandbookSearch = openSearch;
+
+        if (openBtn) openBtn.addEventListener('click', () => openSearch());
+        if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.close());
+        if (modal) {
+          modal.addEventListener('click', (event) => {
+            if (event.target === modal) modal.close();
+          });
+        }
+        if (input) {
+          input.addEventListener('input', () => renderSearch(input.value));
+        }
+
+        document.addEventListener('keydown', (event) => {
+          const target = event.target;
+          const isTyping =
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement ||
+            (target instanceof HTMLElement && target.isContentEditable);
+
+          if ((event.key === '/' && !isTyping) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+            event.preventDefault();
+            openSearch();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

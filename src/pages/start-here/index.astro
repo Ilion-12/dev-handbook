@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { stageBadgeClass } from '../../lib/stage';
+
+const lessons = (await getCollection('startHere')).sort((a, b) => a.data.order - b.data.order);
+const lessonIds = lessons.map((l) => `start-here/${l.id}`).join(',');
+
+const paths = [
+  {
+    id: 'never-coded',
+    label: "I've never coded",
+    summary: 'Start from zero: install an editor, understand folders and the terminal, and run your first working script today.',
+    immediateAction: 'Open your terminal, check where you are with `pwd`, create a `dev-practice` folder, and run a 1-line program.',
+    nextLessonTitle: '1. Setup, Files, Terminal & Your First Program',
+    nextLessonHref: '/start-here/setup-and-terminal',
+    recommendedIds: ['setup-and-terminal', 'programming-basics-python', 'programming-basics-javascript', 'git-and-github'],
+  },
+  {
+    id: 'write-a-little',
+    label: 'I can write a little code',
+    summary: 'Bridge the gap from small scripts to real projects: learn Git pull requests, systematic debugging, tests, and web fundamentals.',
+    immediateAction: 'Pick the debugging lesson or open the Interactive Debugging Lab to practice reading a real stack trace and Network payload.',
+    nextLessonTitle: '4. Reading Errors, Debugging & Your First Test',
+    nextLessonHref: '/start-here/debugging-and-testing',
+    recommendedIds: ['git-and-github', 'debugging-and-testing', 'web-fundamentals', 'ship-a-project'],
+  },
+  {
+    id: 'publish-project',
+    label: 'I want to publish a project',
+    summary: 'Turn a working local folder into a portfolio-ready live link with a clear README, safe environment variables, and a preview deployment.',
+    immediateAction: 'Run through the pre-ship checklist: verify your README, check `.gitignore` for `.env`, and create a preview deploy before production.',
+    nextLessonTitle: '7. Ship a Project: README, Previews & Checks',
+    nextLessonHref: '/start-here/ship-a-project',
+    recommendedIds: ['git-and-github', 'ship-a-project', 'next-steps-stack'],
+  },
+];
+---
+
+<HandbookLayout
+  title="Start Here"
+  description="Choose your starting point and follow a clear, ordered learning path from first terminal command to deployed project."
+  section="start-here"
+>
+  <div class="continue-banner" data-continue-banner data-visible="false">
+    <div>
+      <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);" data-continue-section>
+        Continue learning
+      </div>
+      <div style="font-weight: 700;" data-continue-title></div>
+    </div>
+    <a class="btn btn-primary" data-continue-link href="/start-here/setup-and-terminal">Continue →</a>
+  </div>
+
+  <h1>Start Here</h1>
+  <p class="lead">
+    Pick the statement that sounds most like you right now. You will get one immediate action and the exact next
+    lesson to open — no guesswork.
+  </p>
+
+  <section class="card" aria-labelledby="chooser-heading" style="margin: 1.5rem 0 2rem;">
+    <h2 id="chooser-heading" style="margin: 0 0 0.85rem; font-size: 1.3rem;">Where are you starting from?</h2>
+    <div role="tablist" aria-label="Choose your starting point" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem;">
+      {
+        paths.map((p, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${p.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`panel-${p.id}`}
+            data-chooser-tab={p.id}
+            class={idx === 0 ? 'btn btn-primary' : 'btn'}
+          >
+            {p.label}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      paths.map((p, idx) => (
+        <div
+          id={`panel-${p.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${p.id}`}
+          data-chooser-panel={p.id}
+          hidden={idx !== 0}
+          style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.15rem;"
+        >
+          <p style="margin-bottom: 0.75rem; font-size: 1.02rem;"><strong>{p.summary}</strong></p>
+          <p style="margin-bottom: 1rem; color: var(--ink-secondary);">
+            <strong>Immediate action (5 minutes):</strong> {p.immediateAction}
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+            <a class="btn btn-primary" href={p.nextLessonHref}>Open next lesson: {p.nextLessonTitle} →</a>
+            <a class="btn" href="/projects">See matching projects</a>
+          </div>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="card" data-progress-summary data-progress-ids={lessonIds} style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+      <strong data-progress-label>0 of {lessons.length} lessons completed (0%)</strong>
+      <span style="font-size: 0.85rem; color: var(--ink-muted);">Saved locally in this browser</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" data-progress-bar></div>
+    </div>
+  </section>
+
+  <h2>Ordered Beginner Learning Path</h2>
+  <p style="color: var(--ink-secondary); max-width: 72ch;">
+    Follow the badges to pace yourself:
+    <span class="badge badge-now" style="margin: 0 0.25rem;">Learn Now</span> core essentials,
+    <span class="badge badge-next" style="margin: 0 0.25rem;">Learn Next</span> once you can write and run small files, and
+    <span class="badge badge-later" style="margin: 0 0.25rem;">Explore Later</span> after fundamentals feel steady.
+    Python and JavaScript tracks are both usable on their own — pick one first, or read both.
+  </p>
+
+  <div style="display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1.25rem;">
+    {
+      lessons.map((lesson) => (
+        <a
+          class="card card-link"
+          href={`/start-here/${lesson.id}`}
+          data-lesson-card={`start-here/${lesson.id}`}
+        >
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+            <span class={stageBadgeClass(lesson.data.stage)}>{lesson.data.stage}</span>
+            <span class="badge badge-meta">{lesson.data.duration}</span>
+            {lesson.data.track !== 'core' && (
+              <span class="badge badge-meta">Track: {lesson.data.track.toUpperCase()}</span>
+            )}
+            <span class="lesson-done-pill" style="margin-left: auto;">✓ Completed</span>
+          </div>
+          <h3 style="font-size: 1.25rem;">{lesson.data.title}</h3>
+          <p>{lesson.data.description}</p>
+          <div style="font-size: 0.88rem; color: var(--ink-muted);">
+            <strong>Goal:</strong> {lesson.data.goal}
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('[data-chooser-tab]'));
+      const panels = Array.from(document.querySelectorAll('[data-chooser-panel]'));
+
+      function selectTab(id) {
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-chooser-tab') === id;
+          tab.setAttribute('aria-selected', String(active));
+          tab.className = active ? 'btn btn-primary' : 'btn';
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.getAttribute('data-chooser-panel') !== id;
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-chooser-tab');
+          if (id) selectTab(id);
+        });
+      });
+
+      const hash = window.location.hash.replace('#', '');
+      if (hash && tabs.some((t) => t.getAttribute('data-chooser-tab') === hash)) {
+        selectTab(hash);
+      }
+    })();
+  </script>
+</HandbookLayout>

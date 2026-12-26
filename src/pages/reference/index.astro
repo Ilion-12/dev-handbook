@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { extractMarkdownTitle, stageBadgeClass } from '../../lib/stage';
+
+const docs = (await getCollection('reference')).sort((a, b) => a.data.order - b.data.order);
+
+const grouped = new Map<string, typeof docs>();
+for (const doc of docs) {
+  const cat = doc.data.category || 'Reference';
+  const existing = grouped.get(cat) ?? [];
+  existing.push(doc);
+  grouped.set(cat, existing);
+}
+---
+
+<HandbookLayout
+  title="Reference"
+  description="Fast-lookup command cheatsheets, checklists, and engineering references powered directly by the repository's Markdown docs."
+  section="reference"
+>
+  <h1>Reference</h1>
+  <p class="lead">
+    Copyable commands, checklists, and technical lookup guides for everyday work. Every page here is built directly
+    from the repository's <code>docs/*.md</code> files and highlights commands that modify or discard work.
+  </p>
+
+  <div style="margin: 1.25rem 0 2rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+    <button type="button" class="btn btn-primary" id="ref-open-search">Search commands &amp; topics ( / )</button>
+    <a class="btn" href="/reference/curriculum-notes">Curriculum &amp; Source Notes</a>
+  </div>
+
+  {
+    Array.from(grouped.entries()).map(([category, items]) => (
+      <section style="margin-bottom: 2.25rem;">
+        <h2 style="margin-top: 0;">{category}</h2>
+        <div class="grid-3">
+          {items.map((doc) => {
+            const title = doc.data.title || extractMarkdownTitle(doc.body, doc.id);
+            return (
+              <a class="card card-link" href={`/reference/${doc.id}`}>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+                  <span class={stageBadgeClass(doc.data.stage)}>{doc.data.stage}</span>
+                  <span class="badge badge-meta">docs/{doc.id}.md</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{doc.data.description || `Quick reference for ${title}.`}</p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))
+  }
+
+  <script is:inline>
+    const refSearchBtn = document.getElementById('ref-open-search');
+    if (refSearchBtn) {
+      refSearchBtn.addEventListener('click', () => {
+        if (window.__openHandbookSearch) window.__openHandbookSearch();
+      });
+    }
+  </script>
+</HandbookLayout>

@@ -1,0 +1,98 @@
+---
+import { getCollection, render } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { extractMarkdownTitle, stageBadgeClass } from '../../lib/stage';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('reference');
+  return docs.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allDocs = (await getCollection('reference')).sort((a, b) => a.data.order - b.data.order);
+const title = entry.data.title || extractMarkdownTitle(entry.body, entry.id);
+const description = entry.data.description || `Developer reference guide for ${title}.`;
+---
+
+<HandbookLayout
+  title={title}
+  description={description}
+  section="reference"
+  trackLesson={{
+    id: `reference/${entry.id}`,
+    title,
+    url: `/reference/${entry.id}`,
+    sectionLabel: 'Reference',
+  }}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/reference">Reference</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <div class="article-layout">
+    <article class="prose">
+      <div class="meta-row">
+        <span class={stageBadgeClass(entry.data.stage)}>{entry.data.stage}</span>
+        <span class="badge badge-meta">{entry.data.category}</span>
+        <a
+          class="badge badge-meta"
+          style="text-decoration: none; margin-left: auto;"
+          href={`https://github.com/Ilion-12/dev-handbook/blob/main/docs/${entry.id}.md`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Source: docs/{entry.id}.md ↗
+        </a>
+      </div>
+
+      <Content />
+    </article>
+
+    <aside aria-label="Reference navigation">
+      <div class="sidebar-card">
+        {
+          entry.data.relatedLessons.length > 0 && (
+            <div style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+              <h3>Related Lessons</h3>
+              <ul class="sidebar-list">
+                {entry.data.relatedLessons.map((rel) => (
+                  <li>
+                    <a href={rel.href}>{rel.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <h3>All Reference Guides</h3>
+        <ul class="sidebar-list">
+          {
+            allDocs.map((doc) => {
+              const docTitle = doc.data.title || extractMarkdownTitle(doc.body, doc.id);
+              return (
+                <li>
+                  <a
+                    href={`/reference/${doc.id}`}
+                    aria-current={doc.id === entry.id ? 'page' : undefined}
+                    style={doc.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                  >
+                    {docTitle}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</HandbookLayout>

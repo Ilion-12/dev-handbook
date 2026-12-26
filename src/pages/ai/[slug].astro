@@ -1,0 +1,68 @@
+---
+import { getCollection, render } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import LessonMetaBar from '../../components/LessonMetaBar.astro';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('ai');
+  return guides.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allGuides = (await getCollection('ai')).sort((a, b) => a.data.order - b.data.order);
+const lessonId = `ai/${entry.id}`;
+---
+
+<HandbookLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  section="ai"
+  trackLesson={{
+    id: lessonId,
+    title: entry.data.title,
+    url: `/ai/${entry.id}`,
+    sectionLabel: 'AI for Developers',
+  }}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/ai">AI for Developers</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{entry.data.title}</span>
+  </nav>
+
+  <div class="article-layout">
+    <article class="prose">
+      <h1>{entry.data.title}</h1>
+      <LessonMetaBar lessonId={lessonId} stage={entry.data.stage} />
+      <Content />
+    </article>
+
+    <aside aria-label="AI guides">
+      <div class="sidebar-card">
+        <h3>AI for Developers</h3>
+        <ul class="sidebar-list">
+          <li><a href="/ai">Prompt Library &amp; Checklist</a></li>
+          {
+            allGuides.map((item) => (
+              <li>
+                <a
+                  href={`/ai/${item.id}`}
+                  aria-current={item.id === entry.id ? 'page' : undefined}
+                  style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                >
+                  {item.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</HandbookLayout>

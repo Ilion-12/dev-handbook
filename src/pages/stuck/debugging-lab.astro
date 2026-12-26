@@ -1,0 +1,437 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import LessonMetaBar from '../../components/LessonMetaBar.astro';
+
+const lessonId = 'stuck/debugging-lab';
+
+const initialJsonResponse = `{
+  "items": [
+    { "id": 1, "title": "Read Git branching guide", "done": true },
+    { "id": 2, "title": "Write Python expense parser", "done": false },
+    { "id": 3, "title": "Test mobile layout", "done": false }
+  ]
+}`;
+
+const fixedSnippet = `function renderTasks(data) {
+  const listEl = document.getElementById('task-list');
+  const tasks = Array.isArray(data.items) ? data.items : [];
+
+  listEl.innerHTML = tasks
+    .map((t) => \`<li>\${t.title}</li>\`)
+    .join('');
+}`;
+---
+
+<HandbookLayout
+  title="Interactive Debugging Exercise"
+  description="Inspect a simulated browser console, network panel, and source file to diagnose why a page renders blank, then verify the fix."
+  section="stuck"
+  trackLesson={{
+    id: lessonId,
+    title: 'Interactive Debugging Exercise',
+    url: '/stuck/debugging-lab',
+    sectionLabel: "I'm Stuck",
+  }}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/stuck">I'm Stuck</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Interactive Debugging Exercise</span>
+  </nav>
+
+  <h1>Interactive Debugging Exercise: Why Is the Task List Blank?</h1>
+  <LessonMetaBar lessonId={lessonId} stage="Learn Now" duration="10 min" extraBadge="Simulated DevTools Lab" />
+
+  <p class="lead">
+    A student built a small Study Tasks page that fetches tasks from <code>/api/tasks.json</code>. The heading
+    loads, but the task list stays completely blank. Use the simulated DevTools below to inspect the clues,
+    diagnose the real cause, and verify the fix.
+  </p>
+
+  <section class="card" style="margin: 1.5rem 0; padding: 0; overflow: hidden;" aria-labelledby="sim-heading">
+    <div style="background: #182026; color: #f7f4ee; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <strong id="sim-heading" style="font-family: var(--font-mono); font-size: 0.9rem;">
+        Simulated Browser DevTools — http://localhost:4321/study-tasks
+      </strong>
+      <span id="clue-counter" style="font-size: 0.82rem; color: #94e2d5; font-family: var(--font-mono);">
+        Clues inspected: 1 / 4
+      </span>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="Simulated DevTools panels"
+      style="display: flex; flex-wrap: wrap; gap: 0.25rem; background: #222b33; padding: 0.5rem 0.75rem; border-bottom: 1px solid #334155;"
+    >
+      <button type="button" role="tab" id="dt-tab-preview" aria-selected="true" aria-controls="dt-panel-preview" data-dt-tab="preview" class="dt-tab dt-tab-active">
+        Browser Preview
+      </button>
+      <button type="button" role="tab" id="dt-tab-console" aria-selected="false" aria-controls="dt-panel-console" data-dt-tab="console" class="dt-tab">
+        Console (2)
+      </button>
+      <button type="button" role="tab" id="dt-tab-network" aria-selected="false" aria-controls="dt-panel-network" data-dt-tab="network" class="dt-tab">
+        Network (3)
+      </button>
+      <button type="button" role="tab" id="dt-tab-source" aria-selected="false" aria-controls="dt-panel-source" data-dt-tab="source" class="dt-tab">
+        Sources: app.js
+      </button>
+    </div>
+
+    <div style="padding: 1.25rem; background: #ffffff;">
+      <div id="dt-panel-preview" role="tabpanel" aria-labelledby="dt-tab-preview" data-dt-panel="preview">
+        <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; background: #faf8f4;">
+          <h2 style="margin: 0 0 0.35rem; font-size: 1.35rem;">Today's Study Tasks</h2>
+          <p style="margin: 0 0 0.85rem; color: var(--ink-muted); font-size: 0.9rem;">Loaded from /api/tasks.json</p>
+          <div id="sim-task-output" style="padding: 1rem; border: 1px dashed var(--border-strong); border-radius: 6px; color: var(--ink-muted); font-style: italic;">
+            (Empty area — nothing rendered inside &lt;ul id="task-list"&gt;)
+          </div>
+        </div>
+        <p style="margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+          <strong>Step 1 (Observe):</strong> The page shell rendered, so the server is running. Inspect the
+          <strong>Console</strong>, <strong>Network</strong>, and <strong>Sources</strong> tabs above to see what broke.
+        </p>
+      </div>
+
+      <div id="dt-panel-console" role="tabpanel" aria-labelledby="dt-tab-console" data-dt-panel="console" hidden>
+        <div style="font-family: var(--font-mono); font-size: 0.86rem; display: flex; flex-direction: column; gap: 0.65rem;">
+          <div style="background: #fdf2e6; border-left: 4px solid #d97706; padding: 0.7rem 0.85rem; border-radius: 4px;">
+            <strong style="color: #9a4a06;">[Warning]</strong> Failed to load resource: the server responded with a status of 404 (Not Found) — <code>/styles/extra-print.css</code>
+          </div>
+          <div style="background: #fdeeee; border-left: 4px solid #b91c1c; padding: 0.7rem 0.85rem; border-radius: 4px;">
+            <strong style="color: #9f1d22;">[Error]</strong> Uncaught (in promise) <strong>TypeError: Cannot read properties of undefined (reading 'map')</strong><br />
+            <span style="color: #5a6672;">&nbsp;&nbsp;&nbsp;&nbsp;at renderTasks (app.js:18:27)</span><br />
+            <span style="color: #5a6672;">&nbsp;&nbsp;&nbsp;&nbsp;at async loadTasks (app.js:11:3)</span>
+          </div>
+        </div>
+        <p style="margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+          <strong>Clue:</strong> Notice two entries — one CSS 404 warning and one uncaught JavaScript <code>TypeError</code> at <code>app.js:18</code>.
+          Now check the <strong>Network</strong> tab to see what <code>/api/tasks.json</code> actually returned.
+        </p>
+      </div>
+
+      <div id="dt-panel-network" role="tabpanel" aria-labelledby="dt-tab-network" data-dt-panel="network" hidden>
+        <p style="margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--ink-secondary);">
+          Click a request row to inspect its response payload:
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem;">
+          <button type="button" class="net-row" data-net-item="html">
+            <span><strong>GET</strong> /study-tasks</span>
+            <span class="badge badge-now">200 OK</span>
+          </button>
+          <button type="button" class="net-row" data-net-item="css">
+            <span><strong>GET</strong> /styles/extra-print.css</span>
+            <span class="badge" style="background: var(--danger-soft); color: var(--danger);">404 Not Found</span>
+          </button>
+          <button type="button" class="net-row net-row-active" data-net-item="json">
+            <span><strong>GET</strong> /api/tasks.json</span>
+            <span class="badge badge-now">200 OK · application/json</span>
+          </button>
+        </div>
+
+        <div style="background: #161b22; color: #e6edf3; padding: 0.9rem 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.85rem; overflow-x: auto;">
+          <div id="net-response-title" style="color: #94e2d5; margin-bottom: 0.45rem;">Response body: GET /api/tasks.json (200 OK)</div>
+          <pre id="net-response-body" style="margin: 0; white-space: pre;">{initialJsonResponse}</pre>
+        </div>
+      </div>
+
+      <div id="dt-panel-source" role="tabpanel" aria-labelledby="dt-tab-source" data-dt-panel="source" hidden>
+        <div style="background: #161b22; color: #e6edf3; padding: 0.9rem 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.84rem; overflow-x: auto;">
+          <pre style="margin: 0; line-height: 1.65;"> 1 | async function loadTasks() &#123;
+ 2 |   const response = await fetch('/api/tasks.json');
+ 3 |   if (!response.ok) &#123;
+ 4 |     throw new Error('Request failed: ' + response.status);
+ 5 |   &#125;
+ 6 |   const data = await response.json();
+ 7 |   renderTasks(data);
+ 8 | &#125;
+ 9 |
+10 | // Called when the page loads
+11 | loadTasks();
+12 |
+13 | function renderTasks(data) &#123;
+14 |   const listEl = document.getElementById('task-list');
+15 |   const tasks = data.tasks;
+16 |
+17 |   // &lt;-- Stack trace points here (line 18)
+<span style="background: rgba(239, 68, 68, 0.28); display: inline-block; width: 100%;">18 |   const html = tasks.map((t) =&gt; `&lt;li&gt;$&#123;t.title&#125;&lt;/li&gt;`).join('');</span>
+19 |   listEl.innerHTML = html;
+20 | &#125;</pre>
+        </div>
+        <p style="margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
+          <strong>Compare line 15 with the Network JSON:</strong> Line 15 reads <code>data.tasks</code>. Look back at
+          the Network tab to verify the exact property name in the JSON response.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin: 1.75rem 0;" aria-labelledby="diagnosis-heading">
+    <h2 id="diagnosis-heading" style="margin-top: 0;">Make Your Diagnosis</h2>
+    <p style="color: var(--ink-secondary);">
+      Based on the Console, Network, and Source clues, what is the <strong>root cause</strong> of the blank task list?
+    </p>
+
+    <form id="diagnosis-form">
+      <fieldset style="border: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
+        <legend class="skip-link">Select the root cause of the blank list</legend>
+
+        <label class="diag-option">
+          <input type="radio" name="diagnosis" value="css-404" />
+          <span>The missing <code>/styles/extra-print.css</code> file (404) stopped JavaScript from running.</span>
+        </label>
+
+        <label class="diag-option">
+          <input type="radio" name="diagnosis" value="cors-server" />
+          <span>The local server crashed and <code>fetch('/api/tasks.json')</code> failed to return JSON.</span>
+        </label>
+
+        <label class="diag-option">
+          <input type="radio" name="diagnosis" value="wrong-key" />
+          <span>The API returns <code>data.items</code>, but line 15 reads <code>data.tasks</code>, which is <code>undefined</code>, so <code>tasks.map(...)</code> throws a <code>TypeError</code>.</span>
+        </label>
+
+        <label class="diag-option">
+          <input type="radio" name="diagnosis" value="missing-await" />
+          <span><code>renderTasks</code> needs to be marked <code>async</code> before calling <code>.map()</code>.</span>
+        </label>
+      </fieldset>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+        <button type="submit" class="btn btn-primary">Check Diagnosis</button>
+        <button type="button" class="btn" id="reveal-explanation-btn">Reveal Full Explanation &amp; Fix</button>
+      </div>
+    </form>
+
+    <div id="diagnosis-feedback" role="status" aria-live="polite" style="margin-top: 1rem;"></div>
+
+    <div id="full-explanation" hidden style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+      <h3 style="margin-top: 0;">Verified Explanation &amp; Fix</h3>
+      <p>
+        <strong>Root cause:</strong> <code>/api/tasks.json</code> succeeded with <code>200 OK</code> and returned an
+        object with an <code>items</code> array — not <code>tasks</code>. Because <code>data.tasks</code> evaluated to
+        <code>undefined</code>, calling <code>tasks.map(...)</code> on line 18 threw
+        <code>TypeError: Cannot read properties of undefined (reading 'map')</code>.
+      </p>
+      <p>
+        <strong>Why the 404 CSS warning was a red herring:</strong> A missing optional print stylesheet only affects
+        print styling; it never prevents a JavaScript module from running or causes a <code>TypeError</code>.
+      </p>
+
+      <div class="prose">
+        <pre><code>{fixedSnippet}</code></pre>
+      </div>
+
+      <p style="margin-bottom: 0.6rem;">
+        <strong>How to verify the fix:</strong> Reload the page, confirm the Console has zero uncaught errors, and
+        verify all 3 tasks appear in the Browser Preview.
+      </p>
+      <button type="button" class="btn btn-primary" id="apply-sim-fix-btn">Apply Fix in Simulated Preview</button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 2rem;">
+    <h2 style="margin-top: 0;">The 5-Step Repeatable Debugging Process</h2>
+    <p style="color: var(--ink-secondary);">
+      Use the exact same loop on every bug — whether it is in Python, JavaScript, SQL, or a deployment:
+    </p>
+    <ol style="margin-bottom: 0;">
+      <li><strong>Reproduce reliably:</strong> Write down the exact input or page URL that triggers the problem.</li>
+      <li><strong>Read the exact error first:</strong> Copy the error type, message, file name, and line number before guessing.</li>
+      <li><strong>Inspect real data at the boundary:</strong> Check the Network response, print the variable, or inspect the file — never assume what shape the data has.</li>
+      <li><strong>Rule out red herrings:</strong> Separate unrelated warnings (like a missing favicon or print stylesheet) from the line where execution actually stops.</li>
+      <li><strong>Change one thing and verify:</strong> Apply the smallest fix, re-run the failing case, and add a quick guard or test so the bug cannot return silently.</li>
+    </ol>
+  </section>
+
+  <style>
+    .dt-tab {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 0.42rem 0.78rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .dt-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .dt-tab-active {
+      background: #0f5c57;
+      color: #ffffff;
+      border-color: #2c8a83;
+    }
+    .net-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .net-row:hover,
+    .net-row-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .diag-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .diag-option:hover {
+      border-color: var(--accent);
+    }
+    .diag-option input {
+      margin-top: 0.28rem;
+    }
+  </style>
+
+  <script is:inline>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('[data-dt-tab]'));
+      const panels = Array.from(document.querySelectorAll('[data-dt-panel]'));
+      const counterEl = document.getElementById('clue-counter');
+      const inspected = new Set(['preview']);
+
+      function selectDtTab(name) {
+        inspected.add(name);
+        if (counterEl) {
+          counterEl.textContent = `Clues inspected: ${inspected.size} / 4`;
+        }
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-dt-tab') === name;
+          tab.setAttribute('aria-selected', String(active));
+          tab.classList.toggle('dt-tab-active', active);
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.getAttribute('data-dt-panel') !== name;
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const name = tab.getAttribute('data-dt-tab');
+          if (name) selectDtTab(name);
+        });
+      });
+
+      const payloads = {
+        html: {
+          title: 'Response body: GET /study-tasks (200 OK)',
+          body: '<!doctype html>\n<html>\n  <body>\n    <h1>Today\'s Study Tasks</h1>\n    <ul id="task-list"></ul>\n    <script src="/app.js"><' + '/script>\n  </body>\n</html>',
+        },
+        css: {
+          title: 'Response body: GET /styles/extra-print.css (404 Not Found)',
+          body: '404 Not Found — Optional print stylesheet missing.\nNote: Missing CSS does not stop app.js from running.',
+        },
+        json: {
+          title: 'Response body: GET /api/tasks.json (200 OK)',
+          body: '{\n  "items": [\n    { "id": 1, "title": "Read Git branching guide", "done": true },\n    { "id": 2, "title": "Write Python expense parser", "done": false },\n    { "id": 3, "title": "Test mobile layout", "done": false }\n  ]\n}',
+        },
+      };
+
+      const netRows = Array.from(document.querySelectorAll('[data-net-item]'));
+      const netTitle = document.getElementById('net-response-title');
+      const netBody = document.getElementById('net-response-body');
+
+      netRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          const key = row.getAttribute('data-net-item');
+          const data = key && payloads[key];
+          if (!data) return;
+          netRows.forEach((r) => r.classList.toggle('net-row-active', r === row));
+          if (netTitle) netTitle.textContent = data.title;
+          if (netBody) netBody.textContent = data.body;
+        });
+      });
+
+      const form = document.getElementById('diagnosis-form');
+      const feedback = document.getElementById('diagnosis-feedback');
+      const explanation = document.getElementById('full-explanation');
+      const revealBtn = document.getElementById('reveal-explanation-btn');
+      const applyBtn = document.getElementById('apply-sim-fix-btn');
+      const previewOutput = document.getElementById('sim-task-output');
+
+      const messages = {
+        'css-404': {
+          ok: false,
+          html: '<div class="callout-warning"><strong>Not quite — that 404 is a red herring.</strong> A missing print CSS file will not throw <code>TypeError: Cannot read properties of undefined (reading \'map\')</code> in <code>app.js</code>. Check the <strong>Network</strong> response for <code>/api/tasks.json</code> and compare it to <code>app.js</code> line 15.</div>',
+        },
+        'cors-server': {
+          ok: false,
+          html: '<div class="callout-warning"><strong>Check the Network tab again.</strong> <code>GET /api/tasks.json</code> returned <code>200 OK</code> with valid JSON! Look closely at the top-level property name inside that JSON object.</div>',
+        },
+        'missing-await': {
+          ok: false,
+          html: '<div class="callout-warning"><strong>Not the issue here.</strong> <code>loadTasks()</code> already awaited <code>response.json()</code> before calling <code>renderTasks(data)</code>. Check why <code>tasks</code> itself is <code>undefined</code> on line 15.</div>',
+        },
+        'wrong-key': {
+          ok: true,
+          html: '<div style="background: var(--accent-soft); border: 1px solid #b7dfd9; border-left: 4px solid var(--accent); padding: 0.9rem 1rem; border-radius: 6px;"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring.</div>',
+        },
+      };
+
+      if (form && feedback) {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const chosen = form.querySelector('input[name="diagnosis"]:checked');
+          if (!chosen) {
+            feedback.innerHTML = '<div class="callout-warning">Pick one hypothesis above before checking your diagnosis.</div>';
+            return;
+          }
+          const result = messages[chosen.value];
+          if (result) {
+            feedback.innerHTML = result.html;
+            if (result.ok && explanation) {
+              explanation.hidden = false;
+            }
+          }
+        });
+      }
+
+      if (revealBtn && explanation) {
+        revealBtn.addEventListener('click', () => {
+          explanation.hidden = false;
+          explanation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+
+      if (applyBtn && previewOutput) {
+        applyBtn.addEventListener('click', () => {
+          previewOutput.style.fontStyle = 'normal';
+          previewOutput.style.color = 'var(--ink)';
+          previewOutput.style.borderStyle = 'solid';
+          previewOutput.style.borderColor = 'var(--accent)';
+          previewOutput.style.background = '#ffffff';
+          previewOutput.innerHTML = `
+            <ul style="margin: 0; padding-left: 1.25rem;">
+              <li>✓ Read Git branching guide</li>
+              <li>○ Write Python expense parser</li>
+              <li>○ Test mobile layout</li>
+            </ul>
+          `;
+          selectDtTab('preview');
+          applyBtn.textContent = '✓ Fix verified in Browser Preview';
+        });
+      }
+    })();
+  </script>
+</HandbookLayout>
