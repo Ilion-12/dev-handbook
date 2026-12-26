@@ -1,0 +1,684 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { FREE_TOOLS, TOOL_CATEGORIES, formatRequirement } from '../../data/free-tools';
+
+const categoryCounts = new Map<string, number>();
+for (const cat of TOOL_CATEGORIES) {
+  categoryCounts.set(cat, FREE_TOOLS.filter((t) => t.category === cat).length);
+}
+
+const studentTools = FREE_TOOLS.filter((t) => t.isStudentOffer && t.claimGuide);
+
+function accessBadgeClass(label: string): string {
+  switch (label) {
+    case 'Open source':
+    case 'Public API':
+      return 'badge badge-now';
+    case 'Student offer':
+    case 'Trial or credit':
+      return 'badge badge-next';
+    default:
+      return 'badge badge-later';
+  }
+}
+
+const psgcSnippet = `// Runs in browser or Node.js — zero API key required
+const res = await fetch('https://psgc.cloud/api/v2/regions');
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const { data } = await res.json();
+// data => [{ code: "0100000000", name: "Region I (Ilocos Region)" }, ...]`;
+
+const serverKeySnippet = `# .env.local (NEVER commit to Git, NEVER prefix with PUBLIC_ or NEXT_PUBLIC_)
+GEMINI_API_KEY=your-server-side-key-here
+
+// Server route / API handler only (Node, Vercel Function, or Python backend)
+const apiKey = process.env.GEMINI_API_KEY;`;
+---
+
+<HandbookLayout
+  title="Free Developer Tools"
+  description="Verified free tiers, open-source tools, no-key public APIs, and student offers for learning and shipping projects without surprise bills."
+  section="free-tools"
+>
+  <header style="margin-bottom: 1.4rem;">
+    <h1>Free Developer Tools</h1>
+    <p class="lead" style="margin-bottom: 0.65rem;">
+      {FREE_TOOLS.length} verified tools, public APIs, and student benefits for students and self-taught builders.
+      Every entry lists real limits, commercial rules, and the date its official terms were checked.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.9rem;">
+      <a href="#recipes">What can I build? (3 recipes)</a>
+      <a href="#directory">Filter the directory</a>
+      <a href="#ai-key-safety">Server-side AI key rule</a>
+      <a href="#student-claim-guide">How to claim student benefits</a>
+    </div>
+  </header>
+
+  <section id="recipes" style="margin-bottom: 1.85rem;" aria-labelledby="recipes-heading">
+    <h2 id="recipes-heading" style="margin: 0 0 0.75rem;">What can I build?</h2>
+    <div class="grid-3">
+      <article class="card recipe-card">
+        <span class="badge badge-now" style="align-self: flex-start;">Recipe 1 · Hosting</span>
+        <h3>Deploy a student portfolio</h3>
+        <p class="recipe-desc">
+          Build static HTML/CSS from <a href="/projects/student-portfolio">Project 2</a>, push to GitHub, and connect
+          <strong>Vercel Hobby</strong> or <strong>Cloudflare Pages</strong> for automatic HTTPS and PR previews.
+        </p>
+        <p class="recipe-meta"><strong>Prerequisites:</strong> Free GitHub account + finished HTML/CSS folder.</p>
+        <p class="recipe-meta"><strong>Limits:</strong> Vercel Hobby is strictly non-commercial; use Cloudflare Pages if your site serves commercial work.</p>
+        <a href="#vercel-hobby" style="font-size: 0.86rem; font-weight: 600;">Compare hosting entries ↓</a>
+      </article>
+
+      <article class="card recipe-card">
+        <span class="badge badge-next" style="align-self: flex-start;">Recipe 2 · Database</span>
+        <h3>Build a small app with a database</h3>
+        <p class="recipe-desc">
+          Start locally with <strong>PGlite</strong> or <strong>SQLite</strong> (zero account), then connect
+          <strong>Supabase Free</strong> or <strong>Neon Free</strong> when you need a hosted Postgres database.
+        </p>
+        <p class="recipe-meta"><strong>Prerequisites:</strong> Basic SQL queries (<a href="/reference/postgres-cheatsheet">Postgres Reference</a>) and environment variables.</p>
+        <p class="recipe-meta"><strong>Limits:</strong> Supabase Free pauses after 7 days of inactivity (500 MB cap, no automatic backups); Neon scales to zero after 5 min.</p>
+        <a href="#supabase-free" style="font-size: 0.86rem; font-weight: 600;">Inspect database entries ↓</a>
+      </article>
+
+      <article class="card recipe-card">
+        <span class="badge badge-now" style="align-self: flex-start;">Recipe 3 · No API Key (PH Example)</span>
+        <h3>Practice fetching data with zero keys</h3>
+        <p class="recipe-desc">
+          Build a <strong>Philippine Region → Province → City picker</strong> using the public
+          <strong>PSA PSGC API</strong> (<code>psgc.cloud/api/v2/regions</code>), or pair it with
+          <strong>Open-Meteo</strong> weather or <strong>JSONPlaceholder</strong> fake posts.
+        </p>
+        <p class="recipe-meta"><strong>Prerequisites:</strong> Browser <code>fetch()</code> (<a href="/start-here/web-fundamentals">Web Fundamentals</a>) and a local HTTP server.</p>
+        <p class="recipe-meta"><strong>Limits:</strong> PSGC Cloud is community-hosted (cache responses); Open-Meteo free tier is non-commercial (10k calls/day); JSONPlaceholder writes are simulated.</p>
+        <details style="margin-top: 0.35rem;">
+          <summary style="cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent);">Show PSGC fetch snippet</summary>
+          <div class="prose" style="margin-top: 0.5rem;">
+            <pre><code>{psgcSnippet}</code></pre>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section id="ai-key-safety" class="card" style="margin-bottom: 1.85rem; border-left: 4px solid var(--accent);">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;">
+      <h2 style="margin: 0 0 0.45rem; font-size: 1.2rem;">Using Free AI APIs Safely (Server-Side Keys &amp; Sample Data)</h2>
+      <a href="/ai/verification-and-tools" style="font-size: 0.88rem; font-weight: 600;">AI safety checklist →</a>
+    </div>
+    <p style="font-size: 0.93rem; color: var(--ink-secondary); margin-bottom: 0.65rem;">
+      Never place a <strong>Gemini API</strong> or <strong>GroqCloud</strong> key in client-side browser JavaScript — anyone
+      viewing DevTools Network can copy it. Store API keys in <code>.env.local</code> (gitignored) and call the AI API
+      only from a server route, Vercel Function, or local script using <strong>sample data</strong> (free AI API tiers
+      may review or train on submitted prompts). Note also that <strong>Gemini API developer billing</strong> at
+      <code>ai.google.dev</code> is completely separate from any <strong>Gemini consumer/student subscription</strong>.
+    </p>
+    <div class="prose">
+      <pre style="margin-bottom: 0;"><code>{serverKeySnippet}</code></pre>
+    </div>
+  </section>
+
+  <section id="directory" aria-labelledby="directory-heading">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.9rem;">
+      <h2 id="directory-heading" style="margin: 0;">Tool Directory</h2>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem;">
+        <span id="tools-result-count" role="status" aria-live="polite" style="font-weight: 700; font-size: 0.92rem;">
+          Showing {FREE_TOOLS.length} of {FREE_TOOLS.length} tools
+        </span>
+        <button type="button" class="btn btn-sm" id="copy-filter-url-btn">Copy filter link</button>
+        <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset filters</button>
+      </div>
+    </div>
+
+    <div class="directory-layout">
+      <aside class="filter-rail" aria-label="Filter free tools">
+        <details class="filter-details" open>
+          <summary class="filter-summary">Filters</summary>
+
+          <div class="filter-group">
+            <label for="tools-keyword-input" class="filter-heading">Keyword search</label>
+            <input
+              id="tools-keyword-input"
+              type="search"
+              placeholder="e.g. postgres, philippines, smtp, student"
+              class="filter-input"
+            />
+          </div>
+
+          <fieldset class="filter-group">
+            <legend class="filter-heading">Quick requirements (independent)</legend>
+            <p class="filter-hint">Items marked “Check official terms” are excluded from guaranteed-free filters.</p>
+            <div class="checkbox-stack">
+              <label class="gov-check">
+                <input type="checkbox" id="qf-no-account" data-quick="noAccount" />
+                <span>No account</span>
+              </label>
+              <label class="gov-check">
+                <input type="checkbox" id="qf-no-apikey" data-quick="noApiKey" />
+                <span>No API key</span>
+              </label>
+              <label class="gov-check">
+                <input type="checkbox" id="qf-no-payment" data-quick="noPayment" />
+                <span>No payment method</span>
+              </label>
+              <label class="gov-check">
+                <input type="checkbox" id="qf-student" data-quick="student" />
+                <span>Student offers</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-group" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
+            <legend class="filter-heading">Category</legend>
+            <div class="checkbox-stack">
+              {
+                TOOL_CATEGORIES.map((cat) => (
+                  <label class="gov-check">
+                    <input type="checkbox" name="category" value={cat} data-cat-filter />
+                    <span>
+                      {cat} <span class="facet-count">({categoryCounts.get(cat) ?? 0})</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </details>
+      </aside>
+
+      <div class="directory-results">
+        <div id="active-filter-bar" class="active-filter-bar" hidden></div>
+
+        <div id="tools-list" class="tool-rows">
+          {
+            FREE_TOOLS.map((tool) => {
+              const searchBlob = [
+                tool.name,
+                tool.category,
+                tool.accessLabel,
+                tool.whatItDoes,
+                tool.smallBuild,
+                tool.whatsFree,
+                tool.mainLimitation,
+                tool.whoQualifies,
+                ...tool.flags.map((f) => `${f.label} ${f.detail}`),
+                ...tool.keywords,
+              ]
+                .join(' ')
+                .toLowerCase();
+
+              return (
+                <article
+                  id={tool.id}
+                  class="tool-row"
+                  data-tool-row
+                  data-category={tool.category}
+                  data-no-account={String(tool.requiresAccount === false)}
+                  data-no-apikey={String(tool.requiresApiKey === false)}
+                  data-no-payment={String(tool.requiresPaymentMethod === false)}
+                  data-student={String(tool.isStudentOffer)}
+                  data-search={searchBlob}
+                >
+                  <div class="tool-row-top">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; min-width: 0;">
+                      <h3 style="margin: 0; font-size: 1.12rem;">{tool.name}</h3>
+                      <span class={accessBadgeClass(tool.accessLabel)}>{tool.accessLabel}</span>
+                      <span class="badge badge-meta">{tool.category}</span>
+                    </div>
+                    <a
+                      href={tool.officialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="btn btn-sm"
+                    >
+                      {tool.officialLinkLabel} ↗
+                    </a>
+                  </div>
+
+                  <p class="tool-summary">{tool.whatItDoes}</p>
+
+                  <dl class="tool-facts">
+                    <div>
+                      <dt>Small build</dt>
+                      <dd>{tool.smallBuild}</dd>
+                    </div>
+                    <div>
+                      <dt>What's free</dt>
+                      <dd>{tool.whatsFree}</dd>
+                    </div>
+                    <div>
+                      <dt>Main limitation</dt>
+                      <dd>{tool.mainLimitation}</dd>
+                    </div>
+                    <div>
+                      <dt>Who qualifies</dt>
+                      <dd>{tool.whoQualifies}</dd>
+                    </div>
+                  </dl>
+
+                  <div class="tool-reqs">
+                    <span><strong>Account:</strong> {formatRequirement(tool.requiresAccount)}</span>
+                    <span><strong>API key:</strong> {formatRequirement(tool.requiresApiKey)}</span>
+                    <span><strong>Payment method:</strong> {formatRequirement(tool.requiresPaymentMethod)}</span>
+                    <span class="tool-checked">Checked {tool.checkedDate}</span>
+                  </div>
+
+                  {
+                    (tool.flags.length > 0 || tool.knownExpiry) && (
+                      <ul class="tool-flags">
+                        {tool.knownExpiry && (
+                          <li>
+                            <strong>Known deadline / expiry:</strong> {tool.knownExpiry}
+                          </li>
+                        )}
+                        {tool.flags.map((flag) => (
+                          <li>
+                            <strong>{flag.label}:</strong> {flag.detail}
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  }
+                </article>
+              );
+            })
+          }
+        </div>
+
+        <div id="tools-empty-state" class="card" hidden style="text-align: left;">
+          <h3 style="margin-top: 0;">No tools match those combined filters</h3>
+          <p style="color: var(--ink-secondary); margin-bottom: 0.85rem;">
+            Quick filters stack together (for example, <strong>No account</strong> + <strong>Student offers</strong> returns
+            0 matches because student offers always require verifying an account). Try clearing one filter or resetting all filters.
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-reset-btn">Reset all filters</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="student-claim-guide" style="margin-top: 2.5rem;" aria-labelledby="student-guide-heading">
+    <h2 id="student-guide-heading" style="margin: 0 0 0.45rem;">How to Claim Student Benefits (Including Philippine Availability)</h2>
+    <p style="color: var(--ink-secondary); max-width: 72ch; margin-bottom: 1.1rem;">
+      Student packs require proof of current enrollment and have separate partner rules. Always treat
+      <strong>Gemini consumer/student subscriptions</strong> separately from <strong>Gemini API developer billing</strong>
+      (API access is managed independently at <code>ai.google.dev</code>).
+    </p>
+
+    <div class="grid-3">
+      {
+        studentTools.map((tool) => (
+          <article class="card" style="display: flex; flex-direction: column; gap: 0.55rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;">
+              <h3 style="margin: 0; font-size: 1.08rem;">{tool.name}</h3>
+            </div>
+            <p class="claim-line"><strong>Eligibility:</strong> {tool.claimGuide?.eligibility}</p>
+            <p class="claim-line"><strong>Verification:</strong> {tool.claimGuide?.verification}</p>
+            <p class="claim-line"><strong>Separate activations:</strong> {tool.claimGuide?.separateActivations}</p>
+            <p class="claim-line"><strong>When it ends:</strong> {tool.claimGuide?.whenOfferEnds}</p>
+            <p class="claim-line"><strong>Philippines status:</strong> {tool.claimGuide?.philippineAvailability}</p>
+            <div style="margin-top: auto; padding-top: 0.4rem;">
+              <a href={tool.officialUrl} target="_blank" rel="noreferrer" class="btn btn-sm">
+                {tool.officialLinkLabel} ↗
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <style>
+    .recipe-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .recipe-card h3 {
+      margin: 0.1rem 0 0;
+      font-size: 1.12rem;
+    }
+    .recipe-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+    .recipe-meta {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .directory-layout {
+      display: grid;
+      grid-template-columns: 265px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .directory-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .filter-rail {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+    }
+    @media (min-width: 881px) {
+      .filter-rail {
+        position: sticky;
+        top: 4.75rem;
+      }
+    }
+    .filter-summary {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+    .filter-group {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0 0 0.85rem;
+      margin: 0 0 0.85rem;
+    }
+    .filter-heading {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+      padding: 0;
+    }
+    .filter-hint {
+      margin: 0 0 0.5rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+    .filter-input {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .checkbox-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+    /* GOV.UK smaller-checkbox filter pattern */
+    .gov-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .gov-check input[type='checkbox'] {
+      width: 1rem;
+      height: 1rem;
+      margin-top: 0.16rem;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .facet-count {
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+    .active-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+      font-size: 0.84rem;
+    }
+    .tool-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .tool-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      scroll-margin-top: 4.5rem;
+      min-width: 0;
+    }
+    .tool-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .tool-summary {
+      margin: 0 0 0.7rem;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .tool-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1rem;
+      margin: 0 0 0.7rem;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 640px) {
+      .tool-facts {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .tool-facts dt {
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+    .tool-facts dd {
+      margin: 0.08rem 0 0;
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+    .tool-reqs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+    .tool-checked {
+      margin-left: auto;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    @media (max-width: 520px) {
+      .tool-checked {
+        margin-left: 0;
+      }
+    }
+    .tool-flags {
+      list-style: none;
+      margin: 0.65rem 0 0;
+      padding: 0.6rem 0.75rem;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--amber);
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .claim-line {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+  </style>
+
+  <script is:inline>
+    (() => {
+      const keywordInput = document.getElementById('tools-keyword-input');
+      const quickChecks = {
+        noAccount: document.getElementById('qf-no-account'),
+        noApiKey: document.getElementById('qf-no-apikey'),
+        noPayment: document.getElementById('qf-no-payment'),
+        student: document.getElementById('qf-student'),
+      };
+      const catChecks = Array.from(document.querySelectorAll('[data-cat-filter]'));
+      const rows = Array.from(document.querySelectorAll('[data-tool-row]'));
+      const countEl = document.getElementById('tools-result-count');
+      const emptyEl = document.getElementById('tools-empty-state');
+      const activeBar = document.getElementById('active-filter-bar');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const emptyResetBtn = document.getElementById('empty-reset-btn');
+      const copyUrlBtn = document.getElementById('copy-filter-url-btn');
+      const total = rows.length;
+
+      function readStateFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        if (keywordInput) keywordInput.value = params.get('q') || '';
+        if (quickChecks.noAccount) quickChecks.noAccount.checked = params.get('noAccount') === '1';
+        if (quickChecks.noApiKey) quickChecks.noApiKey.checked = params.get('noApiKey') === '1';
+        if (quickChecks.noPayment) quickChecks.noPayment.checked = params.get('noPayment') === '1';
+        if (quickChecks.student) quickChecks.student.checked = params.get('student') === '1';
+
+        const selectedCats = new Set(params.getAll('category'));
+        catChecks.forEach((cb) => {
+          cb.checked = selectedCats.has(cb.value);
+        });
+      }
+
+      function writeStateToUrl() {
+        const params = new URLSearchParams();
+        const q = keywordInput ? keywordInput.value.trim() : '';
+        if (q) params.set('q', q);
+        if (quickChecks.noAccount && quickChecks.noAccount.checked) params.set('noAccount', '1');
+        if (quickChecks.noApiKey && quickChecks.noApiKey.checked) params.set('noApiKey', '1');
+        if (quickChecks.noPayment && quickChecks.noPayment.checked) params.set('noPayment', '1');
+        if (quickChecks.student && quickChecks.student.checked) params.set('student', '1');
+        catChecks.forEach((cb) => {
+          if (cb.checked) params.append('category', cb.value);
+        });
+
+        const qs = params.toString();
+        const nextUrl = `${window.location.pathname}${qs ? '?' + qs : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', nextUrl);
+      }
+
+      function applyFilters(syncUrl = true) {
+        const q = (keywordInput ? keywordInput.value : '').trim().toLowerCase();
+        const terms = q.split(/\s+/).filter(Boolean);
+        const needNoAccount = Boolean(quickChecks.noAccount && quickChecks.noAccount.checked);
+        const needNoApiKey = Boolean(quickChecks.noApiKey && quickChecks.noApiKey.checked);
+        const needNoPayment = Boolean(quickChecks.noPayment && quickChecks.noPayment.checked);
+        const needStudent = Boolean(quickChecks.student && quickChecks.student.checked);
+        const activeCats = new Set(catChecks.filter((c) => c.checked).map((c) => c.value));
+
+        let visible = 0;
+
+        rows.forEach((row) => {
+          const hay = row.getAttribute('data-search') || '';
+          const cat = row.getAttribute('data-category') || '';
+          const okKeyword = terms.length === 0 || terms.every((t) => hay.includes(t));
+          const okCat = activeCats.size === 0 || activeCats.has(cat);
+          const okNoAccount = !needNoAccount || row.getAttribute('data-no-account') === 'true';
+          const okNoApiKey = !needNoApiKey || row.getAttribute('data-no-apikey') === 'true';
+          const okNoPayment = !needNoPayment || row.getAttribute('data-no-payment') === 'true';
+          const okStudent = !needStudent || row.getAttribute('data-student') === 'true';
+
+          const show = okKeyword && okCat && okNoAccount && okNoApiKey && okNoPayment && okStudent;
+          row.hidden = !show;
+          if (show) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visible} of ${total} tools`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible > 0;
+        }
+
+        if (activeBar) {
+          const chips = [];
+          if (q) chips.push(`Query: "${q}"`);
+          if (needNoAccount) chips.push('No account');
+          if (needNoApiKey) chips.push('No API key');
+          if (needNoPayment) chips.push('No payment method');
+          if (needStudent) chips.push('Student offers');
+          activeCats.forEach((c) => chips.push(c));
+
+          if (chips.length > 0) {
+            activeBar.hidden = false;
+            activeBar.innerHTML =
+              '<span style="color: var(--ink-muted); font-weight: 600;">Active filters:</span> ' +
+              chips.map((c) => `<span class="badge badge-meta">${c.replace(/</g, '&lt;')}</span>`).join(' ');
+          } else {
+            activeBar.hidden = true;
+            activeBar.innerHTML = '';
+          }
+        }
+
+        if (syncUrl) writeStateToUrl();
+      }
+
+      function resetAll() {
+        if (keywordInput) keywordInput.value = '';
+        Object.values(quickChecks).forEach((cb) => {
+          if (cb) cb.checked = false;
+        });
+        catChecks.forEach((cb) => {
+          cb.checked = false;
+        });
+        applyFilters(true);
+      }
+
+      if (keywordInput) keywordInput.addEventListener('input', () => applyFilters(true));
+      Object.values(quickChecks).forEach((cb) => {
+        if (cb) cb.addEventListener('change', () => applyFilters(true));
+      });
+      catChecks.forEach((cb) => cb.addEventListener('change', () => applyFilters(true)));
+      if (resetBtn) resetBtn.addEventListener('click', resetAll);
+      if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+      if (copyUrlBtn) {
+        copyUrlBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyUrlBtn.textContent = 'Copied link!';
+            setTimeout(() => (copyUrlBtn.textContent = 'Copy filter link'), 1600);
+          } catch {
+            copyUrlBtn.textContent = 'Copy from address bar';
+            setTimeout(() => (copyUrlBtn.textContent = 'Copy filter link'), 1600);
+          }
+        });
+      }
+
+      // Collapse mobile filter drawer by default on narrow viewports only when no filters are active
+      const detailsEl = document.querySelector('.filter-details');
+      readStateFromUrl();
+      applyFilters(false);
+      if (detailsEl && window.innerWidth < 880 && !window.location.search) {
+        detailsEl.open = false;
+      }
+    })();
+  </script>
+</HandbookLayout>

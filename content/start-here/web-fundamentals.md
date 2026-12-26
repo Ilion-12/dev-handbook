@@ -13,6 +13,8 @@ nextLesson:
   title: "6. Ship a Project: README, Previews & Launch Checks"
   href: "/start-here/ship-a-project"
 relatedRefs:
+  - title: "Free Tools: No-Key Public APIs"
+    href: "/free-tools?noApiKey=1&category=Public+APIs+%26+Datasets"
   - title: "Project 2: Responsive Student Portfolio Page"
     href: "/projects/student-portfolio"
   - title: "Project 3: Browser-Based Study Planner"

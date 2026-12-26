@@ -9,6 +9,7 @@
 - **Start Here (`/start-here`)** — Interactive starting-point chooser (`I've never coded`, `I can write a little code`, `I want to publish a project`) and an ordered learning path with standalone Python and JavaScript tracks.
 - **Projects (`/projects`)** — Three complete, original projects with milestones, stretch tasks, README checklists, and runnable reference implementations under [`examples/`](examples/).
 - **I'm Stuck (`/stuck`)** — Searchable beginner-language troubleshooting guides plus an **Interactive Debugging Exercise** with a simulated browser Console and Network panel (`/stuck/debugging-lab`).
+- **Free Tools (`/free-tools`)** — Structured, verified directory of free tiers, open-source tools, no-key public APIs (including PSA PSGC), and student offers with independent URL-shareable filters ([`src/data/free-tools.ts`](src/data/free-tools.ts)).
 - **Reference (`/reference`)** — Built directly from [`docs/*.md`](docs/) as the single source of truth, with copyable commands, safety warnings, and links back to related lessons.
 - **AI for Developers (`/ai`)** — Copyable prompt patterns, a full worked debugging example, verification habits, and tool-selection guidance.
 

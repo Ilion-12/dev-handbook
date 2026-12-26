@@ -12,9 +12,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const allLessons = (await getCollection('startHere')).sort((a, b) => a.data.order - b.data.order);
 const lessonId = `start-here/${entry.id}`;
+const tocHeadings = headings.filter((h) => h.depth === 2);
 ---
 
 <HandbookLayout
@@ -46,8 +47,8 @@ const lessonId = `start-here/${entry.id}`;
         extraBadge={entry.data.track !== 'core' ? `${entry.data.track.toUpperCase()} Track` : undefined}
       />
 
-      <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-elevated);">
-        <p style="margin-bottom: 0.5rem;"><strong>Goal:</strong> {entry.data.goal}</p>
+      <div class="card" style="margin-bottom: 1.25rem; background: var(--bg-elevated);">
+        <p style="margin-bottom: 0.45rem;"><strong>Goal:</strong> {entry.data.goal}</p>
         <p style="margin-bottom: 0;">
           <strong>Prerequisites:</strong>{' '}
           {entry.data.prerequisites.length > 0 ? entry.data.prerequisites.join(' · ') : 'None — start right here.'}
@@ -58,12 +59,12 @@ const lessonId = `start-here/${entry.id}`;
 
       {
         entry.data.nextLesson && (
-          <div class="card" style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div class="card" style="margin-top: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
             <div>
-              <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);">
+              <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);">
                 Next Step
               </div>
-              <div style="font-weight: 700; font-size: 1.05rem;">{entry.data.nextLesson.title}</div>
+              <div style="font-weight: 700; font-size: 1.02rem;">{entry.data.nextLesson.title}</div>
             </div>
             <a class="btn btn-primary" href={entry.data.nextLesson.href}>Continue →</a>
           </div>
@@ -73,6 +74,21 @@ const lessonId = `start-here/${entry.id}`;
 
     <aside aria-label="Lesson navigation">
       <div class="sidebar-card">
+        {
+          tocHeadings.length >= 3 && (
+            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+              <h3>On this page</h3>
+              <ul class="sidebar-list">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
         <h3>Start Here Path</h3>
         <ul class="sidebar-list">
           {
@@ -92,7 +108,7 @@ const lessonId = `start-here/${entry.id}`;
 
         {
           entry.data.relatedRefs.length > 0 && (
-            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <div style="margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
               <h3>Related Reference</h3>
               <ul class="sidebar-list">
                 {entry.data.relatedRefs.map((ref) => (

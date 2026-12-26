@@ -58,3 +58,27 @@ test('Study Planner pure core helpers work and validate input', () => {
   tasks = deleteTask(tasks, tasks[0].id);
   assert.equal(tasks.length, 1);
 });
+
+test('Free Developer Tools dataset covers all 8 categories and validates uncertain terms', () => {
+  const source = fs.readFileSync(path.resolve('src/data/free-tools.ts'), 'utf8');
+  const expectedCategories = [
+    'Hosting',
+    'Databases & Storage',
+    'AI APIs',
+    'Public APIs & Datasets',
+    'Student Benefits',
+    'Local Testing',
+    'Developer Utilities',
+    'Learning',
+  ];
+
+  for (const cat of expectedCategories) {
+    assert.ok(source.includes(`category: '${cat}'`), `Missing category entries for ${cat}`);
+  }
+
+  const entryIds = Array.from(source.matchAll(/^\s+id: '([^']+)'/gm)).map((m) => m[1]);
+  assert.ok(entryIds.length >= 20, `Expected at least 20 tool entries, found ${entryIds.length}`);
+  assert.equal(new Set(entryIds).size, entryIds.length, 'Duplicate tool IDs found');
+  assert.ok(source.includes("Check official terms"), 'Missing Check official terms fallback');
+  assert.ok(source.includes("checkedDate: '2026-12-26'"), 'Missing verification date');
+});

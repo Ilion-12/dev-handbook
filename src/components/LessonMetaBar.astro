@@ -6,23 +6,30 @@ export interface Props {
   stage?: string;
   duration?: string;
   extraBadge?: string;
+  showComplete?: boolean;
 }
 
-const { lessonId, stage, duration, extraBadge } = Astro.props;
+const { lessonId, stage, duration, extraBadge, showComplete = true } = Astro.props;
 ---
 
 <div class="meta-row">
   {stage && <span class={stageBadgeClass(stage)}>{stage}</span>}
   {duration && <span class="badge badge-meta">{duration}</span>}
   {extraBadge && <span class="badge badge-meta">{extraBadge}</span>}
-  <button
-    type="button"
-    class="btn btn-complete"
-    data-complete-toggle={lessonId}
-    data-completed="false"
-    aria-pressed="false"
-    style="margin-left: auto;"
-  >
-    Mark lesson complete
-  </button>
+  {
+    showComplete && (
+      <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+        <span class="progress-note">Saved in this browser</span>
+        <button
+          type="button"
+          class="btn btn-sm btn-complete"
+          data-complete-toggle={lessonId}
+          data-completed="false"
+          aria-pressed="false"
+        >
+          Mark lesson complete
+        </button>
+      </div>
+    )
+  }
 </div>

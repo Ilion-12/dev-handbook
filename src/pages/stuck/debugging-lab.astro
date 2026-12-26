@@ -1,6 +1,5 @@
 ---
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
-import LessonMetaBar from '../../components/LessonMetaBar.astro';
 
 const lessonId = 'stuck/debugging-lab';
 
@@ -42,7 +41,11 @@ const fixedSnippet = `function renderTasks(data) {
   </nav>
 
   <h1>Interactive Debugging Exercise: Why Is the Task List Blank?</h1>
-  <LessonMetaBar lessonId={lessonId} stage="Learn Now" duration="10 min" extraBadge="Simulated DevTools Lab" />
+  <div class="meta-row">
+    <span class="badge badge-now">Learn Now</span>
+    <span class="badge badge-meta">10 min</span>
+    <span class="badge badge-meta">Simulated DevTools Lab</span>
+  </div>
 
   <p class="lead">
     A student built a small Study Tasks page that fetches tasks from <code>/api/tasks.json</code>. The heading
@@ -244,6 +247,19 @@ const fixedSnippet = `function renderTasks(data) {
       <li><strong>Change one thing and verify:</strong> Apply the smallest fix, re-run the failing case, and add a quick guard or test so the bug cannot return silently.</li>
     </ol>
   </section>
+
+  <div class="completion-footer">
+    <span class="progress-note">Finished the lab? Progress is saved locally in this browser.</span>
+    <button
+      type="button"
+      class="btn btn-sm btn-complete"
+      data-complete-toggle={lessonId}
+      data-completed="false"
+      aria-pressed="false"
+    >
+      Mark lesson complete
+    </button>
+  </div>
 
   <style>
     .dt-tab {

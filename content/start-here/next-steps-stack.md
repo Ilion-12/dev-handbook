@@ -9,6 +9,8 @@ goal: "Map each intermediate technology to the exact prerequisite that makes it 
 prerequisites:
   - "Comfortable with variables, functions, Git, debugging, and either Python or Web Fundamentals"
 relatedRefs:
+  - title: "Free Tools: Databases & AI APIs"
+    href: "/free-tools"
   - title: "TypeScript Practical Patterns"
     href: "/reference/typescript-patterns"
   - title: "React & Next.js Engineering Checklist"

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { extractHeadings, extractMarkdownTitle } from '../lib/stage';
+import { FREE_TOOLS } from '../data/free-tools';
 
 export const GET: APIRoute = async () => {
   const [startHere, projects, stuck, reference, ai] = await Promise.all([
@@ -63,6 +64,47 @@ export const GET: APIRoute = async () => {
         'typeerror reading map',
       ],
     },
+    {
+      id: 'free-tools',
+      title: 'Free Developer Tools Directory',
+      description:
+        'Verified free tiers, open-source tools, no-key public APIs, and student offers with filters for no account, no API key, no payment method, and student benefits.',
+      section: 'Free Tools',
+      stage: 'Directory',
+      url: '/free-tools',
+      headings: ['What can I build?', 'Filter tools', 'How to claim student benefits'],
+      keywords: [
+        'free tools',
+        'hosting',
+        'database',
+        'student pack',
+        'public api',
+        'philippines',
+        'psgc',
+        'no credit card',
+        'no api key',
+      ],
+      errorPhrases: [],
+    },
+    ...FREE_TOOLS.map((tool) => ({
+      id: `free-tools/${tool.id}`,
+      title: `${tool.name} (${tool.accessLabel})`,
+      description: `${tool.whatItDoes} Free: ${tool.whatsFree}`,
+      section: 'Free Tools',
+      stage: tool.category,
+      url: `/free-tools#${tool.id}`,
+      headings: [tool.category, tool.accessLabel, tool.smallBuild],
+      keywords: [
+        ...tool.keywords,
+        tool.category,
+        tool.accessLabel,
+        tool.requiresAccount === false ? 'no account' : '',
+        tool.requiresApiKey === false ? 'no api key' : '',
+        tool.requiresPaymentMethod === false ? 'no payment method' : '',
+        tool.isStudentOffer ? 'student offer' : '',
+      ].filter(Boolean),
+      errorPhrases: [],
+    })),
     ...reference.map((entry) => ({
       id: `reference/${entry.id}`,
       title: entry.data.title || extractMarkdownTitle(entry.body, entry.id),
