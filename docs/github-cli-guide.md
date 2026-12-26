@@ -22,27 +22,41 @@ keywords:
 
 Related lessons: [3. Git & GitHub](/start-here/git-and-github) · [6. Ship a Project](/start-here/ship-a-project)
 
-## Authentication & Setup
+## Most Common Commands (Start Here)
 
-```bash
-gh auth login
-gh auth status
-gh auth setup-git
-```
+| Command | What it does |
+| :--- | :--- |
+| `gh pr create --fill` | Opens a pull request from your current branch using your commit messages. |
+| `gh pr list` | Lists open pull requests in the current repository. |
+| `gh pr view --web` | Opens the current branch's pull request in your browser. |
+| `gh auth status` | Checks which GitHub account and permissions `gh` is currently using. |
 
-## Pull Requests
+Copyable everyday PR command:
 
 ```bash
 gh pr create --fill
-gh pr list
-gh pr checkout <number>
 gh pr view --web
+```
+
+## First-Time Authentication
+
+```bash
+gh auth login
+gh auth setup-git
+```
+
+## Reviewing & Merging Pull Requests
+
+```bash
+gh pr checkout <number>
+gh pr diff <number>
+gh pr checks <number>
 gh pr merge <number> --squash --delete-branch
 ```
 
 > **Caution (`gh pr merge --delete-branch`):** Merging updates the target branch on GitHub immediately and deletes the remote feature branch. Check `gh pr diff <number>` and verify CI checks pass (`gh pr checks <number>`) before merging.
 
-## Issues & Actions
+## Optional Variants: Issues & Actions
 
 ```bash
 gh issue create --title "Bug: ..." --body "Steps to reproduce..."

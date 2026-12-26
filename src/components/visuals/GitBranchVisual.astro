@@ -1,0 +1,272 @@
+---
+const steps = [
+  {
+    id: 'branch',
+    label: '1. Branch locally',
+    where: 'Local Git',
+    cmd: 'git switch -c docs/add-setup-note',
+    detail: 'Creates a safe side branch from main on your computer without touching main.',
+  },
+  {
+    id: 'commit',
+    label: '2. Commit locally',
+    where: 'Local Git',
+    cmd: 'git add README.md && git commit -m "docs: add setup note"',
+    detail: 'Saves a named snapshot (c3) on your feature branch locally.',
+  },
+  {
+    id: 'push',
+    label: '3. Push to GitHub',
+    where: 'Local -> GitHub',
+    cmd: 'git push -u origin docs/add-setup-note',
+    detail: 'Uploads your branch and commit c3 from your computer to GitHub.',
+  },
+  {
+    id: 'pr',
+    label: '4. Open Pull Request',
+    where: 'On GitHub',
+    cmd: 'gh pr create --fill',
+    detail: 'Proposes merging docs/add-setup-note into main so you can review the diff before merging.',
+  },
+];
+---
+
+<figure class="teaching-visual" aria-labelledby="git-branch-title">
+  <div class="teaching-visual-head">
+    <h2 id="git-branch-title" class="teaching-visual-title" style="border: none; padding: 0;">
+      Visual: Local Feature Branch → Pull Request on GitHub
+    </h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+      <span class="zone-pill zone-pill-local">Local (Your computer)</span>
+      <span class="zone-pill zone-pill-remote">Remote (GitHub)</span>
+    </div>
+  </div>
+
+  <div class="git-diagram-wrap">
+    <svg
+      class="git-svg"
+      viewBox="0 0 680 215"
+      role="img"
+      aria-labelledby="git-svg-title git-svg-desc"
+    >
+      <title id="git-svg-title">Git branching locally and opening a pull request on GitHub</title>
+      <desc id="git-svg-desc">
+        Left zone labeled Local Git shows main commits c1 and c2, with feature branch docs/add-setup-note
+        branching from c2 to commit c3. An arrow labeled git push connects commit c3 across to the right zone
+        labeled On GitHub, where a Pull Request proposes merging c3 into remote main.
+      </desc>
+
+      <!-- Left Zone: Local Git -->
+      <rect x="8" y="8" width="352" height="199" rx="8" class="svg-zone-local" />
+      <text x="22" y="30" class="svg-zone-label svg-text-local">LOCAL GIT (YOUR COMPUTER)</text>
+
+      <!-- Right Zone: GitHub -->
+      <rect x="378" y="8" width="294" height="199" rx="8" class="svg-zone-remote" />
+      <text x="392" y="30" class="svg-zone-label svg-text-remote">ON GITHUB (REMOTE)</text>
+
+      <!-- Main branch line -->
+      <line x1="48" y1="84" x2="620" y2="84" class="svg-line-main" />
+      <text x="26" y="64" class="svg-branch-label">main</text>
+      <text x="586" y="64" class="svg-branch-label">origin/main</text>
+
+      <!-- Feature branch curve locally -->
+      <path d="M 155 84 C 185 84, 195 152, 232 152 L 315 152" class="svg-line-feat" fill="none" />
+      <text x="195" y="185" class="svg-feat-label">docs/add-setup-note</text>
+
+      <!-- Push connector Local -> GitHub -->
+      <path d="M 315 152 L 456 152" class="svg-line-push" fill="none" stroke-dasharray="5 4" />
+      <text x="336" y="142" class="svg-small-label">git push →</text>
+
+      <!-- PR merge arrow on GitHub -->
+      <path d="M 476 152 C 520 152, 540 84, 578 84" class="svg-line-pr" fill="none" stroke-dasharray="4 3" />
+      <rect x="492" y="106" width="84" height="24" rx="5" class="svg-pr-pill" />
+      <text x="534" y="122" text-anchor="middle" class="svg-pr-text">Pull Request</text>
+
+      <!-- Commits -->
+      <circle cx="68" cy="84" r="13" class="svg-node-main" />
+      <text x="68" y="88" text-anchor="middle" class="svg-node-text">c1</text>
+
+      <circle cx="155" cy="84" r="13" class="svg-node-main" data-git-node="branch" />
+      <text x="155" y="88" text-anchor="middle" class="svg-node-text">c2</text>
+
+      <circle cx="295" cy="152" r="14" class="svg-node-feat" data-git-node="commit" />
+      <text x="295" y="156" text-anchor="middle" class="svg-node-text">c3</text>
+
+      <circle cx="464" cy="152" r="14" class="svg-node-remote" data-git-node="push" />
+      <text x="464" y="156" text-anchor="middle" class="svg-node-text">c3</text>
+
+      <circle cx="596" cy="84" r="14" class="svg-node-merge" data-git-node="pr" />
+      <text x="596" y="88" text-anchor="middle" class="svg-node-text">PR</text>
+    </svg>
+  </div>
+
+  <div class="visual-toggle-group" role="group" aria-label="Inspect Git workflow steps" style="margin-top: 0.75rem;">
+    {
+      steps.map((s, i) => (
+        <button
+          type="button"
+          class="visual-toggle-btn"
+          data-git-step={s.id}
+          data-git-where={s.where}
+          data-git-cmd={s.cmd}
+          data-git-detail={s.detail}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {s.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="git-step-box" id="git-step-box" aria-live="polite">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem;">
+      <span class="zone-pill zone-pill-local" id="git-step-where">Local Git</span>
+      <code id="git-step-cmd" style="font-size: 0.84rem;">git switch -c docs/add-setup-note</code>
+    </div>
+    <p id="git-step-detail" style="margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--ink-secondary);">
+      Creates a safe side branch from main on your computer without touching main.
+    </p>
+  </div>
+
+  <figcaption>
+    Branching and committing happen safely on your computer; pushing and opening a pull request happen on GitHub.
+    <details class="visual-alt">
+      <summary>Text description of the branch and PR flow</summary>
+      <ol>
+        <li><strong>Local:</strong> Start from <code>main</code> (commit <code>c2</code>) and run <code>git switch -c docs/add-setup-note</code>.</li>
+        <li><strong>Local:</strong> Stage and commit your edit to create commit <code>c3</code> on the side branch.</li>
+        <li><strong>Local → GitHub:</strong> Run <code>git push -u origin docs/add-setup-note</code> to upload commit <code>c3</code>.</li>
+        <li><strong>GitHub:</strong> Open a Pull Request proposing that <code>docs/add-setup-note</code> be reviewed and merged into <code>main</code>.</li>
+      </ol>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .git-diagram-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .git-svg {
+    width: 100%;
+    min-width: 500px;
+    height: auto;
+    display: block;
+    font-family: var(--font-sans);
+  }
+  .svg-zone-local {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .svg-zone-remote {
+    fill: var(--bg);
+    stroke: var(--amber);
+    stroke-width: 1.5;
+  }
+  .svg-zone-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+  .svg-text-local {
+    fill: var(--accent);
+  }
+  .svg-text-remote {
+    fill: var(--amber);
+  }
+  .svg-branch-label,
+  .svg-small-label {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--ink-secondary);
+    font-family: var(--font-mono);
+  }
+  .svg-feat-label {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .svg-line-main {
+    stroke: var(--border-strong);
+    stroke-width: 3;
+  }
+  .svg-line-feat {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .svg-line-push,
+  .svg-line-pr {
+    stroke: var(--amber);
+    stroke-width: 2.5;
+  }
+  .svg-node-main {
+    fill: var(--ink-secondary);
+  }
+  .svg-node-feat {
+    fill: var(--btn-primary-bg);
+  }
+  .svg-node-remote,
+  .svg-node-merge {
+    fill: var(--amber);
+  }
+  .svg-node-text {
+    fill: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+  }
+  :root[data-theme='dark'] .svg-node-remote + .svg-node-text,
+  :root[data-theme='dark'] .svg-node-merge + .svg-node-text,
+  :root[data-theme='dark'] .svg-node-main + .svg-node-text {
+    fill: #14171a;
+  }
+  .svg-pr-pill {
+    fill: var(--amber-soft);
+    stroke: var(--amber);
+    stroke-width: 1.2;
+  }
+  .svg-pr-text {
+    fill: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .git-svg circle[data-highlighted='true'] {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .git-step-box {
+    margin-top: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const btns = document.querySelectorAll('[data-git-step]');
+    const whereEl = document.getElementById('git-step-where');
+    const cmdEl = document.getElementById('git-step-cmd');
+    const detailEl = document.getElementById('git-step-detail');
+    const nodes = document.querySelectorAll('[data-git-node]');
+    if (!btns.length || !whereEl || !cmdEl || !detailEl) return;
+
+    function select(btn) {
+      const id = btn.getAttribute('data-git-step');
+      const where = btn.getAttribute('data-git-where') || '';
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      whereEl.textContent = where;
+      whereEl.className = where.includes('GitHub')
+        ? 'zone-pill zone-pill-remote'
+        : 'zone-pill zone-pill-local';
+      cmdEl.textContent = btn.getAttribute('data-git-cmd') || '';
+      detailEl.textContent = btn.getAttribute('data-git-detail') || '';
+      nodes.forEach((n) => n.setAttribute('data-highlighted', String(n.getAttribute('data-git-node') === id)));
+    }
+
+    btns.forEach((btn) => btn.addEventListener('click', () => select(btn)));
+    select(btns[0]);
+  })();
+</script>

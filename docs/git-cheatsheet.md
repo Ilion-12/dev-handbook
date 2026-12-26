@@ -23,17 +23,34 @@ keywords:
 
 Related lessons: [3. Git & GitHub](/start-here/git-and-github) · [I'm Stuck: Git push rejected](/stuck/git-push-rejected)
 
-## Everyday Workflow
+## Most Common Commands (Start Here)
+
+| Command | What it does |
+| :--- | :--- |
+| `git status -sb` | Shows your current branch and changed/untracked files at a glance. |
+| `git switch -c feat/my-feature` | Creates and switches to a new feature branch from your current commit. |
+| `git add <file>` | Stages a specific file for your next commit (`git add -p` stages chunk by chunk). |
+| `git commit -m "feat: add feature"` | Records staged changes as a local commit snapshot. |
+| `git push -u origin HEAD` | Pushes your current branch to GitHub and sets up upstream tracking. |
+
+Copyable everyday loop:
 
 ```bash
 git status -sb
 git switch -c feat/my-feature
-git add -p
-git commit -m "feat: add feature"
+git add README.md
+git commit -m "docs: update setup steps"
 git push -u origin HEAD
 ```
 
 ## Syncing with Main
+
+```bash
+git switch main
+git pull origin main
+```
+
+Optional variant for updating a personal feature branch on top of the latest `main`:
 
 ```bash
 git fetch origin
@@ -52,7 +69,7 @@ git rebase origin/main
 > - `git commit --amend` rewrites your latest commit SHA. Only amend commits you have **not** already pushed to a shared branch.
 > - `git reset --hard <ref>` destroys uncommitted working-tree and staged changes. Prefer `git stash push -m "backup"` before resetting.
 
-## Useful Log Inspection
+## Optional History & Log Variants
 
 ```bash
 git log --oneline --graph --decorate -n 20

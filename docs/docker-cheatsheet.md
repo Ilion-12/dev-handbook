@@ -19,14 +19,14 @@ keywords:
 
 Related lesson: [6. Ship a Project](/start-here/ship-a-project)
 
-## Build & Run
+## Most Common Commands (Start Here)
 
-```bash
-docker build -t my-app:local .
-docker run --rm -p 3000:3000 --env-file .env my-app:local
-```
-
-## Docker Compose
+| Command | What it does |
+| :--- | :--- |
+| `docker compose up -d --build` | Builds and starts your multi-service stack in the background. |
+| `docker compose logs -f` | Follows live logs from all running Compose services. |
+| `docker compose down` | Stops and removes containers while **keeping** database volumes intact. |
+| `docker ps` | Lists currently running containers and their mapped ports. |
 
 ```bash
 docker compose up -d --build
@@ -34,11 +34,18 @@ docker compose logs -f
 docker compose down
 ```
 
+## Single-Container Build & Run
+
+```bash
+docker build -t my-app:local .
+docker run --rm -p 3000:3000 --env-file .env my-app:local
+```
+
 > **Warning — Destructive Docker Commands:**
 > - `docker compose down -v` **deletes named volumes** (including local database data inside Docker). Use `docker compose down` without `-v` when you want to keep your local database.
 > - `docker system prune -f` deletes all stopped containers, unused networks, and dangling images immediately without confirmation.
 
-## Inspection & Cleanup
+## Optional Variants: Debugging & Cleanup
 
 ```bash
 docker ps -a

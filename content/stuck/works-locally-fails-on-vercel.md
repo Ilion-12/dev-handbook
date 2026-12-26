@@ -21,32 +21,22 @@ keywords:
   - node version
 ---
 
-## Symptom
+## First check: run the production build locally
 
-`npm run dev` looks great on your laptop, but deploying to Vercel either fails during the build step or serves broken pages / `500` / `404` errors in production.
+Run `npm run build` on your computer — not just `npm run dev`. Local dev servers skip strict type-checking, static route generation, and production bundling that Vercel always runs.
 
-## First Check
+## Match what you see to what to check next
 
-Run the **production build locally** (`npm run build`), not just `npm run dev`. Dev servers skip strict type checks, bundling, and static page generation that Vercel always runs.
+| What you see | What to check next |
+| :--- | :--- |
+| Vercel build fails with `Cannot find module './Header'` | **Filename casing mismatch:** Windows/macOS ignore letter case, but Vercel builds on Linux. Check exact names with `git ls-files`. |
+| Build fails with TypeScript / Astro / Next.js compiler errors | Run `npm run check` and `npm run build` locally and fix every error before pushing. |
+| Build succeeds, but deployed app throws `500` or shows `undefined` config | **Missing environment variables:** `.env.local` is gitignored. Add variables in Vercel **Project Settings → Environment Variables** (or `vercel env add`) and redeploy. |
+| Build succeeds, but Network tab calls `http://localhost:3000/...` | Replace hardcoded `localhost` URLs with relative paths (`/api/...`) or an environment variable. |
+| Build fails with missing package or lockfile mismatch | Confirm the package is in `package.json` (`dependencies` vs `devDependencies`) and push an up-to-date `package-lock.json`. |
 
-## Likely Causes
+## Verify the fix
 
-1. **Filename case sensitivity (Windows/macOS vs. Linux):** Windows treats `Header.astro` and `header.astro` as the same file; Vercel builds on **Linux**, which fails with `Module not found` if casing does not match exactly.
-2. **Missing Environment Variables:** Your `.env.local` works on your laptop, but `.env.local` is gitignored — Vercel does not have those variables unless you add them in **Project Settings → Environment Variables** (or `vercel env add`).
-3. **Node.js or dependency mismatch:** A package was installed globally on your machine or missing from `package.json` (`dependencies` vs `devDependencies`), or `package-lock.json` is out of sync.
-4. **Hardcoded `localhost` URLs:** Code calling `fetch('http://localhost:3000/api/...')` fails for real visitors on `https://your-site.vercel.app`. Use relative paths like `fetch('/api/...')` instead.
-
-## How to Tell Them Apart
-
-Inspect the **exact Vercel build log** (in the Vercel dashboard or via `vercel inspect <url> --logs`):
-
-- **Build fails with `Cannot find module './Component'`?** Check exact filename casing with `git ls-files`.
-- **Build fails with TypeScript / Astro / Next.js errors?** Run `npm run check && npm run build` locally and fix every error before pushing.
-- **Build succeeds, but deployed page shows `undefined` config or `500` API error?** Check missing Environment Variables in Preview/Production and verify you redeployed *after* adding them.
-- **Build succeeds, but Network tab tries to hit `localhost`?** Search your repo for `localhost` and replace with relative URLs or an environment variable.
-
-## How to Verify the Fix
-
-1. Run `npm run build` locally with zero errors.
-2. Deploy a **Preview** first (`vercel` or open a PR) and inspect the preview URL in a fresh browser tab with DevTools open.
-3. Only after the preview passes, deploy to production (`vercel --prod` or merge to `main`).
+1. Confirm `npm run build` passes locally with zero errors.
+2. Test the **Preview URL** first in a private browser window with DevTools open.
+3. Promote or merge to production only after the preview passes.

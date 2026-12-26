@@ -5,10 +5,10 @@ order: 3
 stage: "Learn Now"
 track: "javascript"
 duration: "35 min"
-goal: "Write a standalone JavaScript file that transforms an array of values using const/let, conditionals, loops, and functions."
+goal: "You will write a JavaScript file that totals study hours with a loop, checks a weekly target, and returns a result from a reusable function."
 prerequisites:
   - "Completed Setup, Files, Terminal & Your First Program"
-  - "Node.js installed (node --version works)"
+  - "Node.js installed (node --version prints v20+ or v22+)"
 nextLesson:
   title: "3. Git & GitHub: Commits, Pulls & Pull Requests"
   href: "/start-here/git-and-github"
@@ -29,20 +29,37 @@ keywords:
   - web
 ---
 
-> **Standalone Track:** You can complete this lesson and build websites without learning Python first. Prefer general scripting or data work? Take [2A. Programming Basics (Python)](/start-here/programming-basics-python).
+## Run your first JavaScript file
 
-## 1. The Four Building Blocks in JavaScript
+Save these 6 lines as `studyHours.js` and run `node studyHours.js`:
 
-Before writing code, write out **Input → Steps → Output** in plain sentences. Then translate each step using:
+```javascript
+const dailyHours = [1.5, 2.0, 0.5, 2.5, 1.5];
+let total = 0;
+for (const hours of dailyHours) {
+  total += hours;
+}
+console.log(`Total study hours: ${total.toFixed(1)}`);
+```
 
-- **Variables:** Prefer `const` by default; use `let` only when the value must be reassigned. Avoid `var` in modern JavaScript.
-- **Conditions:** Use strict equality `===` and `!==` (never `==`, which silently converts types).
-- **Loops:** Use `for (const item of items)` when stepping through an array.
-- **Functions:** Keep each function focused on one clear calculation and `return` the result.
+**Expected output:** `Total study hours: 8.0`
 
-## 2. One Small Example
+## Walk through the four building blocks
 
-Save this as `studyHours.js` and run `node studyHours.js`:
+Every line above uses one of JavaScript's four core building blocks:
+
+| Block | Syntax in this example | Rule of thumb |
+| :--- | :--- | :--- |
+| **Variables** | `const dailyHours = ...` / `let total = 0` | Use `const` (cannot be reassigned) by default; use `let` only when the value changes. Skip `var`. |
+| **Loops** | `for (const hours of dailyHours)` | Repeats once per item in an **array** (an ordered list of values). |
+| **Conditions** | `if (total >= target)` | Use strict equality `===` / `!==` instead of `==` so types are never silently coerced. |
+| **Functions** | `function evaluateWeek(...)` | Wrap one clear calculation and `return` the answer so you can reuse and test it. |
+
+> **Standalone track:** You can finish this handbook and build web projects using JavaScript without learning Python first. Prefer general scripting or data work? Take [2A. Programming Basics (Python)](/start-here/programming-basics-python).
+
+## Turn the script into a reusable function
+
+Update `studyHours.js` to check whether the running total meets a target, then run `node studyHours.js`:
 
 ```javascript
 function evaluateWeek(hoursPerDay, target) {
@@ -64,19 +81,21 @@ const dailyLog = [1.5, 2.0, 0.5, 2.5, 1.5];
 console.log(evaluateWeek(dailyLog, 7));
 ```
 
-## 3. Your Turn: Try This Task
+**Expected output:** `Goal reached! You studied 8.0 hours (target: 7.0).`
 
-Create a file named `grades.js` with a function `countPassing(scores, passingMark = 60)`:
+## Try a small variation
 
-1. Loop through an array of scores such as `[45, 72, 88, 59, 60, 91]`.
+Create `grades.js` with a function `countPassing(scores, passingMark = 60)`:
+
+1. Loop through `[45, 72, 88, 59, 60, 91]`.
 2. Count every score that is `>= passingMark`.
-3. Return the string `"4 of 6 scores passed."`
-4. Print the result with `console.log(...)`.
+3. Return `"4 of 6 scores passed."` and print it with `console.log(...)`.
+4. Call `countPassing(sampleScores, 75)` and verify it prints `"2 of 6 scores passed."`
 
 <details>
 <summary>Hint (try before peeking at the solution)</summary>
 
-Declare `let passed = 0;` before the loop. Use `for (const score of scores)` and check `if (score >= passingMark) { passed += 1; }`. Use `scores.length` for the total count.
+Start `let passed = 0;` before the loop. Use `for (const score of scores)` and check `if (score >= passingMark) { passed += 1; }`. Use `scores.length` for the total count.
 
 </details>
 
@@ -98,25 +117,19 @@ function countPassing(scores, passingMark = 60) {
 
 const sampleScores = [45, 72, 88, 59, 60, 91];
 console.log(countPassing(sampleScores));
+console.log(countPassing(sampleScores, 75));
+```
+
+**Expected output:**
+
+```text
+4 of 6 scores passed.
+2 of 6 scores passed.
 ```
 
 </details>
 
-## Expected Result
+## Where to go deeper
 
-Running `node grades.js` prints:
-
-```text
-4 of 6 scores passed.
-```
-
-Change the second argument to `75` (`countPassing(sampleScores, 75)`) and verify it prints `2 of 6 scores passed.`
-
-## Where to Go Deeper (Primary Sources)
-
-- [The Odin Project — Foundations: JavaScript Basics](https://www.theodinproject.com/paths/foundations/courses/foundations/) — Best project-driven practice for Problem Solving, Loops, Arrays, and DOM events.
-- [MDN Web Docs — JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide) — Best primary reference when checking exact array methods, scoping rules, or operator behavior.
-
-## Next Step
-
-Learn how to save checkpoints of your code and collaborate safely in [3. Git & GitHub: Commits, Pulls & Pull Requests](/start-here/git-and-github).
+- [The Odin Project — Foundations: JavaScript Basics](https://www.theodinproject.com/paths/foundations/courses/foundations/) — Best project-driven practice for loops, arrays, and DOM events.
+- [MDN Web Docs — JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide) — Best primary docs for array methods, scope, and operators.

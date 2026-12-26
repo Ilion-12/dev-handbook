@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
 import LessonMetaBar from '../../components/LessonMetaBar.astro';
+import MobileToc from '../../components/MobileToc.astro';
+import CompletionFooter from '../../components/CompletionFooter.astro';
 
 export async function getStaticPaths() {
   const guides = await getCollection('ai');
@@ -12,9 +14,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const allGuides = (await getCollection('ai')).sort((a, b) => a.data.order - b.data.order);
 const lessonId = `ai/${entry.id}`;
+const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
 ---
 
 <HandbookLayout
@@ -39,29 +42,52 @@ const lessonId = `ai/${entry.id}`;
   <div class="article-layout">
     <article class="prose">
       <h1>{entry.data.title}</h1>
-      <LessonMetaBar lessonId={lessonId} stage={entry.data.stage} />
+      <LessonMetaBar lessonId={lessonId} stage={entry.data.stage} showComplete={false} />
+      <p class="lesson-goal">{entry.data.description}</p>
+
+      <MobileToc headings={tocHeadings} />
+
       <Content />
+
+      <CompletionFooter lessonId={lessonId} />
     </article>
 
     <aside aria-label="AI guides">
       <div class="sidebar-card">
-        <h3>AI for Developers</h3>
-        <ul class="sidebar-list">
-          <li><a href="/ai">Prompt Library &amp; Checklist</a></li>
-          {
-            allGuides.map((item) => (
-              <li>
-                <a
-                  href={`/ai/${item.id}`}
-                  aria-current={item.id === entry.id ? 'page' : undefined}
-                  style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
-                >
-                  {item.data.title}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        {
+          tocHeadings.length >= 2 && (
+            <div class="sidebar-toc">
+              <h3>On this page</h3>
+              <ul class="sidebar-list">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <details class="sidebar-secondary" open>
+          <summary>AI for Developers</summary>
+          <ul class="sidebar-list">
+            <li><a href="/ai">Prompt Library &amp; Checklist</a></li>
+            {
+              allGuides.map((item) => (
+                <li>
+                  <a
+                    href={`/ai/${item.id}`}
+                    aria-current={item.id === entry.id ? 'page' : undefined}
+                    style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
       </div>
     </aside>
   </div>

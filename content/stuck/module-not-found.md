@@ -19,37 +19,27 @@ keywords:
   - case sensitive
 ---
 
-## Symptom
+## First check: confirm your current folder
 
-You run your script or start your app and see:
+Run `pwd` and `ls` in your terminal to confirm you are inside the **project root** (where `package.json` or your `.py` files live). Running commands from a parent folder breaks both local imports and dependency lookups.
 
-- **Python:** `ModuleNotFoundError: No module named 'requests'` or `No module named 'utils'`
-- **Node.js / JS:** `Error: Cannot find module 'express'` or `ERR_MODULE_NOT_FOUND`
+## Match what you see to what to check next
 
-## First Check
+| What you see | What to check next |
+| :--- | :--- |
+| Missing name starts with `./` or `../` (your own file) | Check spelling, folder depth, file extension (Node ESM requires `./utils.js`, not `./utils`), and exact uppercase/lowercase letters. |
+| Node.js error for a package like `astro` or `express` | Check whether `node_modules/` exists; run `npm install` from the folder containing `package.json`. |
+| Python `ModuleNotFoundError` after you already ran `pip install` | You installed into a different Python interpreter or virtual environment (`venv`). Run `python -m pip install <package>` using the exact same `python` command. |
+| Works on Windows/macOS, fails as `module not found` on Linux/Vercel | Fix capitalization mismatches (`./Card.js` vs `card.js`) — Linux filenames are case-sensitive. |
 
-Check **which folder your terminal is currently in** (`pwd` and `ls`). Running `node app.js` or `python main.py` from the parent folder instead of the project root causes both local imports and dependency lookups to fail.
-
-## Likely Causes
-
-1. **Dependencies were never installed** (e.g., after `git clone`, `node_modules/` does not exist until you run `npm install`).
-2. **Wrong Python virtual environment (`venv`) active:** You ran `pip install` in one Python interpreter, then ran your script with a different one.
-3. **Wrong relative path or missing file extension:** In Node ESM (`"type": "module"`), local imports require `./utils.js` (not `./utils`).
-4. **Capitalization mismatch:** `import './Card.js'` works on Windows/macOS but fails as `module not found` on Linux/Vercel if the file is named `card.js`.
-
-## How to Tell Them Apart
-
-- **Does the missing name start with `./` or `../`?** It is **your own file** — check the exact spelling, folder depth, file extension, and uppercase/lowercase letters.
-- **No `./` prefix (third-party package like `astro`, `requests`, `react`)?**
-  - In **Node.js**, check if `node_modules/` exists and the package is listed in `package.json`. Run `npm install`.
-  - In **Python**, compare which Python runs pip vs your script:
+## Install into the exact Python you run
 
 ```bash
-# Run pip using the EXACT Python executable you run your script with
+# Guarantees pip targets the same Python executable you run your script with
 python -m pip list
 python -m pip install <package-name>
 ```
 
-## How to Verify the Fix
+## Verify the fix
 
-Re-run the exact command that failed (`python main.py`, `node app.js`, or `npm run build`). Confirm the import succeeds and no missing-module error appears.
+Re-run the exact command that failed (`python main.py`, `node app.js`, or `npm run build`) and confirm the import succeeds cleanly.

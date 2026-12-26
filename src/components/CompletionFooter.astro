@@ -1,0 +1,41 @@
+---
+export interface Props {
+  lessonId: string;
+  promptText?: string;
+  nextStep?: {
+    title: string;
+    href: string;
+  };
+}
+
+const { lessonId, promptText = 'Saved in this browser', nextStep } = Astro.props;
+---
+
+<div class="completion-footer">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem;">
+    <button
+      type="button"
+      class="btn btn-sm btn-complete"
+      data-complete-toggle={lessonId}
+      data-completed="false"
+      aria-pressed="false"
+    >
+      Mark lesson complete
+    </button>
+    <span class="progress-note">{promptText}</span>
+  </div>
+
+  {
+    nextStep && (
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-left: auto;">
+        <div style="text-align: right;">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);">
+            Next Step
+          </div>
+          <div style="font-weight: 700; font-size: 0.94rem;">{nextStep.title}</div>
+        </div>
+        <a class="btn btn-primary btn-sm" href={nextStep.href}>Continue →</a>
+      </div>
+    )
+  }
+</div>

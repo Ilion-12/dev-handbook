@@ -36,9 +36,66 @@ const prompts = [
 >
   <h1>AI for Developers</h1>
   <p class="lead">
-    AI can speed up learning and debugging — or quietly break code you do not understand yet. Use these copyable
-    prompts, verification habits, and rules to stay the engineer in charge.
+    AI can speed up learning and debugging — or quietly break code you do not understand yet. Use a targeted hint
+    prompt, keep control of the edit, and verify every result yourself.
   </p>
+
+  <section class="teaching-visual" aria-labelledby="short-worked-example" style="margin: 1.5rem 0 2.25rem;">
+    <div class="teaching-visual-head">
+      <h2 id="short-worked-example" class="teaching-visual-title" style="border: none; padding: 0;">
+        Short Worked Example: Attempt → One-Hint Prompt → Verified Fix
+      </h2>
+      <a class="text-link" href="/ai/worked-example" style="font-size: 0.85rem;">Read full walkthrough →</a>
+    </div>
+
+    <div class="ai-example-grid">
+      <div class="ai-step-card">
+        <div class="ai-step-head">
+          <span class="callout-num" aria-hidden="true">1</span>
+          <strong>Learner's attempt</strong>
+        </div>
+        <p>
+          Running <code>python expense_summary.py expenses.csv</code> prints <code>$0.00</code> even though the CSV
+          has 6 priced rows.
+        </p>
+        <pre class="ai-mini-pre"><code>{`# Sample CSV header (sanitized):
+date,category,description, amount
+
+# expense_summary.py (lines 18-21)
+for row in reader:
+    raw = row.get("amount", "")
+    if not raw: continue`}</code></pre>
+      </div>
+
+      <div class="ai-step-card">
+        <div class="ai-step-head">
+          <span class="callout-num callout-num-amber" aria-hidden="true">2</span>
+          <strong>One-hint prompt sent</strong>
+        </div>
+        <pre class="ai-mini-pre"><code>{`Give me one hint. Tell me what file or line to inspect and what I should observe. Wait for my attempt before showing a fix.
+
+Goal: Sum the "amount" column.
+Actual: Total prints $0.00 with no error.
+(Attached 2 sample rows + lines 18-21)`}</code></pre>
+        <p style="margin-top: 0.45rem;">
+          <strong>AI hint:</strong> Print <code>list(row.keys())</code> on line 19 and watch for extra spaces around <code>"amount"</code>.
+        </p>
+      </div>
+
+      <div class="ai-step-card">
+        <div class="ai-step-head">
+          <span class="callout-num" aria-hidden="true">3</span>
+          <strong>How they verified the fix</strong>
+        </div>
+        <ol class="ai-verify-list">
+          <li>Printed <code>list(row.keys())</code> → saw <code>' amount'</code> (a leading space!).</li>
+          <li>Stripped whitespace from CSV headers and added a warning if <code>amount</code> is missing.</li>
+          <li>Ran <code>git diff</code> to remove the temporary <code>print(...)</code>.</li>
+          <li>Ran <code>python -m unittest -v</code> → <strong>3 tests OK</strong> and total prints <code>$91.00</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
 
   <section style="margin: 1.75rem 0 2.25rem;">
     <h2 style="margin-top: 0;">Copyable Prompt Patterns</h2>
@@ -94,4 +151,56 @@ const prompts = [
       <li><strong>Explain it in your own words:</strong> If you cannot summarize what a function does in two sentences, pause and ask for a line-by-line walkthrough before committing.</li>
     </ul>
   </section>
+
+  <style>
+    .ai-example-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (max-width: 880px) {
+      .ai-example-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .ai-step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      min-width: 0;
+      font-size: 0.87rem;
+    }
+    .ai-step-card p {
+      margin: 0.45rem 0;
+      color: var(--ink-secondary);
+    }
+    .ai-step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+    }
+    .ai-mini-pre {
+      margin: 0.45rem 0 0;
+      background: var(--bg-code);
+      color: #e6edf3;
+      padding: 0.6rem 0.7rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      border: 1px solid var(--code-border);
+    }
+    .ai-verify-list {
+      margin: 0.45rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--ink-secondary);
+    }
+    .ai-verify-list li {
+      margin-bottom: 0.3rem;
+    }
+  </style>
 </HandbookLayout>

@@ -502,6 +502,14 @@ const navItems = [
 
         if (openBtn) openBtn.addEventListener('click', () => openSearch());
         if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.close());
+        if (input && modal) {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              modal.close();
+            }
+          });
+        }
         if (modal) {
           modal.addEventListener('click', (event) => {
             if (event.target === modal) modal.close();

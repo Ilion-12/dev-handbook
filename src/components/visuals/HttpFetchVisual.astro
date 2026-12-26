@@ -1,0 +1,158 @@
+---
+---
+<figure class="teaching-visual" aria-labelledby="http-visual-title">
+  <div class="teaching-visual-head">
+    <h2 id="http-visual-title" class="teaching-visual-title" style="border: none; padding: 0;">
+      Visual: Browser Request → JSON Response → Page Update
+    </h2>
+    <div class="visual-toggle-group" role="group" aria-label="Simulate HTTP response status">
+      <button type="button" class="visual-toggle-btn" data-http-sim="200" aria-pressed="true">
+        200 OK (Found)
+      </button>
+      <button type="button" class="visual-toggle-btn" data-http-sim="404" aria-pressed="false">
+        404 Not Found (Missing file)
+      </button>
+    </div>
+  </div>
+
+  <div class="http-flow">
+    <div class="http-step">
+      <div class="http-step-head">
+        <span class="callout-num" aria-hidden="true">1</span>
+        <strong>Browser asks</strong>
+      </div>
+      <p>Your script calls <code>fetch('./quotes.json')</code>, sending an <code>HTTP GET</code> request.</p>
+    </div>
+
+    <div class="http-step" id="http-step-server">
+      <div class="http-step-head">
+        <span class="callout-num callout-num-amber" aria-hidden="true">2</span>
+        <strong>Server replies</strong>
+        <span class="zone-pill zone-pill-local" id="http-status-pill">200 OK</span>
+      </div>
+      <pre class="http-mini-code" id="http-payload-pre"><code>{`{\n  "quotes": [\n    { "text": "Make it work, then make it clear." }\n  ]\n}`}</code></pre>
+    </div>
+
+    <div class="http-step">
+      <div class="http-step-head">
+        <span class="callout-num" aria-hidden="true">3</span>
+        <strong>JS checks &amp; parses</strong>
+      </div>
+      <p id="http-parse-note">
+        <code>response.ok</code> is <code>true</code>, so <code>await response.json()</code> turns text into a JavaScript object.
+      </p>
+    </div>
+
+    <div class="http-step">
+      <div class="http-step-head">
+        <span class="callout-num" aria-hidden="true">4</span>
+        <strong>Page updates</strong>
+      </div>
+      <div class="http-dom-preview" id="http-dom-preview">
+        <span class="http-dom-tag">#status</span>
+        <span id="http-dom-text">Make it work, then make it clear.</span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption>
+    Same sample data used in the code below (<code>quotes.json</code>). Toggle <strong>404 Not Found</strong> to see why checking <code>if (!response.ok)</code> prevents cryptic JSON parse errors.
+    <details class="visual-alt">
+      <summary>Text description of the HTTP fetch cycle</summary>
+      <ol>
+        <li>Browser JavaScript sends <code>GET ./quotes.json</code> via <code>fetch()</code>.</li>
+        <li>Server responds with HTTP status <code>200 OK</code> and JSON body <code>{`{"quotes":[{"text":"Make it work, then make it clear."}]}`}</code> (or <code>404 Not Found</code> if the path is wrong).</li>
+        <li>JavaScript checks <code>response.ok</code> and parses the JSON with <code>await response.json()</code>.</li>
+        <li>JavaScript writes <code>data.quotes[0].text</code> into <code>#status</code> on the page (or shows a friendly error message on <code>404</code>).</li>
+      </ol>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .http-flow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  @media (max-width: 640px) {
+    .http-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .http-step {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.8rem;
+    min-width: 0;
+  }
+  .http-step p {
+    margin: 0.45rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+  }
+  .http-step-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+  }
+  .http-mini-code {
+    margin: 0.45rem 0 0 !important;
+    padding: 0.55rem 0.65rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+  }
+  .http-dom-preview {
+    margin-top: 0.5rem;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-elevated);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.86rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .http-dom-tag {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const btns = document.querySelectorAll('[data-http-sim]');
+    const pill = document.getElementById('http-status-pill');
+    const pre = document.getElementById('http-payload-pre');
+    const parseNote = document.getElementById('http-parse-note');
+    const domPreview = document.getElementById('http-dom-preview');
+    const domText = document.getElementById('http-dom-text');
+    if (!btns.length || !pill || !pre || !parseNote || !domPreview || !domText) return;
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-http-sim');
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (code === '404') {
+          pill.textContent = '404 Not Found';
+          pill.className = 'zone-pill zone-pill-remote';
+          pre.textContent = '<!doctype html>\n<title>404 Not Found</title>';
+          parseNote.textContent = 'response.ok is false -> your guard throws Error("HTTP 404") before calling response.json().';
+          domPreview.style.borderLeftColor = 'var(--danger)';
+          domText.textContent = 'Could not load quotes (HTTP 404).';
+        } else {
+          pill.textContent = '200 OK';
+          pill.className = 'zone-pill zone-pill-local';
+          pre.textContent = '{\n  "quotes": [\n    { "text": "Make it work, then make it clear." }\n  ]\n}';
+          parseNote.textContent = 'response.ok is true -> await response.json() turns the response text into a JS object.';
+          domPreview.style.borderLeftColor = 'var(--accent)';
+          domText.textContent = 'Make it work, then make it clear.';
+        }
+      });
+    });
+  })();
+</script>
