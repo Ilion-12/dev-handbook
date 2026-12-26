@@ -16,7 +16,7 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
     the first check, likely causes, how to tell them apart, and how to verify the fix.
   </p>
 
-  <div class="card" style="margin: 1.5rem 0 2rem; border-top: 4px solid var(--amber);">
+  <div style="margin: 1.25rem 0 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border);">
     <label for="stuck-filter-input" style="display: block; font-weight: 700; margin-bottom: 0.45rem;">
       Filter troubleshooting guides by error or symptom
     </label>
@@ -24,9 +24,9 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
       id="stuck-filter-input"
       type="search"
       placeholder="Try: command not found, module not found, localhost, blank page, git push rejected, Vercel..."
-      style="width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit;"
+      style="width: 100%; padding: 0.65rem 0.85rem; font: inherit;"
     />
-    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem;">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem;">
       {
         ['command not found', 'module not found', "localhost won't open", 'page is blank', 'git push rejected', 'fails on vercel'].map((phrase) => (
           <button
@@ -42,18 +42,17 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
     </div>
   </div>
 
-  <section class="card" style="margin-bottom: 2rem; background: var(--amber-soft); border-color: #f2cfa6;">
+  <section class="callout-warning" style="margin-bottom: 1.85rem; padding: 1.15rem 1.25rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div style="max-width: 62ch;">
-        <span class="badge badge-next">Interactive Debugging Exercise</span>
-        <h2 style="margin: 0.5rem 0 0.4rem; font-size: 1.4rem;">Practice with a Simulated Console &amp; Network Panel</h2>
+        <span class="badge badge-next">Interactive Debugging Exercise · 10 min</span>
+        <h2 style="margin: 0.45rem 0 0.35rem; font-size: 1.32rem;">Why is this task list blank? Try the 10-minute lab.</h2>
         <p style="margin: 0; color: var(--ink-secondary);">
-          Inspect a broken study app right here in your browser. Separate a red-herring 404 from the real
-          <code>TypeError</code>, compare the Network JSON payload against the code, pick your diagnosis, and learn
-          a repeatable 5-step debugging loop.
+          Inspect a simulated browser Console, Network JSON response, and <code>app.js</code> to separate a red-herring
+          404 from the real <code>TypeError</code>, then verify the fix.
         </p>
       </div>
-      <a class="btn btn-primary" href="/stuck/debugging-lab">Start Debugging Lab →</a>
+      <a class="btn btn-primary" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
     </div>
   </section>
 
