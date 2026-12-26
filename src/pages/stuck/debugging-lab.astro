@@ -82,9 +82,9 @@ const fixedSnippet = `function renderTasks(data) {
       </button>
     </div>
 
-    <div style="padding: 1.25rem; background: #ffffff;">
+    <div style="padding: 1.25rem; background: var(--bg-elevated);">
       <div id="dt-panel-preview" role="tabpanel" aria-labelledby="dt-tab-preview" data-dt-panel="preview">
-        <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; background: #faf8f4;">
+        <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; background: var(--bg);">
           <h2 style="margin: 0 0 0.35rem; font-size: 1.35rem;">Today's Study Tasks</h2>
           <p style="margin: 0 0 0.85rem; color: var(--ink-muted); font-size: 0.9rem;">Loaded from /api/tasks.json</p>
           <div id="sim-task-output" style="padding: 1rem; border: 1px dashed var(--border-strong); border-radius: 6px; color: var(--ink-muted); font-style: italic;">
@@ -99,13 +99,13 @@ const fixedSnippet = `function renderTasks(data) {
 
       <div id="dt-panel-console" role="tabpanel" aria-labelledby="dt-tab-console" data-dt-panel="console" hidden>
         <div style="font-family: var(--font-mono); font-size: 0.86rem; display: flex; flex-direction: column; gap: 0.65rem;">
-          <div style="background: #fdf2e6; border-left: 4px solid #d97706; padding: 0.7rem 0.85rem; border-radius: 4px;">
-            <strong style="color: #9a4a06;">[Warning]</strong> Failed to load resource: the server responded with a status of 404 (Not Found) — <code>/styles/extra-print.css</code>
+          <div style="background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 0.7rem 0.85rem; border-radius: 4px; color: var(--ink);">
+            <strong style="color: var(--amber);">[Warning]</strong> Failed to load resource: the server responded with a status of 404 (Not Found) — <code>/styles/extra-print.css</code>
           </div>
-          <div style="background: #fdeeee; border-left: 4px solid #b91c1c; padding: 0.7rem 0.85rem; border-radius: 4px;">
-            <strong style="color: #9f1d22;">[Error]</strong> Uncaught (in promise) <strong>TypeError: Cannot read properties of undefined (reading 'map')</strong><br />
-            <span style="color: #5a6672;">&nbsp;&nbsp;&nbsp;&nbsp;at renderTasks (app.js:18:27)</span><br />
-            <span style="color: #5a6672;">&nbsp;&nbsp;&nbsp;&nbsp;at async loadTasks (app.js:11:3)</span>
+          <div style="background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 0.7rem 0.85rem; border-radius: 4px; color: var(--ink);">
+            <strong style="color: var(--danger);">[Error]</strong> Uncaught (in promise) <strong>TypeError: Cannot read properties of undefined (reading 'map')</strong><br />
+            <span style="color: var(--ink-muted);">&nbsp;&nbsp;&nbsp;&nbsp;at renderTasks (app.js:18:27)</span><br />
+            <span style="color: var(--ink-muted);">&nbsp;&nbsp;&nbsp;&nbsp;at async loadTasks (app.js:11:3)</span>
           </div>
         </div>
         <p style="margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
@@ -401,7 +401,7 @@ const fixedSnippet = `function renderTasks(data) {
         },
         'wrong-key': {
           ok: true,
-          html: '<div style="background: var(--accent-soft); border: 1px solid #b7dfd9; border-left: 4px solid var(--accent); padding: 0.9rem 1rem; border-radius: 6px;"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring.</div>',
+          html: '<div style="background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 0.9rem 1rem; border-radius: 0 6px 6px 0; color: var(--ink);"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring.</div>',
         },
       };
 
@@ -436,7 +436,7 @@ const fixedSnippet = `function renderTasks(data) {
           previewOutput.style.color = 'var(--ink)';
           previewOutput.style.borderStyle = 'solid';
           previewOutput.style.borderColor = 'var(--accent)';
-          previewOutput.style.background = '#ffffff';
+          previewOutput.style.background = 'var(--bg-elevated)';
           previewOutput.innerHTML = `
             <ul style="margin: 0; padding-left: 1.25rem;">
               <li>✓ Read Git branching guide</li>

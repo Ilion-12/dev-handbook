@@ -34,6 +34,23 @@ const navItems = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('dev-handbook:theme:v1');
+          const theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch {
+          // Default light theme
+        }
+      })();
+    </script>
   </head>
   <body data-track-lesson={trackLesson ? JSON.stringify(trackLesson) : undefined}>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -65,6 +82,41 @@ const navItems = [
           >
             <span>Search</span>
             <span class="kbd" aria-hidden="true">/</span>
+          </button>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle-btn"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Toggle light and dark theme"
+          >
+            <svg
+              class="theme-icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg
+              class="theme-icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
           </button>
 
           <button
@@ -138,6 +190,52 @@ const navItems = [
     <script is:inline>
       (() => {
         const STORAGE_KEY = 'dev-handbook:progress:v1';
+        const THEME_KEY = 'dev-handbook:theme:v1';
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function applyTheme(theme, animate = false) {
+          if (animate) {
+            document.documentElement.classList.add('theme-transitioning');
+            window.setTimeout(() => {
+              document.documentElement.classList.remove('theme-transitioning');
+            }, 240);
+          }
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          if (themeBtn) {
+            const isDark = theme === 'dark';
+            themeBtn.setAttribute('aria-pressed', String(isDark));
+            themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+          }
+        }
+
+        const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        applyTheme(currentTheme, false);
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            try {
+              localStorage.setItem(THEME_KEY, next);
+            } catch {
+              // Storage disabled
+            }
+            applyTheme(next, true);
+          });
+        }
+
+        prefersDarkQuery.addEventListener('change', (event) => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem(THEME_KEY);
+          } catch {
+            // ignore
+          }
+          if (stored !== 'light' && stored !== 'dark') {
+            applyTheme(event.matches ? 'dark' : 'light', true);
+          }
+        });
 
         function readProgress() {
           try {
