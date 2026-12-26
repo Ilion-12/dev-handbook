@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://dev-handbook.vercel.app',
+  site: 'https://dev-handbook-tau.vercel.app',
   output: 'static',
   markdown: {
     shikiConfig: {
