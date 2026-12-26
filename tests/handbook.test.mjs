@@ -82,3 +82,14 @@ test('Free Developer Tools dataset covers all 8 categories and validates uncerta
   assert.ok(source.includes("Check official terms"), 'Missing Check official terms fallback');
   assert.ok(source.includes("checkedDate: '2026-12-26'"), 'Missing verification date');
 });
+
+test('Light and Dark mode theme tokens, toggle button, and persistence are wired', () => {
+  const layout = fs.readFileSync(path.resolve('src/layouts/HandbookLayout.astro'), 'utf8');
+  const css = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf8');
+
+  assert.ok(layout.includes('dev-handbook:theme:v1'), 'Missing localStorage theme preference key');
+  assert.ok(layout.includes('prefers-color-scheme: dark'), 'Missing system theme detection');
+  assert.ok(layout.includes('id="theme-toggle-btn"'), 'Missing theme toggle button');
+  assert.ok(css.includes(":root[data-theme='dark']"), 'Missing dark mode CSS custom property overrides');
+  assert.ok(css.includes('theme-transitioning'), 'Missing scoped theme transition class');
+});
