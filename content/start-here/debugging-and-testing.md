@@ -5,7 +5,7 @@ order: 5
 stage: "Learn Now"
 track: "core"
 duration: "30 min"
-goal: "Read a real traceback, isolate the faulty assumption, fix the bug, and write one passing automated test."
+goal: "You will read an error traceback, reproduce a hidden bug, fix it, and lock the fix in place with one passing automated test."
 prerequisites:
   - "Completed either the Python or JavaScript basics lesson"
 nextLesson:
@@ -30,30 +30,20 @@ keywords:
   - node test
 ---
 
-## 1. How to Read an Error Message Without Panicking
+## Reproduce a bug and catch it with a test
 
-Every traceback or JavaScript console error gives you **three critical facts**:
-
-1. **Error type** — what category failed (`KeyError`, `TypeError`, `SyntaxError`, `ModuleNotFoundError`).
-2. **Error message** — the exact detail (`'price'`, `Cannot read properties of undefined`).
-3. **Location** — the exact file name and line number in *your* code (in Python read from the **bottom** up; in JavaScript read from the **top** down until you see your own filename).
-
-## 2. One Small Example (Bug → Isolation → Test)
-
-Suppose a function is supposed to apply a percentage discount, so `apply_discount(100, 20)` returns `80.0`:
+Look at this discount function — `apply_discount(100, 20)` returns `80.0` by coincidence, hiding a bug when the price is `50`:
 
 ```python
-# pricing.py (contains a subtle bug!)
+# pricing.py (bug: subtracts 20 instead of 20% of price!)
 def apply_discount(price: float, percent: float) -> float:
-    return price - percent  # Bug: subtracts 20 instead of 20% of price!
+    return price - percent
 ```
 
-When `price` is `100`, `100 - 20` happens to be `80`, hiding the bug! When `price` is `50`, `apply_discount(50, 20)` returns `30` instead of `40`.
-
-Write a tiny automated test **before** changing the formula so you prove the bug exists and confirm the fix:
+Write a **unit test** (a small script that checks one function automatically) *before* editing the formula:
 
 ```python
-# test_pricing.py (run with: python -m unittest)
+# test_pricing.py — run with: python -m unittest -v
 import unittest
 from pricing import apply_discount
 
@@ -65,10 +55,13 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-Or the same test using Node.js's built-in test runner (`node --test`):
+**Expected output before the fix:** `AssertionError: 30 != 40.0`. Change line 3 to `return price * (1 - percent / 100)` and re-run `python -m unittest -v` → **`Ran 1 test ... OK`**.
+
+<details>
+<summary>Using JavaScript? Run the exact same test with <code>node --test</code></summary>
 
 ```javascript
-// pricing.test.mjs
+// pricing.test.mjs — run with: node --test pricing.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -81,30 +74,40 @@ test('20% off 50 returns 40', () => {
 });
 ```
 
-## 3. Your Turn: Try This Task
+</details>
 
-Look at this buggy function that calculates the average of a list of numbers:
+## Read any traceback in three seconds
+
+A **traceback** (Python) or **stack trace** (JavaScript) is the call history printed when code crashes. Pull out three facts in order:
+
+| Fact to read | Example | Where to look |
+| :--- | :--- | :--- |
+| **1. Error type** | `KeyError`, `TypeError`, `ZeroDivisionError` | Last line in Python; first line in JavaScript. |
+| **2. Exact message** | `division by zero` or `Cannot read properties of undefined` | Right after the error type. |
+| **3. Your file & line** | `stats.py, line 2` or `app.js:18` | Read bottom-up in Python; top-down in JavaScript until you see *your* filename. |
+
+## Try a small variation
+
+This function crashes when given an empty list:
 
 ```python
 def average(numbers: list[float]) -> float:
     return sum(numbers) / len(numbers)
 ```
 
-1. Call `average([])` (an empty list) and read the exact traceback Python prints.
-2. Update `average` so an empty list returns `0.0` instead of crashing.
-3. Write a small test (using `python -m unittest` or `node --test` if you are on the JavaScript track) that checks **both** `average([10, 20, 30]) == 20.0` and `average([]) == 0.0`.
+1. Call `average([])` and read the exact error type and line number Python prints.
+2. Update `average` so an empty list returns `0.0` safely.
+3. Write a test (`python -m unittest` or `node --test`) checking both `average([10, 20, 30]) == 20.0` and `average([]) == 0.0`.
 
 <details>
 <summary>Hint (try before peeking at the solution)</summary>
 
-When `numbers` is empty, `len(numbers)` is `0`, which raises `ZeroDivisionError: division by zero`. Add an early guard at the top of the function: `if not numbers: return 0.0` (or `if (numbers.length === 0) return 0;` in JavaScript).
+When `numbers` is empty, `len(numbers)` is `0`, raising `ZeroDivisionError`. Add an early guard at the top: `if not numbers: return 0.0` (or `if (numbers.length === 0) return 0;` in JavaScript).
 
 </details>
 
 <details>
 <summary>Solution</summary>
-
-Python (`stats.py` + `test_stats.py`):
 
 ```python
 # stats.py
@@ -115,7 +118,7 @@ def average(numbers: list[float]) -> float:
 ```
 
 ```python
-# test_stats.py
+# test_stats.py — run with: python -m unittest -v
 import unittest
 from stats import average
 
@@ -130,23 +133,14 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-Run with `python -m unittest -v`.
+**Expected output:** `Ran 2 tests ... OK`.
 
 </details>
 
-## Expected Result
+> Want hands-on practice reading a browser Console stack trace and Network JSON payload? Try the [10-minute Interactive Debugging Lab](/stuck/debugging-lab).
 
-Your test runner reports **2 tests passed** (`OK`), and calling `average([])` no longer throws `ZeroDivisionError`.
+## Where to go deeper
 
-> Want hands-on practice inspecting a browser stack trace and JSON response right now? Try the [Interactive Debugging Exercise](/stuck/debugging-lab).
-
-## Where to Go Deeper (Primary Sources)
-
-- [Harvard CS50P — Week 3 (Exceptions) & Week 5 (Unit Tests)](https://cs50.harvard.edu/python/) — Best guided lessons on handling runtime errors cleanly and writing unit tests.
-- [MIT Missing Semester (2026) — Debugging and Profiling](https://missing.csail.mit.edu/2026/debugging-profiling/) — Best deep dive into interactive debuggers, print debugging limits, and systematic bug isolation.
-- [The Odin Project — Foundations: Understanding Errors](https://www.theodinproject.com/paths/foundations/courses/foundations/) — Best beginner guide specifically focused on reading JavaScript error types.
-
-## Next Step
-
-- Building for the web? Continue to [5. Web Fundamentals: HTML, CSS, DevTools & Fetch](/start-here/web-fundamentals).
-- Staying on Python CLI projects? Jump straight to [Project 1: Python Expense-Summary Script](/projects/expense-summary) or [6. Ship a Project](/start-here/ship-a-project).
+- [Harvard CS50P — Week 3 (Exceptions) & Week 5 (Unit Tests)](https://cs50.harvard.edu/python/) — Best guided practice on exceptions and unit tests.
+- [MIT Missing Semester (2026) — Debugging and Profiling](https://missing.csail.mit.edu/2026/debugging-profiling/) — Best deep dive into interactive debuggers and systematic isolation.
+- [The Odin Project — Foundations: Understanding Errors](https://www.theodinproject.com/paths/foundations/courses/foundations/) — Focused guide on reading JavaScript error types.

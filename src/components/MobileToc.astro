@@ -1,0 +1,27 @@
+---
+export interface TocHeading {
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length >= 3 && (
+    <details class="mobile-toc" aria-label="On this page">
+      <summary>On this page ({headings.length} sections)</summary>
+      <ul>
+        {headings.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}

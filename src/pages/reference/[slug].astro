@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import MobileToc from '../../components/MobileToc.astro';
 import { extractMarkdownTitle, stageBadgeClass } from '../../lib/stage';
 
 export async function getStaticPaths() {
@@ -16,7 +17,7 @@ const { Content, headings } = await render(entry);
 const allDocs = (await getCollection('reference')).sort((a, b) => a.data.order - b.data.order);
 const title = entry.data.title || extractMarkdownTitle(entry.body, entry.id);
 const description = entry.data.description || `Developer reference guide for ${title}.`;
-const tocHeadings = headings.filter((h) => h.depth === 2);
+const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
 ---
 
 <HandbookLayout
@@ -54,14 +55,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
         </a>
       </div>
 
+      <MobileToc headings={tocHeadings} />
+
       <Content />
     </article>
 
     <aside aria-label="Reference navigation">
       <div class="sidebar-card">
         {
-          tocHeadings.length >= 3 && (
-            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+          tocHeadings.length >= 2 && (
+            <div class="sidebar-toc">
               <h3>On this page</h3>
               <ul class="sidebar-list">
                 {tocHeadings.map((h) => (
@@ -76,7 +79,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 
         {
           entry.data.relatedLessons.length > 0 && (
-            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+            <div style="margin-bottom: 1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
               <h3>Related Lessons</h3>
               <ul class="sidebar-list">
                 {entry.data.relatedLessons.map((rel) => (
@@ -89,25 +92,27 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
           )
         }
 
-        <h3>All Reference Guides</h3>
-        <ul class="sidebar-list">
-          {
-            allDocs.map((doc) => {
-              const docTitle = doc.data.title || extractMarkdownTitle(doc.body, doc.id);
-              return (
-                <li>
-                  <a
-                    href={`/reference/${doc.id}`}
-                    aria-current={doc.id === entry.id ? 'page' : undefined}
-                    style={doc.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
-                  >
-                    {docTitle}
-                  </a>
-                </li>
-              );
-            })
-          }
-        </ul>
+        <details class="sidebar-secondary">
+          <summary>All Reference Guides ({allDocs.length})</summary>
+          <ul class="sidebar-list">
+            {
+              allDocs.map((doc) => {
+                const docTitle = doc.data.title || extractMarkdownTitle(doc.body, doc.id);
+                return (
+                  <li>
+                    <a
+                      href={`/reference/${doc.id}`}
+                      aria-current={doc.id === entry.id ? 'page' : undefined}
+                      style={doc.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                    >
+                      {docTitle}
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </details>
       </div>
     </aside>
   </div>

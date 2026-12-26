@@ -1,0 +1,265 @@
+---
+---
+<figure class="teaching-visual" aria-labelledby="blank-dt-title">
+  <div class="teaching-visual-head">
+    <h2 id="blank-dt-title" class="teaching-visual-title" style="border: none; padding: 0;">
+      Visual: Where to Click in Browser DevTools
+    </h2>
+    <span style="font-size: 0.78rem; color: var(--ink-muted);">Press <code>F12</code> or right-click → Inspect</span>
+  </div>
+
+  <div class="dt-mock" role="region" aria-label="Annotated Browser DevTools simulation">
+    <div class="dt-tabbar" role="tablist" aria-label="Simulated DevTools panels">
+      <span class="dt-tab-muted">Elements</span>
+      <button type="button" role="tab" class="dt-tab" data-dt-tab="console" aria-selected="true">
+        <span class="callout-num" aria-hidden="true">1</span>
+        <span>Console</span>
+      </button>
+      <button type="button" role="tab" class="dt-tab" data-dt-tab="network" aria-selected="false">
+        <span class="callout-num callout-num-amber" aria-hidden="true">3</span>
+        <span>Network</span>
+      </button>
+    </div>
+
+    <div class="dt-panel" id="dt-panel-console" role="tabpanel">
+      <div class="dt-err-row">
+        <div class="dt-err-msg">
+          <span class="dt-badge-err">Error</span>
+          <code>Uncaught TypeError: Cannot read properties of undefined (reading 'map')</code>
+        </div>
+        <div class="dt-err-loc">
+          <span class="callout-num callout-num-danger" aria-hidden="true">2</span>
+          <code>app.js:18</code>
+        </div>
+      </div>
+      <div class="dt-stack-line">at renderTasks (app.js:18:22)</div>
+      <div class="dt-stack-line">at loadTasks (app.js:7:3)</div>
+    </div>
+
+    <div class="dt-panel" id="dt-panel-network" role="tabpanel" hidden>
+      <div class="dt-net-toolbar">
+        <span class="dt-checkbox-pill">☑ Disable cache</span>
+        <span style="color: #9da7b3;">Reload (<code>Ctrl+R</code>) while this tab is open</span>
+      </div>
+      <div class="dt-net-row">
+        <span><code>index.html</code></span>
+        <span class="dt-status-ok">200 OK</span>
+      </div>
+      <div class="dt-net-row dt-net-row-err">
+        <span><code>app.js</code></span>
+        <span class="dt-status-bad">404 Not Found ← wrong script path</span>
+      </div>
+    </div>
+  </div>
+
+  <ol class="dt-callouts">
+    <li>
+      <span class="callout-num" aria-hidden="true">1</span>
+      <div><strong>Open Console first:</strong> Red errors here explain why JavaScript stopped before drawing the page.</div>
+    </li>
+    <li>
+      <span class="callout-num callout-num-danger" aria-hidden="true">2</span>
+      <div><strong>Click the right-hand file link (<code>app.js:18</code>):</strong> Jumps straight to the exact line that crashed.</div>
+    </li>
+    <li>
+      <span class="callout-num callout-num-amber" aria-hidden="true">3</span>
+      <div><strong>Open Network &amp; reload:</strong> Check <strong>Disable cache</strong> and spot any red <code>404</code> script or JSON file.</div>
+    </li>
+  </ol>
+
+  <div style="margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+    <a class="btn btn-primary btn-sm" href="/stuck/debugging-lab">Practice in the 10-min Debugging Lab →</a>
+    <span style="font-size: 0.84rem; color: var(--ink-secondary);">Inspect a live Console + Network bug and apply the fix yourself.</span>
+  </div>
+
+  <figcaption>
+    Click <strong>Console</strong> or <strong>Network</strong> inside the diagram above to see what a crash vs. a 404 script looks like.
+    <details class="visual-alt">
+      <summary>Text description of the annotated DevTools visual</summary>
+      <p>
+        A labeled DevTools window highlights three targets: (1) the Console tab at the top bar showing a red
+        <code>Uncaught TypeError: Cannot read properties of undefined (reading 'map')</code>, (2) the right-hand file link
+        <code>app.js:18</code> that opens the failing line, and (3) the Network tab showing the <code>Disable cache</code>
+        checkbox and a red <code>404 Not Found</code> status next to <code>app.js</code>.
+      </p>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .dt-mock {
+    background: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .dt-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.65rem;
+    background: #21262d;
+    border-bottom: 1px solid #30363d;
+    font-family: var(--font-sans);
+  }
+  .dt-tab-muted {
+    color: #8b949e;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.45rem;
+  }
+  .dt-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: transparent;
+    color: #c9d1d9;
+    border: none;
+    border-radius: 4px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .dt-tab[aria-selected='true'] {
+    background: #0d1117;
+    color: #ffffff;
+    box-shadow: inset 0 -2px 0 #4ecdc4;
+  }
+  .dt-panel {
+    padding: 0.75rem 0.85rem;
+    overflow-x: auto;
+  }
+  .dt-err-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    background: rgba(248, 81, 73, 0.16);
+    border-left: 3px solid #f85149;
+    border-radius: 0 4px 4px 0;
+  }
+  .dt-err-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: #ffdcd7;
+  }
+  .dt-err-msg code,
+  .dt-err-loc code,
+  .dt-net-row code {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+  }
+  .dt-badge-err {
+    background: #f85149;
+    color: #0d1117;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.08rem 0.35rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .dt-err-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #7ee8df;
+    text-decoration: underline;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .dt-stack-line {
+    padding: 0.22rem 0 0 1.1rem;
+    color: #8b949e;
+    font-size: 0.78rem;
+  }
+  .dt-net-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1px solid #30363d;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+  .dt-checkbox-pill {
+    background: rgba(78, 205, 196, 0.18);
+    color: #7ee8df;
+    padding: 0.14rem 0.45rem;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .dt-net-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.38rem 0.5rem;
+    border-bottom: 1px solid #21262d;
+  }
+  .dt-net-row-err {
+    background: rgba(248, 81, 73, 0.16);
+    border-left: 3px solid #f85149;
+  }
+  .dt-status-ok {
+    color: #7ee787;
+    font-weight: 700;
+  }
+  .dt-status-bad {
+    color: #ffa198;
+    font-weight: 700;
+  }
+  .dt-callouts {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0.8rem 0 0 !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    font-size: 0.84rem;
+  }
+  @media (max-width: 720px) {
+    .dt-callouts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .dt-callouts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0 !important;
+    padding: 0.5rem 0.6rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const tabs = document.querySelectorAll('[data-dt-tab]');
+    const consolePanel = document.getElementById('dt-panel-console');
+    const networkPanel = document.getElementById('dt-panel-network');
+    if (!tabs.length || !consolePanel || !networkPanel) return;
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-dt-tab');
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        consolePanel.hidden = target !== 'console';
+        networkPanel.hidden = target !== 'network';
+      });
+    });
+  })();
+</script>

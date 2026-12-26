@@ -5,10 +5,10 @@ order: 2
 stage: "Learn Now"
 track: "python"
 duration: "35 min"
-goal: "Write a standalone Python script that processes a list of numbers using variables, conditionals, loops, and a reusable function."
+goal: "You will write a Python script that totals daily study hours with a loop, checks a weekly goal, and wraps the logic in a reusable function."
 prerequisites:
   - "Completed Setup, Files, Terminal & Your First Program"
-  - "Python 3 installed (python --version works)"
+  - "Python 3 installed (python --version prints Python 3.x)"
 nextLesson:
   title: "3. Git & GitHub: Commits, Pulls & Pull Requests"
   href: "/start-here/git-and-github"
@@ -24,28 +24,35 @@ keywords:
   - loops
   - functions
   - problem solving
+  - trace table
   - beginner
 ---
 
-> **Standalone Track:** You can complete this lesson and the entire handbook using Python alone. If your goal is building websites first, you can switch to [2B. Programming Basics (JavaScript)](/start-here/programming-basics-javascript) instead.
+## Walk through the starter script
 
-## 1. Break a Problem Into Steps Before Typing Code
+In the 5-line script above, every line uses one core building block:
 
-Good programmers do not memorize whole programs. They write plain-English steps first:
+1. **`daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]`** — creates a **variable** (a named box for a value) holding a **list** of five numbers.
+2. **`total = 0.0`** — starts a running-total variable at zero before the loop begins.
+3. **`for hours in daily_hours:`** — starts a **loop** (code that repeats once for each item in a list). On each pass, `hours` holds the next number.
+4. **`total += hours`** — adds the current `hours` value into `total` (short for `total = total + hours`).
+5. **`print(f"Total study hours: {total:.1f}")`** — prints the result using an **f-string** (a string that inserts `{total}` formatted to 1 decimal place).
 
-1. **Input:** What data starts the program?
-2. **Transform:** What rules or calculations change that data?
-3. **Output:** What should the user see or get back?
+> **Standalone track:** You can finish the entire handbook using Python alone. Prefer building websites first? Switch to [2B. Programming Basics (JavaScript)](/start-here/programming-basics-javascript).
 
-Every small program is built from four building blocks:
-- **Variables** store values (`total = 0`, `budget = 500`).
-- **Conditions** choose a path (`if`, `elif`, `else`).
-- **Loops** repeat work over every item (`for item in items:`).
-- **Functions** give a named, reusable home to one job (`def summarize(...):`).
+## Plan a problem in three steps
 
-## 2. One Small Example
+Before adding more logic, outline **Input → Transform → Output** in plain English:
 
-Save this as `study_hours.py` and run `python study_hours.py`:
+| Step | Question to answer | In our study tracker |
+| :--- | :--- | :--- |
+| **Input** | What data starts the program? | A list of daily hours + a weekly `target` (`7.0`). |
+| **Transform** | What calculation or decision runs? | Sum the hours in a loop, then check `if total >= target`. |
+| **Output** | What should the program return? | A clear message saying whether the goal was met. |
+
+## Turn the script into a reusable function
+
+A **function** (`def ...:`) gives a reusable name to one job, and a **condition** (`if` / `else`) chooses between two paths. Update `study_hours.py` and run `python study_hours.py`:
 
 ```python
 def evaluate_week(hours_per_day: list[float], target: float) -> str:
@@ -64,21 +71,23 @@ message = evaluate_week(daily_log, target=7.0)
 print(message)
 ```
 
-Notice how each line has one job: `evaluate_week` accepts inputs and **returns** a string instead of printing inside the calculation. Returning values makes your code dramatically easier to test later.
+**Expected output:** `Goal reached! You studied 8.0 hours (target: 7.0).`
 
-## 3. Your Turn: Try This Task
+Notice that `evaluate_week` **returns** a string instead of calling `print()` inside the calculation. Returning values makes functions easy to test automatically later.
 
-Write a function `count_passing(scores, passing_mark=60)` in a file called `grades.py`:
+## Try a small variation
 
-1. Loop through a list of numeric scores, such as `[45, 72, 88, 59, 60, 91]`.
-2. Count how many scores are **greater than or equal to** `passing_mark`.
-3. Return a summary string like: `"4 of 6 scores passed."`
-4. Call the function and print its return value.
+Write a function `count_passing(scores, passing_mark=60)` in a new file `grades.py`:
+
+1. Loop through `[45, 72, 88, 59, 60, 91]`.
+2. Count how many scores are greater than or equal to (`>=`) `passing_mark`.
+3. Return a string like `"4 of 6 scores passed."` and print it.
+4. Change `passing_mark=75` and verify it prints `"2 of 6 scores passed."`
 
 <details>
 <summary>Hint (try before peeking at the solution)</summary>
 
-Start a counter variable at `passed = 0` before your `for score in scores:` loop. Inside the loop, check `if score >= passing_mark:` and add `1` to `passed`. Use `len(scores)` to get the total number of scores.
+Start a counter at `passed = 0` before `for score in scores:`. Inside the loop, write `if score >= passing_mark:` and increment `passed += 1`. Use `len(scores)` for the total count.
 
 </details>
 
@@ -96,25 +105,20 @@ def count_passing(scores: list[int], passing_mark: int = 60) -> str:
 
 sample_scores = [45, 72, 88, 59, 60, 91]
 print(count_passing(sample_scores))
+print(count_passing(sample_scores, passing_mark=75))
+```
+
+**Expected output:**
+
+```text
+4 of 6 scores passed.
+2 of 6 scores passed.
 ```
 
 </details>
 
-## Expected Result
+## Where to go deeper
 
-Running `python grades.py` prints:
-
-```text
-4 of 6 scores passed.
-```
-
-Change `passing_mark=75` in your function call and verify it prints `2 of 6 scores passed.`
-
-## Where to Go Deeper (Primary Sources)
-
-- [Harvard CS50P — Weeks 0–2 (Functions, Conditionals, Loops)](https://cs50.harvard.edu/python/) — Best structured lecture + problem-set practice for mastering Python fundamentals and edge cases.
-- [Official Python Tutorial — Control Flow](https://docs.python.org/3/tutorial/controlflow.html) — Best primary documentation when you want to verify exact syntax for `for`, `match`, or default arguments.
-
-## Next Step
-
-Ready to save your work safely and share code cleanly? Continue to [3. Git & GitHub: Commits, Pulls & Pull Requests](/start-here/git-and-github), or practice right away with [Project 1: Python Expense-Summary Script](/projects/expense-summary).
+- [Harvard CS50P — Weeks 0–2 (Functions, Conditionals, Loops)](https://cs50.harvard.edu/python/) — Best structured lecture and problem-set practice for Python fundamentals.
+- [Official Python Tutorial — Control Flow](https://docs.python.org/3/tutorial/controlflow.html) — Best primary docs for checking exact syntax.
+- Want to apply this right away? Try [Project 1: Python Expense-Summary Script](/projects/expense-summary).

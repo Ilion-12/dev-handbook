@@ -1,6 +1,6 @@
 ---
 title: '"the page is blank" (White Screen)'
-description: "The URL loads without a browser connection error, but the screen is completely empty or missing your content."
+description: "The URL loads without a connection error, yet the screen is blank or missing your dynamic content."
 order: 4
 category: "Browser & Frontend"
 errorPhrases:
@@ -20,32 +20,23 @@ keywords:
   - javascript
 ---
 
-## Symptom
+## Match what you see to what to check next
 
-The page opens (no `ERR_CONNECTION_REFUSED`), yet the viewport is blank white or only shows a static heading with no content underneath.
-
-## First Check
-
-Open **Browser DevTools** (`F12` or right-click → **Inspect**) and look at **Console** first, then **Network** (reload the page once DevTools is open).
-
-## Likely Causes
-
-1. **Uncaught JavaScript runtime error:** A crash like `TypeError: Cannot read properties of undefined` stops rendering mid-execution.
-2. **Failed script or asset request (`404`):** `<script src="app.js">` points to the wrong path (for example `/app.js` vs `./app.js` or a typo).
-3. **Opened via `file://` instead of a local server:** Browsers block ES modules (`type="module"`) and `fetch('./data.json')` on `file://` URLs due to CORS.
-4. **Wrong element ID or script ran before HTML loaded:** `document.getElementById('list')` returned `null` because the `<script>` tag was placed in `<head>` without `defer` or `type="module"`.
-
-## How to Tell Them Apart
-
-| What You See in DevTools | Root Cause |
+| What you see | What to check next |
 | :--- | :--- |
-| Red `TypeError` or `ReferenceError` in **Console** | Your JS crashed — click the filename/line number on the right and inspect the variable that was `undefined`. |
-| Red `CORS policy` error in **Console** + URL starts with `file:///` | Serve the folder with `python -m http.server 8000` or `npm run dev`. |
-| Red `404` on your `.js` file in **Network** | Fix the `<script src="...">` path or build output directory. |
-| Console is clean, **Elements** tab shows your HTML, still invisible | Check CSS (`display: none`, `opacity: 0`, white text on white background, or `height: 0`). |
+| Red `TypeError` or `ReferenceError` in **Console** | Click the filename/line link on the right (like `app.js:18`) and inspect which variable was `undefined` or `null`. |
+| Red `CORS policy` error in **Console** + URL starts with `file:///` | Serve the folder over HTTP (`python -m http.server 8000` or `npm run dev`) instead of double-clicking `index.html`. |
+| Red `404` on your `.js` or `.json` file in **Network** | Fix the `<script src="...">` or `fetch(...)` path (check `./` vs `/`, typos, and uppercase/lowercase letters). |
+| Console is clean, **Elements** shows your HTML, page is still invisible | Check CSS rules (`display: none`, `opacity: 0`, `height: 0`, or text matching the background color). |
+| `document.getElementById(...)` returns `null` | Add `defer` or `type="module"` to `<script>` in `<head>`, or move `<script>` before `</body>`. |
 
-> **Try it live:** Practice diagnosing a real blank-list bug step-by-step in the [Interactive Debugging Lab](/stuck/debugging-lab).
+## Common causes in plain English
 
-## How to Verify the Fix
+1. **Uncaught JavaScript crash:** A runtime error stops your script mid-execution before it renders the page.
+2. **Missing script or data file (`404`):** The browser requested the wrong relative path or filename.
+3. **Opened via `file://`:** Browsers block ES modules and `fetch('./data.json')` on local file URLs.
+4. **Script ran before HTML existed:** Your script queried an element ID before the browser finished parsing the HTML.
 
-Reload with **Disable cache** checked in DevTools → Network. Confirm zero red Console errors, all scripts return `200`, and your expected content renders on screen.
+## Verify the fix
+
+In DevTools → **Network**, check **Disable cache**, then reload (`Ctrl+R` / `Cmd+R`). Confirm zero red Console errors, HTTP `200` on every script and JSON file, and visible content on screen.

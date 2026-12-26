@@ -2,6 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
 import LessonMetaBar from '../../components/LessonMetaBar.astro';
+import MobileToc from '../../components/MobileToc.astro';
+import CompletionFooter from '../../components/CompletionFooter.astro';
+import ProjectPreviewVisual from '../../components/visuals/ProjectPreviewVisual.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -15,7 +18,9 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const lessonId = `projects/${entry.id}`;
-const tocHeadings = headings.filter((h) => h.depth === 2);
+const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const currentIdx = allProjects.findIndex((p) => p.id === entry.id);
+const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? allProjects[currentIdx + 1] : null;
 ---
 
 <HandbookLayout
@@ -45,30 +50,44 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
         stage={entry.data.stage}
         duration={entry.data.duration}
         extraBadge={entry.data.stack}
+        showComplete={false}
       />
 
-      <div class="editorial-note">
-        <p style="margin: 0;">
-          <strong>Working reference code:</strong>{' '}
-          <a
-            href={`https://github.com/Ilion-12/dev-handbook/tree/main/${entry.data.examplePath}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <code>{entry.data.examplePath}</code>
-          </a>{' '}
-          — try building each milestone yourself first, then compare with the example.
-        </p>
-      </div>
+      <p class="lesson-goal">{entry.data.description}</p>
+      <p class="prereq-line">
+        <strong>Reference solution:</strong>{' '}
+        <a
+          href={`https://github.com/Ilion-12/dev-handbook/tree/main/${entry.data.examplePath}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <code>{entry.data.examplePath}</code> ↗
+        </a>{' '}
+        — attempt each milestone first, then compare.
+      </p>
+
+      <MobileToc headings={tocHeadings} />
+
+      <ProjectPreviewVisual projectId={entry.id} />
 
       <Content />
+
+      <CompletionFooter
+        lessonId={lessonId}
+        promptText="Project progress is saved in this browser"
+        nextStep={
+          nextProject
+            ? { title: nextProject.data.title, href: `/projects/${nextProject.id}` }
+            : { title: '6. Ship a Project: README, Previews & Checks', href: '/start-here/ship-a-project' }
+        }
+      />
     </article>
 
     <aside aria-label="Project navigation">
       <div class="sidebar-card">
         {
-          tocHeadings.length >= 3 && (
-            <div style="margin-bottom: 1.1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+          tocHeadings.length >= 2 && (
+            <div class="sidebar-toc">
               <h3>On this page</h3>
               <ul class="sidebar-list">
                 {tocHeadings.map((h) => (
@@ -81,23 +100,26 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
           )
         }
 
-        <h3>All Projects</h3>
-        <ul class="sidebar-list">
-          {
-            allProjects.map((item) => (
-              <li>
-                <a
-                  href={`/projects/${item.id}`}
-                  aria-current={item.id === entry.id ? 'page' : undefined}
-                  style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
-                >
-                  {item.data.title}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <div style="margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+        <details class="sidebar-secondary">
+          <summary>All Projects ({allProjects.length})</summary>
+          <ul class="sidebar-list">
+            {
+              allProjects.map((item) => (
+                <li>
+                  <a
+                    href={`/projects/${item.id}`}
+                    aria-current={item.id === entry.id ? 'page' : undefined}
+                    style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+
+        <div style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
           <h3>Helpful Next Steps</h3>
           <ul class="sidebar-list">
             <li><a href="/start-here/ship-a-project">Ship a Project Checklist</a></li>

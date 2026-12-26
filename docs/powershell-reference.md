@@ -25,15 +25,23 @@ keywords:
 
 Related lessons: [1. Setup & Terminal](/start-here/setup-and-terminal) · [I'm Stuck: localhost won't open](/stuck/localhost-wont-open)
 
-## Files & Search
+## Most Common Commands (Start Here)
+
+| Command | What it does |
+| :--- | :--- |
+| `Get-ChildItem -Recurse -Filter "*.ts"` | Finds all `.ts` files inside the current folder and subfolders. |
+| `Select-String -Path "src\*.ts" -Pattern "TODO"` | Searches for matching text across files (PowerShell's `grep`). |
+| `Get-Content app.log -Tail 50 -Wait` | Streams the last 50 lines of a log file live. |
+| `Get-Command node` | Shows the exact file path PowerShell uses when you run `node`. |
+
+Copyable everyday file & search commands:
 
 ```powershell
 Get-ChildItem -Recurse -Filter "*.ts"
 Select-String -Path "src\*.ts" -Pattern "TODO"
-Get-Content app.log -Tail 50 -Wait
 ```
 
-## Processes & Ports
+## Inspecting Local Ports & Stopping Stuck Servers
 
 ```powershell
 Get-NetTCPConnection -LocalPort 3000 | Select-Object LocalAddress, LocalPort, State, OwningProcess
@@ -43,7 +51,7 @@ Stop-Process -Id <pid>
 
 > **Warning (`Stop-Process`):** Always run `Get-Process -Id <pid>` first so you confirm you are stopping your own dev server (such as `node` or `python`) and not an unrelated application. Unsaved work in a stopped process is lost immediately.
 
-## Environment Variables & PATH
+## Optional Variants: Environment Variables & PATH
 
 ```powershell
 # Current terminal session only (resets when window closes)

@@ -1,0 +1,403 @@
+---
+export interface Props {
+  projectId: string;
+}
+
+const { projectId } = Astro.props;
+---
+
+{
+  projectId === 'expense-summary' && (
+    <figure class="teaching-visual" aria-labelledby="proj-preview-title">
+      <div class="teaching-visual-head">
+        <h2 id="proj-preview-title" class="teaching-visual-title" style="border: none; padding: 0;">
+          Finished Result Preview (Terminal Output)
+        </h2>
+        <span class="badge badge-meta">CLI Output</span>
+      </div>
+      <div class="proj-term">
+        <div class="proj-term-cmd">$ python expense_summary.py expenses.csv</div>
+        <pre class="proj-term-out"><code>{`Expense Summary
+==============================================
+Category         Items       Total     Share
+----------------------------------------------
+Food                 3      $35.50     39.0%
+Books                1      $32.00     35.2%
+Transit              2      $23.50     25.8%
+----------------------------------------------
+Grand Total:  $91.00
+Top Category: Food`}</code></pre>
+      </div>
+      <figcaption>
+        Actual output produced by <code>examples/expense-summary/expense_summary.py</code> on the sample CSV, sorted highest-to-lowest spend with <code>Decimal</code> accuracy.
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  projectId === 'student-portfolio' && (
+    <figure class="teaching-visual" aria-labelledby="proj-preview-title">
+      <div class="teaching-visual-head">
+        <h2 id="proj-preview-title" class="teaching-visual-title" style="border: none; padding: 0;">
+          Finished Result Preview (Working Page Layout)
+        </h2>
+        <div class="visual-toggle-group" role="group" aria-label="Preview portfolio width">
+          <button type="button" class="visual-toggle-btn" data-port-view="desktop" aria-pressed="true">Desktop Grid</button>
+          <button type="button" class="visual-toggle-btn" data-port-view="mobile" aria-pressed="false">Mobile Stack</button>
+        </div>
+      </div>
+
+      <div class="mini-browser" id="portfolio-preview-frame" data-view="desktop">
+        <div class="mini-browser-bar">
+          <span class="mini-url">https://alex-rivera.vercel.app</span>
+          <span style="font-size: 0.72rem; color: var(--ink-muted);">Skip to main content ↦</span>
+        </div>
+        <div class="mini-port-body">
+          <div class="mini-port-nav">
+            <strong>Alex Rivera</strong>
+            <span>Projects · Skills · Contact</span>
+          </div>
+          <div class="mini-port-hero">
+            <div class="mini-eyebrow">CS Student · Web Builder</div>
+            <div class="mini-h1">I build small, dependable tools and document how they work.</div>
+            <div class="mini-port-btns">
+              <span class="mini-btn-pri">View Projects</span>
+              <span class="mini-btn-sec">Get in Touch</span>
+            </div>
+          </div>
+          <div class="mini-port-grid">
+            <div class="mini-port-card">
+              <span class="mini-tag">Python 3 · CLI</span>
+              <strong>Expense Summary CLI</strong>
+              <p>Decimal CSV parser with category totals and unit tests.</p>
+            </div>
+            <div class="mini-port-card">
+              <span class="mini-tag">HTML · CSS · JS</span>
+              <strong>Offline Study Planner</strong>
+              <p>Browser task tracker with versioned localStorage.</p>
+            </div>
+            <div class="mini-port-card">
+              <span class="mini-tag">HTML · CSS Grid</span>
+              <strong>Student Portfolio</strong>
+              <p>Accessible layout using auto-fit responsive Grid.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figcaption>
+        Toggle <strong>Desktop Grid</strong> and <strong>Mobile Stack</strong> to see how CSS Grid <code>auto-fit</code> reflows the 3 project cards cleanly without horizontal scrolling.
+        <details class="visual-alt">
+          <summary>Text description of the portfolio preview</summary>
+          <p>
+            A clean single-page portfolio with a top navigation bar (Alex Rivera, Projects, Skills, Contact), a concise
+            hero headline with two action buttons, and a responsive three-column project grid that collapses into one
+            column on narrow screens.
+          </p>
+        </details>
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  projectId === 'study-planner' && (
+    <figure class="teaching-visual" aria-labelledby="proj-preview-title">
+      <div class="teaching-visual-head">
+        <h2 id="proj-preview-title" class="teaching-visual-title" style="border: none; padding: 0;">
+          Finished Result Preview (Interactive Browser App)
+        </h2>
+        <span class="badge badge-meta">Try clicking a filter or task</span>
+      </div>
+
+      <div class="mini-browser">
+        <div class="mini-browser-bar">
+          <span class="mini-url">http://localhost:8000 — Study Planner</span>
+          <span style="font-size: 0.72rem; color: var(--accent); font-weight: 700;">localStorage: study-planner:v1</span>
+        </div>
+        <div class="mini-planner-body">
+          <div class="mini-planner-summary" id="mini-planner-summary" aria-live="polite">
+            1 of 3 sessions completed · 30 / 85 min done
+          </div>
+          <div class="visual-toggle-group" role="group" aria-label="Preview study planner filters" style="margin: 0.55rem 0;">
+            <button type="button" class="visual-toggle-btn" data-mp-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="visual-toggle-btn" data-mp-filter="active" aria-pressed="false">Active</button>
+            <button type="button" class="visual-toggle-btn" data-mp-filter="completed" aria-pressed="false">Completed</button>
+          </div>
+          <ul class="mini-planner-list" id="mini-planner-list">
+            <li data-mp-done="true" data-mp-min="30">
+              <button type="button" class="mp-toggle" aria-pressed="true">✓ Done</button>
+              <span class="mp-title"><strong>Practice Python loops</strong> · Python · 30 min</span>
+            </li>
+            <li data-mp-done="false" data-mp-min="25">
+              <button type="button" class="mp-toggle" aria-pressed="false">○ Active</button>
+              <span class="mp-title"><strong>Inspect DevTools Network tab</strong> · Web · 25 min</span>
+            </li>
+            <li data-mp-done="false" data-mp-min="30">
+              <button type="button" class="mp-toggle" aria-pressed="false">○ Active</button>
+              <span class="mp-title"><strong>Write unit tests for planner-core</strong> · JS · 30 min</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <figcaption>
+        Working preview of the finished Study Planner state: toggle any task or switch between <strong>All</strong>, <strong>Active</strong>, and <strong>Completed</strong> to see the summary bar update live.
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .proj-term {
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .proj-term-cmd {
+    padding: 0.45rem 0.85rem;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: #7ee8df;
+  }
+  .proj-term-out {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0.75rem 0.85rem !important;
+    font-size: 0.82rem !important;
+  }
+  .mini-browser {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .mini-browser-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .mini-url {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+  }
+  .mini-port-body {
+    padding: 0.85rem;
+    margin: 0 auto;
+    transition: max-width 0.18s ease;
+  }
+  .mini-browser[data-view='mobile'] .mini-port-body {
+    max-width: 310px;
+    border-left: 1px dashed var(--border-strong);
+    border-right: 1px dashed var(--border-strong);
+  }
+  .mini-port-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .mini-port-nav span {
+    color: var(--ink-muted);
+  }
+  .mini-port-hero {
+    padding: 0.7rem 0;
+  }
+  .mini-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .mini-h1 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    margin: 0.2rem 0 0.5rem;
+  }
+  .mini-port-btns {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+  .mini-btn-pri {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-ink);
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px;
+  }
+  .mini-btn-sec {
+    background: var(--bg-muted);
+    color: var(--ink);
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px;
+  }
+  .mini-port-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (max-width: 600px) {
+    .mini-port-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .mini-browser[data-view='mobile'] .mini-port-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mini-port-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.55rem;
+    font-size: 0.76rem;
+  }
+  .mini-port-card p {
+    margin: 0.25rem 0 0;
+    color: var(--ink-secondary);
+    line-height: 1.35;
+  }
+  .mini-tag {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.15rem;
+  }
+  .mini-planner-body {
+    padding: 0.85rem;
+  }
+  .mini-planner-summary {
+    padding: 0.5rem 0.7rem;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .mini-planner-list {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .mini-planner-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.6rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    margin: 0 !important;
+    font-size: 0.84rem;
+  }
+  .mini-planner-list li[hidden] {
+    display: none;
+  }
+  .mini-planner-list li[data-mp-done='true'] .mp-title {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+  .mp-toggle {
+    background: var(--bg-muted);
+    color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .mp-toggle[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const portBtns = document.querySelectorAll('[data-port-view]');
+    const portFrame = document.getElementById('portfolio-preview-frame');
+    if (portBtns.length && portFrame) {
+      portBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-port-view') || 'desktop';
+          portFrame.setAttribute('data-view', view);
+          portBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+    }
+
+    const filterBtns = document.querySelectorAll('[data-mp-filter]');
+    const list = document.getElementById('mini-planner-list');
+    const summary = document.getElementById('mini-planner-summary');
+    if (filterBtns.length && list && summary) {
+      let currentFilter = 'all';
+      const items = Array.from(list.querySelectorAll('li'));
+
+      function updatePlanner() {
+        let doneCount = 0;
+        let doneMin = 0;
+        let totalMin = 0;
+        items.forEach((li) => {
+          const done = li.getAttribute('data-mp-done') === 'true';
+          const mins = Number(li.getAttribute('data-mp-min') || '0');
+          totalMin += mins;
+          if (done) {
+            doneCount += 1;
+            doneMin += mins;
+          }
+          const visible =
+            currentFilter === 'all' ||
+            (currentFilter === 'completed' && done) ||
+            (currentFilter === 'active' && !done);
+          li.hidden = !visible;
+        });
+        summary.textContent = `${doneCount} of ${items.length} sessions completed · ${doneMin} / ${totalMin} min done`;
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-mp-filter') || 'all';
+          filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          updatePlanner();
+        });
+      });
+
+      items.forEach((li) => {
+        const toggle = li.querySelector('.mp-toggle');
+        if (!toggle) return;
+        toggle.addEventListener('click', () => {
+          const next = li.getAttribute('data-mp-done') !== 'true';
+          li.setAttribute('data-mp-done', String(next));
+          toggle.setAttribute('aria-pressed', String(next));
+          toggle.textContent = next ? '✓ Done' : '○ Active';
+          updatePlanner();
+        });
+      });
+    }
+  })();
+</script>

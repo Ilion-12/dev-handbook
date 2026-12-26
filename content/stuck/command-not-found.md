@@ -22,27 +22,11 @@ keywords:
   - gh
 ---
 
-## Symptom
+## First check (15 seconds): reopen your terminal
 
-You type a command such as `python --version`, `node -v`, `git status`, or `gh auth status` and see:
+**Close and reopen your terminal (and VS Code).** Installers update your system `PATH` (the list of folders your terminal searches for commands), but terminals opened *before* installation still hold the old list.
 
-- **PowerShell:** `The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program.`
-- **Bash / Zsh:** `bash: node: command not found`
-
-## First Check (Takes 15 Seconds)
-
-**Close and reopen your terminal (and VS Code).** Installers update your system `PATH`, but terminal windows opened *before* installation still hold the old `PATH` in memory.
-
-## Likely Causes
-
-1. **Old terminal session:** You installed the tool while the terminal was already open.
-2. **Tool is installed, but not on `PATH`:** Common on Windows when installing Python without checking *"Add python.exe to PATH"*, or installing global npm/pip CLI tools.
-3. **Different command name on your OS:** On macOS/Linux, Python is often `python3` instead of `python`; on Windows, the launcher `py` may work when `python` does not.
-4. **Typo or tool not installed yet:** e.g., typing `nodejs` instead of `node`, or forgetting to install the GitHub CLI (`gh`).
-
-## How to Tell Them Apart
-
-Run the lookup command for your terminal:
+If the command still fails, run the lookup for your terminal:
 
 **Windows PowerShell:**
 
@@ -58,11 +42,16 @@ which python3 node git
 echo "$PATH" | tr ':' '\n'
 ```
 
-- If `Get-Command` / `which` prints a path for `py` or `python3`, it is a **command-name difference** — use that command (or alias it).
-- If the folder exists on disk (e.g., `C:\Program Files\nodejs\`) but does **not** appear in `$env:Path` / `$PATH`, it is a **PATH configuration** issue.
-- If the folder does not exist anywhere on disk, the tool is **not installed yet**.
+## Match what you see to what to check next
 
-## How to Verify the Fix
+| What you see | What to check next |
+| :--- | :--- |
+| `py` works on Windows, or `python3` works on macOS/Linux | Use that command name (it is an OS naming difference, not a broken install). |
+| The program folder exists on disk (e.g. `C:\Program Files\nodejs\`) but is missing from `PATH` | Re-run the installer with **"Add to PATH"** checked, or add that folder to your system `PATH` and open a new terminal. |
+| Neither the command nor the program folder exists on disk | Install the runtime first ([Setup & Terminal](/start-here/setup-and-terminal)). |
+| You typed `nodejs` instead of `node`, or `git-hub` instead of `gh` | Re-run with the exact executable name (`node`, `python`, `git`, `gh`). |
+
+## Verify the fix
 
 Open a **brand-new** terminal window and run:
 
@@ -72,4 +61,4 @@ node --version
 python --version   # or python3 --version on macOS/Linux
 ```
 
-When it prints a real version number (such as `v22.x` or `Python 3.13.x`) without errors, the fix is verified.
+When a version number prints (such as `v22.x` or `Python 3.13.x`) with zero errors, the fix is confirmed.

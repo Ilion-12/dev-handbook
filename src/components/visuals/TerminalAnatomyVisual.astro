@@ -1,0 +1,193 @@
+---
+---
+<figure class="teaching-visual" aria-labelledby="term-visual-title">
+  <div class="teaching-visual-head">
+    <h2 id="term-visual-title" class="teaching-visual-title" style="border: none; padding: 0;">
+      Visual: Reading a Terminal Command &amp; Output
+    </h2>
+    <div class="visual-toggle-group" role="group" aria-label="Choose terminal style">
+      <button type="button" class="visual-toggle-btn" data-term-shell="ps" aria-pressed="true">
+        PowerShell (Windows)
+      </button>
+      <button type="button" class="visual-toggle-btn" data-term-shell="bash" aria-pressed="false">
+        Bash / Zsh (macOS / Linux)
+      </button>
+    </div>
+  </div>
+
+  <div class="term-window" role="region" aria-label="Cropped terminal example running python greet.py">
+    <div class="term-chrome">
+      <span class="term-chrome-label" id="term-chrome-label">PowerShell — dev-practice</span>
+      <button type="button" class="term-copy-btn" data-copy-prompt="python greet.py" aria-label="Copy command python greet.py">
+        Copy command
+      </button>
+    </div>
+
+    <div class="term-body">
+      <div class="term-line">
+        <span class="term-part term-part-folder" id="term-prompt-text">PS C:\Users\you\dev-practice&gt;</span>
+        <code class="term-part term-part-cmd">python greet.py</code>
+      </div>
+      <div class="term-line term-line-output">
+        <span class="term-part term-part-result">Welcome to coding, Ada!</span>
+      </div>
+    </div>
+  </div>
+
+  <ol class="term-legend">
+    <li>
+      <span class="callout-num" aria-hidden="true">1</span>
+      <div>
+        <strong>Current folder (working directory):</strong>
+        <code id="term-legend-folder">C:\Users\you\dev-practice</code> — the terminal looks for <code>greet.py</code> inside this exact folder.
+      </div>
+    </li>
+    <li>
+      <span class="callout-num callout-num-amber" aria-hidden="true">2</span>
+      <div>
+        <strong>Command you type:</strong> <code>python greet.py</code> — tells Python to run your file (selectable and copyable above).
+      </div>
+    </li>
+    <li>
+      <span class="callout-num" aria-hidden="true">3</span>
+      <div>
+        <strong>Result (output):</strong> <code>Welcome to coding, Ada!</code> — printed on the next line with zero errors.
+      </div>
+    </li>
+  </ol>
+
+  <figcaption>
+    Every terminal run has three parts: where you are (folder), what you asked the computer to do (command), and what came back (result).
+    <details class="visual-alt">
+      <summary>Text description of this terminal visual</summary>
+      <p>
+        A cropped terminal window shows the prompt inside the <code>dev-practice</code> folder, followed by the typed command
+        <code>python greet.py</code>, and on the line beneath it the program output <code>Welcome to coding, Ada!</code>.
+      </p>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .term-window {
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+  .term-chrome {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: #c9d1d9;
+  }
+  .term-copy-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f0f6fc;
+    border: none;
+    border-radius: 4px;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .term-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .term-body {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .term-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  .term-line-output {
+    margin-top: 0.35rem;
+  }
+  .term-part {
+    border-radius: 4px;
+    padding: 0.08rem 0.38rem;
+  }
+  .term-part-folder {
+    background: rgba(78, 205, 196, 0.16);
+    color: #7ee8df;
+    border-bottom: 2px solid #4ecdc4;
+  }
+  .term-part-cmd {
+    background: rgba(242, 178, 107, 0.18) !important;
+    color: #ffd59e !important;
+    border-bottom: 2px solid #f2b26b;
+    font-weight: 700;
+    padding: 0.08rem 0.42rem !important;
+  }
+  .term-part-result {
+    background: rgba(126, 231, 135, 0.14);
+    color: #aff5b4;
+    border-left: 3px solid #56d364;
+    padding-left: 0.55rem;
+  }
+  .term-legend {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0.85rem 0 0 !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    font-size: 0.84rem;
+  }
+  @media (max-width: 720px) {
+    .term-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .term-legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 !important;
+    padding: 0.5rem 0.6rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('[data-term-shell]');
+    const promptEl = document.getElementById('term-prompt-text');
+    const chromeEl = document.getElementById('term-chrome-label');
+    const folderEl = document.getElementById('term-legend-folder');
+    if (!buttons.length || !promptEl || !chromeEl || !folderEl) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-term-shell');
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (mode === 'bash') {
+          promptEl.textContent = 'you@laptop:~/dev-practice$';
+          chromeEl.textContent = 'Bash / Zsh — ~/dev-practice';
+          folderEl.textContent = '~/dev-practice';
+        } else {
+          promptEl.textContent = 'PS C:\\Users\\you\\dev-practice>';
+          chromeEl.textContent = 'PowerShell — dev-practice';
+          folderEl.textContent = 'C:\\Users\\you\\dev-practice';
+        }
+      });
+    });
+  })();
+</script>

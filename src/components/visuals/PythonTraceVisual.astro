@@ -1,0 +1,176 @@
+---
+const rows = [
+  { pass: 1, hours: '1.5', before: '0.0', calc: '0.0 + 1.5', after: '1.5' },
+  { pass: 2, hours: '2.0', before: '1.5', calc: '1.5 + 2.0', after: '3.5' },
+  { pass: 3, hours: '0.5', before: '3.5', calc: '3.5 + 0.5', after: '4.0' },
+  { pass: 4, hours: '2.5', before: '4.0', calc: '4.0 + 2.5', after: '6.5' },
+  { pass: 5, hours: '1.5', before: '6.5', calc: '6.5 + 1.5', after: '8.0' },
+];
+---
+
+<section aria-labelledby="run-first-python">
+  <h2 id="run-first-python" style="margin-top: 0.4rem;">Run your first Python file</h2>
+  <p style="margin-bottom: 0.55rem;">
+    Save these 5 lines as <code>study_hours.py</code> and run <code>python study_hours.py</code> in your terminal:
+  </p>
+  <pre><code>{`daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]
+total = 0.0
+for hours in daily_hours:
+    total += hours
+print(f"Total study hours: {total:.1f}")`}</code></pre>
+  <p style="margin: -0.55rem 0 0.9rem; font-size: 0.9rem;">
+    <strong>Expected output:</strong> <code>Total study hours: 8.0</code>
+  </p>
+</section>
+
+<figure class="teaching-visual" aria-labelledby="py-trace-title">
+  <div class="teaching-visual-head">
+    <h2 id="py-trace-title" class="teaching-visual-title" style="border: none; padding: 0;">
+      Visual: Step-by-Step Loop Trace (<code>total += hours</code>)
+    </h2>
+    <div class="visual-toggle-group">
+      <button type="button" class="visual-toggle-btn" id="trace-prev-btn">← Prev</button>
+      <button type="button" class="visual-toggle-btn" id="trace-next-btn" aria-pressed="true">Next pass →</button>
+      <button type="button" class="visual-toggle-btn" id="trace-reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <p id="trace-status" class="trace-status" role="status" aria-live="polite">
+    <strong>Before loop starts:</strong> <code>total</code> begins at <code>0.0</code>. Click <strong>Next pass →</strong> to watch each item in <code>[1.5, 2.0, 0.5, 2.5, 1.5]</code> get added.
+  </p>
+
+  <div class="trace-table-wrap">
+    <table class="trace-table" aria-label="Loop trace showing how total changes on each pass">
+      <thead>
+        <tr>
+          <th scope="col">Pass</th>
+          <th scope="col"><code>hours</code> (from list)</th>
+          <th scope="col">Calculation (<code>total + hours</code>)</th>
+          <th scope="col"><code>total</code> after pass</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr data-trace-row={r.pass} data-active="false">
+              <td>Pass {r.pass}</td>
+              <td><code>{r.hours}</code></td>
+              <td><code>{r.calc}</code></td>
+              <td><strong><code>{r.after}</code></strong></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trace-predict">
+    <span><strong>Quick check:</strong> After Pass 3 (<code>total = 4.0</code>), what does <code>total</code> become on Pass 4 when <code>hours = 2.5</code>?</span>
+    <div class="visual-toggle-group" role="group" aria-label="Predict pass 4 total">
+      <button type="button" class="visual-toggle-btn" data-predict-opt="5.5">5.5</button>
+      <button type="button" class="visual-toggle-btn" data-predict-opt="6.5">6.5</button>
+      <button type="button" class="visual-toggle-btn" data-predict-opt="8.0">8.0</button>
+    </div>
+    <p id="trace-predict-feedback" class="trace-feedback" aria-live="polite" hidden></p>
+  </div>
+
+  <figcaption>
+    After all 5 passes finish, <code>total</code> holds <code>8.0</code>, so <code>{'print(f"Total study hours: {total:.1f}")'}</code> outputs <code>Total study hours: 8.0</code>.
+    <details class="visual-alt">
+      <summary>Text summary of the loop trace</summary>
+      <p>
+        Starting with <code>total = 0.0</code> across <code>daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]</code>:
+        Pass 1 adds 1.5 to get 1.5; Pass 2 adds 2.0 to get 3.5; Pass 3 adds 0.5 to get 4.0;
+        Pass 4 adds 2.5 to get 6.5; Pass 5 adds 1.5 to reach the final total of 8.0.
+      </p>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .trace-status {
+    margin: 0 0 0.7rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.87rem;
+  }
+  .trace-predict {
+    margin-top: 0.8rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+  }
+  .trace-feedback {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const steps = [
+      'Before loop starts: total begins at 0.0. Click Next pass to step through [1.5, 2.0, 0.5, 2.5, 1.5].',
+      'Pass 1: hours = 1.5 -> total becomes 0.0 + 1.5 = 1.5.',
+      'Pass 2: hours = 2.0 -> total becomes 1.5 + 2.0 = 3.5.',
+      'Pass 3: hours = 0.5 -> total becomes 3.5 + 0.5 = 4.0.',
+      'Pass 4: hours = 2.5 -> total becomes 4.0 + 2.5 = 6.5.',
+      'Pass 5 (final): hours = 1.5 -> total becomes 6.5 + 1.5 = 8.0. Loop ends and prints Total study hours: 8.0.',
+    ];
+
+    let current = 0;
+    const statusEl = document.getElementById('trace-status');
+    const prevBtn = document.getElementById('trace-prev-btn');
+    const nextBtn = document.getElementById('trace-next-btn');
+    const resetBtn = document.getElementById('trace-reset-btn');
+    const rows = document.querySelectorAll('[data-trace-row]');
+    if (!statusEl || !prevBtn || !nextBtn || !resetBtn) return;
+
+    function render() {
+      statusEl.textContent = steps[current];
+      rows.forEach((row) => {
+        const idx = Number(row.getAttribute('data-trace-row'));
+        row.setAttribute('data-active', String(idx === current));
+      });
+    }
+
+    nextBtn.addEventListener('click', () => {
+      current = current < 5 ? current + 1 : 1;
+      render();
+    });
+    prevBtn.addEventListener('click', () => {
+      current = current > 0 ? current - 1 : 0;
+      render();
+    });
+    resetBtn.addEventListener('click', () => {
+      current = 0;
+      render();
+    });
+
+    const predictBtns = document.querySelectorAll('[data-predict-opt]');
+    const fb = document.getElementById('trace-predict-feedback');
+    predictBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-predict-opt');
+        predictBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (!fb) return;
+        fb.hidden = false;
+        if (val === '6.5') {
+          fb.style.color = 'var(--accent)';
+          fb.textContent = 'Correct! 4.0 + 2.5 = 6.5. Then Pass 5 adds 1.5 to finish at 8.0.';
+          current = 4;
+          render();
+        } else {
+          fb.style.color = 'var(--danger)';
+          fb.textContent = `Not ${val} — add Pass 3's running total (4.0) plus Pass 4's hours (2.5).`;
+        }
+      });
+    });
+  })();
+</script>

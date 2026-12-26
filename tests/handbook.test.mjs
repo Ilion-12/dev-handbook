@@ -93,3 +93,28 @@ test('Light and Dark mode theme tokens, toggle button, and persistence are wired
   assert.ok(css.includes(":root[data-theme='dark']"), 'Missing dark mode CSS custom property overrides');
   assert.ok(css.includes('theme-transitioning'), 'Missing scoped theme transition class');
 });
+
+test('Teaching visuals, mobile TOC, and reading improvements are present', () => {
+  const expectedVisuals = [
+    'src/components/visuals/TerminalAnatomyVisual.astro',
+    'src/components/visuals/PythonTraceVisual.astro',
+    'src/components/visuals/GitBranchVisual.astro',
+    'src/components/visuals/HttpFetchVisual.astro',
+    'src/components/visuals/BlankPageDevToolsVisual.astro',
+    'src/components/visuals/ProjectPreviewVisual.astro',
+    'src/components/MobileToc.astro',
+    'src/components/CompletionFooter.astro',
+  ];
+
+  for (const rel of expectedVisuals) {
+    assert.equal(fs.existsSync(path.resolve(rel)), true, `Missing ${rel}`);
+  }
+
+  const pyTrace = fs.readFileSync(path.resolve('src/components/visuals/PythonTraceVisual.astro'), 'utf8');
+  assert.ok(pyTrace.includes('daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]'), 'Missing starter Python hours list');
+  assert.ok(pyTrace.includes('Total study hours: 8.0'), 'Missing verified Python starter output');
+
+  const aiPage = fs.readFileSync(path.resolve('src/pages/ai/index.astro'), 'utf8');
+  assert.ok(aiPage.includes("Learner's attempt"), 'Missing inline worked example on /ai');
+  assert.ok(aiPage.includes('How they verified the fix'), 'Missing verification step in /ai worked example');
+});
