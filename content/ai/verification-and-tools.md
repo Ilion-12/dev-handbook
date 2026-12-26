@@ -38,5 +38,6 @@ Reaching for AI on every tiny problem can actually slow you down. Use the fastes
 
 ## Related Reading
 
+- [Free Tools: AI APIs (Server-Side Key Rules & Free Tiers)](/free-tools?category=AI+APIs) — Compare Gemini API and GroqCloud free limits, data handling, and keep API keys server-side.
 - [MIT Missing Semester (2026) — Agentic Coding](https://missing.csail.mit.edu/2026/agentic-coding/) — Deeper engineering perspective on supervising AI coding workflows responsibly.
 - [Reference: Pull Request & Code Review Checklist](/reference/code-review-checklist) — Use the exact same checklist to review AI-generated diffs as you would for human pull requests.

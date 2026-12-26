@@ -13,6 +13,8 @@ nextLesson:
   title: "7. Explore Later: TypeScript, Frameworks, SQL & Backends"
   href: "/start-here/next-steps-stack"
 relatedRefs:
+  - title: "Free Tools: Free Hosting & Student Benefits"
+    href: "/free-tools?category=Hosting"
   - title: "I'm Stuck: Works locally but fails on Vercel"
     href: "/stuck/works-locally-fails-on-vercel"
   - title: "GitHub Actions CI/CD Patterns"

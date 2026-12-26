@@ -10,6 +10,7 @@ Contributions that improve clarity, fix outdated commands, add troubleshooting p
 | Projects | `content/projects/*.md` | `/projects/<slug>` |
 | I'm Stuck troubleshooting | `content/stuck/*.md` | `/stuck/<slug>` |
 | AI for Developers | `content/ai/*.md` | `/ai/<slug>` |
+| Free Developer Tools | `src/data/free-tools.ts` | `/free-tools` |
 | Reference guides (source of truth) | `docs/*.md` | `/reference/<slug>` |
 
 ## How to Add a Start Here Lesson
