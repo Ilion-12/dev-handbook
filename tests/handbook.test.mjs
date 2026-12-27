@@ -117,4 +117,14 @@ test('Teaching visuals, mobile TOC, and reading improvements are present', () =>
   const aiPage = fs.readFileSync(path.resolve('src/pages/ai/index.astro'), 'utf8');
   assert.ok(aiPage.includes("Learner's attempt"), 'Missing inline worked example on /ai');
   assert.ok(aiPage.includes('How they verified the fix'), 'Missing verification step in /ai worked example');
+  assert.ok(aiPage.includes('https://github.com/anthropics/skills'), 'Missing anthropics/skills repo link on /ai');
+  assert.ok(aiPage.includes('https://github.com/vercel-labs/agent-skills'), 'Missing vercel-labs/agent-skills repo link on /ai');
+
+  const freeToolsPage = fs.readFileSync(path.resolve('src/pages/free-tools/index.astro'), 'utf8');
+  assert.ok(freeToolsPage.includes('https://github.com/marcelscruz/public-apis'), 'Missing active public-apis repo link on /free-tools');
+  assert.ok(freeToolsPage.includes('https://github.com/public-apis/public-apis'), 'Missing classic public-apis repo link on /free-tools');
+  assert.ok(freeToolsPage.includes('https://github.com/ripienaar/free-for-dev'), 'Missing free-for-dev repo link on /free-tools');
+
+  const layout = fs.readFileSync(path.resolve('src/layouts/HandbookLayout.astro'), 'utf8');
+  assert.ok(layout.includes('Plus+Jakarta+Sans') && layout.includes('Inter') && layout.includes('JetBrains+Mono'), 'Missing modern Google Fonts stack');
 });

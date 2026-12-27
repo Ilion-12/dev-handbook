@@ -49,6 +49,7 @@ const apiKey = process.env.GEMINI_API_KEY;`;
     <nav aria-label="Free Tools page sections" style="display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.9rem;">
       <a class="text-link" href="#recipes">What can I build?</a>
       <a class="text-link" href="#directory">Filter directory</a>
+      <a class="text-link" href="#more-api-repos">More public APIs</a>
       <a class="text-link" href="#ai-key-safety">Server-side AI keys</a>
       <a class="text-link" href="#student-claim-guide">Claiming student benefits</a>
     </nav>
@@ -304,6 +305,65 @@ const apiKey = process.env.GEMINI_API_KEY;`;
           </p>
           <button type="button" class="btn btn-primary btn-sm" id="empty-reset-btn">Reset all filters</button>
         </div>
+
+        <section id="more-api-repos" class="teaching-visual" aria-labelledby="more-apis-heading" style="margin-top: 1.5rem;">
+          <div class="teaching-visual-head">
+            <h3 id="more-apis-heading" class="teaching-visual-title" style="border: none; padding: 0;">
+              Need More Free APIs or Developer Free Tiers?
+            </h3>
+            <span class="badge badge-meta">Community GitHub Lists</span>
+          </div>
+          <p style="margin: 0 0 0.85rem; font-size: 0.9rem; color: var(--ink-secondary);">
+            This directory intentionally stays small so every entry is verified for beginners. If you need a specialized
+            public API or another free tier beyond the {FREE_TOOLS.length} picks above, go here:
+          </p>
+          <div class="grid-3">
+            <a
+              class="card card-link"
+              href="https://github.com/marcelscruz/public-apis"
+              target="_blank"
+              rel="noreferrer"
+              style="padding: 0.9rem;"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+                <span class="badge badge-now">Active List</span>
+                <span style="font-size: 0.8rem; color: var(--ink-muted);">GitHub ↗</span>
+              </div>
+              <h4 style="margin: 0.2rem 0 0; font-size: 0.96rem;"><code>marcelscruz/public-apis</code></h4>
+              <p style="font-size: 0.84rem;">Actively maintained community list of free public APIs by topic, with structured JSON.</p>
+            </a>
+
+            <a
+              class="card card-link"
+              href="https://github.com/public-apis/public-apis"
+              target="_blank"
+              rel="noreferrer"
+              style="padding: 0.9rem;"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+                <span class="badge badge-meta">Classic Repo</span>
+                <span style="font-size: 0.8rem; color: var(--ink-muted);">GitHub ↗</span>
+              </div>
+              <h4 style="margin: 0.2rem 0 0; font-size: 0.96rem;"><code>public-apis/public-apis</code></h4>
+              <p style="font-size: 0.84rem;">The original huge public API catalog on GitHub (check links carefully as older entries can go stale).</p>
+            </a>
+
+            <a
+              class="card card-link"
+              href="https://github.com/ripienaar/free-for-dev"
+              target="_blank"
+              rel="noreferrer"
+              style="padding: 0.9rem;"
+            >
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+                <span class="badge badge-now">Always Free</span>
+                <span style="font-size: 0.8rem; color: var(--ink-muted);">GitHub ↗</span>
+              </div>
+              <h4 style="margin: 0.2rem 0 0; font-size: 0.96rem;"><code>ripienaar/free-for-dev</code></h4>
+              <p style="font-size: 0.84rem;">Huge, actively curated GitHub list of always-free SaaS, hosting, auth, and DevOps tiers.</p>
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   </section>

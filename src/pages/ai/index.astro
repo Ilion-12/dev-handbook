@@ -119,6 +119,83 @@ Actual: Total prints $0.00 with no error.
     </div>
   </section>
 
+  <section id="agent-skills" class="teaching-visual" aria-labelledby="skills-heading" style="margin: 1.75rem 0 2.25rem;">
+    <div class="teaching-visual-head">
+      <h2 id="skills-heading" class="teaching-visual-title" style="border: none; padding: 0;">
+        Agent Skills (<code>SKILL.md</code>) — Teach Coding Agents Your Workflow
+      </h2>
+      <span class="badge badge-now">Open Standard</span>
+    </div>
+
+    <p style="margin: 0 0 0.75rem; color: var(--ink-secondary); font-size: 0.94rem;">
+      An <strong>Agent Skill</strong> is a small folder containing a <code>SKILL.md</code> file (YAML <code>name</code> +
+      <code>description</code> + clear steps) that coding agents like Claude Code, Cursor, Codex, Antigravity, Gemini CLI,
+      and GitHub Copilot load only when relevant — so you stop repeating the same long prompt on every project.
+    </p>
+
+    <div class="prose" style="max-width: none; margin-bottom: 1rem;">
+      <pre style="margin: 0;"><code>{`# Search or add skills
+npx skills find
+npx skills add vercel-labs/agent-skills
+npx skills add anthropics/skills`}</code></pre>
+    </div>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 0.9rem;">
+      <h3 style="margin: 0 0 0.35rem; font-size: 1rem;">Need more skills? Browse these GitHub repositories</h3>
+      <p style="margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--ink-secondary);">
+        Start with one or two skills you actually need. If you want more, go straight to these curated repositories and
+        always skim a skill's <code>SKILL.md</code> before installing it:
+      </p>
+
+      <div class="grid-3">
+        <a
+          class="card card-link"
+          href="https://github.com/anthropics/skills"
+          target="_blank"
+          rel="noreferrer"
+          style="padding: 0.9rem;"
+        >
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+            <span class="badge badge-now">Official</span>
+            <span style="font-size: 0.8rem; color: var(--ink-muted);">GitHub ↗</span>
+          </div>
+          <h4 style="margin: 0.2rem 0 0; font-size: 0.98rem;"><code>anthropics/skills</code></h4>
+          <p style="font-size: 0.85rem;">Anthropic's official Agent Skills repo and reference <code>SKILL.md</code> examples.</p>
+        </a>
+
+        <a
+          class="card card-link"
+          href="https://github.com/vercel-labs/agent-skills"
+          target="_blank"
+          rel="noreferrer"
+          style="padding: 0.9rem;"
+        >
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+            <span class="badge badge-now">Official</span>
+            <span style="font-size: 0.8rem; color: var(--ink-muted);">GitHub ↗</span>
+          </div>
+          <h4 style="margin: 0.2rem 0 0; font-size: 0.98rem;"><code>vercel-labs/agent-skills</code></h4>
+          <p style="font-size: 0.85rem;">Vercel's curated skills for React, Next.js performance, web design, and deployments.</p>
+        </a>
+
+        <a
+          class="card card-link"
+          href="https://skills.sh/"
+          target="_blank"
+          rel="noreferrer"
+          style="padding: 0.9rem;"
+        >
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+            <span class="badge badge-meta">Directory</span>
+            <span style="font-size: 0.8rem; color: var(--ink-muted);">Web ↗</span>
+          </div>
+          <h4 style="margin: 0.2rem 0 0; font-size: 0.98rem;"><code>skills.sh</code></h4>
+          <p style="font-size: 0.85rem;">Open registry and search hub powered by <code>npx skills</code> for community skills.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section style="margin-bottom: 2.25rem;">
     <h2>Guides &amp; Worked Examples</h2>
     <div class="grid-2" style="margin-top: 1rem;">
