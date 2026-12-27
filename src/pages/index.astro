@@ -106,15 +106,17 @@ const roadmapRows = [
   </div>
 
   <section class="home-hero">
+    <p class="hero-eyebrow">Open-source developer handbook · Free &amp; offline-friendly</p>
     <h1>Learn to code, fix real bugs, and ship your first project.</h1>
-    <p class="lead" style="margin-bottom: 1.1rem;">
-      A practical handbook for self-taught developers and students — clear starting lessons, searchable error fixes, and verified free tools.
+    <p class="lead" style="margin-bottom: 1.25rem;">
+      A practical handbook for self-taught developers and students — runnable lessons, visual error fixes, verified free tools, and AI coding workflows.
     </p>
 
     <div class="hero-actions">
       <a class="btn btn-primary" href="/start-here">Start learning →</a>
       <a class="btn" href="/stuck">Find a fix</a>
       <a class="btn" href="/free-tools">Free Tools ({FREE_TOOLS.length})</a>
+      <a class="btn" href="/ai">AI &amp; Skills</a>
     </div>
 
     <nav class="jump-strip" aria-label="Jump to homepage section">
@@ -262,7 +264,29 @@ const roadmapRows = [
 
   <style>
     .home-hero {
-      padding: 0.2rem 0 1.4rem;
+      padding: 1.1rem 1.25rem 1.35rem;
+      margin: -0.35rem -1.25rem 0;
+      background: var(--hero-glow);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 640px) {
+      .home-hero {
+        margin: -0.35rem 0 0;
+        padding: 0.75rem 0 1.2rem;
+      }
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 0.55rem;
+    }
+    .home-hero h1 {
+      font-size: clamp(1.95rem, 4.1vw, 2.85rem);
+      max-width: 22ch;
     }
     .hero-actions {
       display: flex;
@@ -360,10 +384,12 @@ const roadmapRows = [
       color: var(--ink-secondary);
     }
     .lab-panel {
-      background: var(--amber-soft);
-      border-left: 3px solid var(--amber);
-      border-radius: 0 var(--radius) var(--radius) 0;
-      padding: 1.15rem 1.25rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow-sm);
       min-width: 0;
     }
     .editorial-col {
