@@ -200,6 +200,44 @@ export const GET: APIRoute = async () => {
       keywords: [...entry.data.keywords, 'ai', 'prompt', 'copilot', 'llm'],
       errorPhrases: [],
     })),
+    {
+      id: 'dashboard',
+      title: 'Personal Developer Dashboard & Learning Roadmaps',
+      description:
+        'Track real learning progress, build personalized prerequisite-aware roadmaps, browse bookmarks, and view DevLab history.',
+      section: 'Learn',
+      stage: 'Cloud & Local',
+      level: 'Beginner',
+      url: '/dashboard',
+      headings: ['Learning Overview', 'Personalized Learning Path', 'Personal Library', 'Learning Activity', 'DevLab History'],
+      keywords: ['dashboard', 'progress', 'streak', 'bookmarks', 'roadmap', 'personalized', 'cloud sync'],
+      errorPhrases: [],
+    },
+    {
+      id: 'community',
+      title: 'Community Contributions & Moderated Tips',
+      description:
+        'Browse reviewed community tips, commands, troubleshooting fixes, and project ideas, or submit your own for review.',
+      section: 'Reference',
+      stage: 'Community',
+      level: 'Beginner',
+      url: '/community',
+      headings: ['Approved Library', 'Submit a Contribution', 'Moderation Queue'],
+      keywords: ['community', 'tips', 'submissions', 'contribute', 'moderation'],
+      errorPhrases: [],
+    },
+    {
+      id: 'account',
+      title: 'Account Settings, Profile & Notification Preferences',
+      description: 'Manage your Dev Handbook profile, cloud synchronization status, and in-app notification preferences.',
+      section: 'Start Here',
+      stage: 'Optional Account',
+      level: 'Beginner',
+      url: '/account',
+      headings: ['Profile', 'Notification Preferences', 'In-App Notifications'],
+      keywords: ['account', 'profile', 'notifications', 'sync', 'settings', 'sign in'],
+      errorPhrases: [],
+    },
   ];
 
   return new Response(JSON.stringify(entries), {

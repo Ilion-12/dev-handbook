@@ -45,6 +45,18 @@ const fixedSnippet = `function renderTasks(data) {
     <span class="badge badge-now">Learn Now</span>
     <span class="badge badge-meta">10 min</span>
     <span class="badge badge-meta">Simulated DevTools Lab</span>
+    <span class="sync-pill" data-sync-status-pill data-sync-state="local" style="margin-left: auto;">Local only</span>
+  </div>
+
+  <div class="card" id="devlab-stats-bar" style="margin: 0.75rem 0 1.15rem; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem;">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.86rem;">
+      <span><strong>Best Score:</strong> <span id="lab-best-score">—</span></span>
+      <span><strong>Attempts:</strong> <span id="lab-attempts">0</span></span>
+      <span><strong>Hints Used:</strong> <span id="lab-hints">0</span></span>
+    </div>
+    <div id="lab-achievements" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+      <span class="badge badge-meta">Complete to unlock badges</span>
+    </div>
   </div>
 
   <p class="lead">
@@ -203,9 +215,14 @@ const fixedSnippet = `function renderTasks(data) {
 
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
         <button type="submit" class="btn btn-primary">Check Diagnosis</button>
+        <button type="button" class="btn" id="lab-hint-btn">Use a Hint (−10 pts)</button>
         <button type="button" class="btn" id="reveal-explanation-btn">Reveal Full Explanation &amp; Fix</button>
       </div>
     </form>
+
+    <div id="lab-hint-box" class="editorial-note" hidden style="margin-top: 0.85rem; margin-bottom: 0;">
+      <strong>Hint:</strong> Open the <strong>Network</strong> tab, click <code>GET /api/tasks.json</code>, and compare the exact JSON key name with line 15 in <strong>Sources: app.js</strong>.
+    </div>
 
     <div id="diagnosis-feedback" role="status" aria-live="polite" style="margin-top: 1rem;"></div>
 
@@ -383,8 +400,125 @@ const fixedSnippet = `function renderTasks(data) {
       const feedback = document.getElementById('diagnosis-feedback');
       const explanation = document.getElementById('full-explanation');
       const revealBtn = document.getElementById('reveal-explanation-btn');
+      const hintBtn = document.getElementById('lab-hint-btn');
+      const hintBox = document.getElementById('lab-hint-box');
       const applyBtn = document.getElementById('apply-sim-fix-btn');
       const previewOutput = document.getElementById('sim-task-output');
+
+      const SCENARIO_ID = 'blank-task-list';
+      let sessionAttempts = 0;
+      let sessionWrongAttempts = 0;
+      let sessionHintsUsed = 0;
+      let savedRecord = null;
+
+      function readSavedLab() {
+        try {
+          const raw = localStorage.getItem('dev-handbook:devlab:v1');
+          if (!raw) return null;
+          const map = JSON.parse(raw);
+          return map && map[SCENARIO_ID] ? map[SCENARIO_ID] : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function renderLabStats(rec) {
+        const scoreEl = document.getElementById('lab-best-score');
+        const attEl = document.getElementById('lab-attempts');
+        const hintsEl = document.getElementById('lab-hints');
+        const achEl = document.getElementById('lab-achievements');
+        if (!rec) return;
+        if (scoreEl) scoreEl.textContent = rec.completed ? `${rec.bestScore}/100` : 'In progress';
+        if (attEl) attEl.textContent = String(rec.attempts);
+        if (hintsEl) hintsEl.textContent = String(rec.hintsUsed);
+        if (achEl) {
+          achEl.innerHTML = '';
+          if (rec.achievements && rec.achievements.length > 0) {
+            rec.achievements.forEach((name) => {
+              const span = document.createElement('span');
+              span.className = 'badge badge-now';
+              span.textContent = `★ ${name}`;
+              achEl.appendChild(span);
+            });
+          } else {
+            const span = document.createElement('span');
+            span.className = 'badge badge-meta';
+            span.textContent = 'Complete to unlock badges';
+            achEl.appendChild(span);
+          }
+        }
+      }
+
+      function persistLabAttempt(solved) {
+        const prev = readSavedLab();
+        const attempts = (prev ? prev.attempts : 0) + 1;
+        const cluesInspected = Math.max(prev ? prev.cluesInspected : 1, inspected.size);
+        const computedScore = solved ? Math.max(40, 100 - sessionWrongAttempts * 15 - sessionHintsUsed * 10) : 0;
+        const bestScore = Math.max(prev ? prev.bestScore : 0, computedScore);
+        const achievements = new Set(prev && Array.isArray(prev.achievements) ? prev.achievements : []);
+        if (solved) {
+          achievements.add('First Root Cause');
+          if (sessionHintsUsed === 0) achievements.add('Zero-Hint Detective');
+          if (inspected.size >= 4) achievements.add('Full DevTools Inspector');
+          if (sessionWrongAttempts === 0) achievements.add('First-Try Fixer');
+        }
+
+        const record = {
+          scenarioId: SCENARIO_ID,
+          completed: Boolean(solved || (prev && prev.completed)),
+          bestScore,
+          attempts,
+          hintsUsed: solved ? sessionHintsUsed : (prev ? prev.hintsUsed : sessionHintsUsed),
+          cluesInspected,
+          achievements: Array.from(achievements),
+          lastAttemptAt: new Date().toISOString(),
+          completedAt: solved ? new Date().toISOString() : (prev ? prev.completedAt : null),
+        };
+
+        savedRecord = record;
+        renderLabStats(record);
+
+        if (window.__devHandbookCloud && window.__devHandbookCloud.adapter) {
+          void window.__devHandbookCloud.adapter.saveDevLabProgress(record);
+          if (solved) {
+            void window.__devHandbookCloud.adapter.recordActivity({
+              id: 'stuck/debugging-lab',
+              title: 'Interactive Debugging Exercise',
+              url: '/stuck/debugging-lab',
+              sectionLabel: "I'm Stuck",
+              activityType: 'devlab_completed',
+            });
+          }
+        } else {
+          try {
+            const raw = localStorage.getItem('dev-handbook:devlab:v1');
+            const map = raw ? JSON.parse(raw) : {};
+            map[SCENARIO_ID] = record;
+            localStorage.setItem('dev-handbook:devlab:v1', JSON.stringify(map));
+          } catch {
+            // ignore
+          }
+        }
+      }
+
+      savedRecord = readSavedLab();
+      if (savedRecord) renderLabStats(savedRecord);
+
+      window.addEventListener('dev-handbook:learning-updated', () => {
+        const refreshed = readSavedLab();
+        if (refreshed) renderLabStats(refreshed);
+      });
+
+      if (hintBtn && hintBox) {
+        hintBtn.addEventListener('click', () => {
+          if (hintBox.hidden) {
+            hintBox.hidden = false;
+            sessionHintsUsed += 1;
+            const hintsEl = document.getElementById('lab-hints');
+            if (hintsEl) hintsEl.textContent = String(sessionHintsUsed);
+          }
+        });
+      }
 
       const messages = {
         'css-404': {
@@ -401,7 +535,7 @@ const fixedSnippet = `function renderTasks(data) {
         },
         'wrong-key': {
           ok: true,
-          html: '<div style="background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 0.9rem 1rem; border-radius: 0 6px 6px 0; color: var(--ink);"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring.</div>',
+          html: '<div style="background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 0.9rem 1rem; border-radius: 0 6px 6px 0; color: var(--ink);"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring. Your score &amp; achievements have been saved.</div>',
         },
       };
 
@@ -413,11 +547,16 @@ const fixedSnippet = `function renderTasks(data) {
             feedback.innerHTML = '<div class="callout-warning">Pick one hypothesis above before checking your diagnosis.</div>';
             return;
           }
+          sessionAttempts += 1;
           const result = messages[chosen.value];
           if (result) {
             feedback.innerHTML = result.html;
-            if (result.ok && explanation) {
-              explanation.hidden = false;
+            if (result.ok) {
+              if (explanation) explanation.hidden = false;
+              persistLabAttempt(true);
+            } else {
+              sessionWrongAttempts += 1;
+              persistLabAttempt(false);
             }
           }
         });

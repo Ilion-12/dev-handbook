@@ -159,3 +159,97 @@ test('Complete upgrade routes, 15 toolbox utilities, 12 projects, 14 stuck guide
     'JWT Decoder must explicitly warn that decoding does not verify signature'
   );
 });
+
+test('Supabase schema migration enforces RLS, least-privilege grants, and safe helper policies on all 10 tables', () => {
+  const sql = fs.readFileSync(
+    path.resolve('supabase/migrations/20261229000001_dev_handbook_schema.sql'),
+    'utf8'
+  );
+
+  const requiredTables = [
+    'profiles',
+    'user_learning_state',
+    'user_bookmarks',
+    'user_recent_activity',
+    'user_learning_paths',
+    'user_path_progress',
+    'user_dev_lab_progress',
+    'community_submissions',
+    'notifications',
+    'user_preferences',
+  ];
+
+  for (const table of requiredTables) {
+    assert.ok(
+      sql.includes(`CREATE TABLE IF NOT EXISTS public.${table}`),
+      `Missing table definition for public.${table}`
+    );
+    assert.ok(
+      sql.includes(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`),
+      `RLS not enabled on public.${table}`
+    );
+  }
+
+  const sqlNoComments = sql.replace(/--.*$/gm, '');
+  assert.equal(
+    sqlNoComments.includes('auth.role()'),
+    false,
+    'Migration must use TO authenticated/anon instead of deprecated auth.role()'
+  );
+  // Check RLS policies specifically do not trust user_metadata
+  const policyLines = sqlNoComments
+    .split(';')
+    .filter((stmt) => /CREATE POLICY/i.test(stmt))
+    .join(';');
+  assert.equal(
+    policyLines.includes('user_metadata'),
+    false,
+    'RLS policies must never trust mutable user_metadata'
+  );
+  assert.ok(sqlNoComments.includes('(SELECT auth.uid())'), 'Policies must wrap auth.uid() in (SELECT auth.uid()) for planner caching');
+  assert.ok(sqlNoComments.includes('private.is_admin()'), 'Admin moderation checks must live in unexposed private schema');
+  assert.ok(sqlNoComments.includes("status = 'approved'"), 'Public anon policy must restrict community_submissions to approved only');
+  assert.ok(sqlNoComments.includes("status = 'pending'"), 'Regular users must only be able to submit pending contributions');
+});
+
+test('Supabase client and cloud features never expose SUPABASE_SECRET_KEY in frontend code', () => {
+  const requiredFiles = [
+    'src/lib/database.types.ts',
+    'src/lib/supabase.ts',
+    'src/lib/cloud-sync.ts',
+    'src/lib/recommendations.ts',
+    'src/scripts/handbook-cloud.ts',
+    'src/pages/auth/index.astro',
+    'src/pages/auth/callback.astro',
+    'src/pages/auth/reset-password.astro',
+    'src/pages/account/index.astro',
+    'src/pages/dashboard/index.astro',
+    'src/pages/community/index.astro',
+  ];
+
+  for (const rel of requiredFiles) {
+    assert.equal(fs.existsSync(path.resolve(rel)), true, `Missing ${rel}`);
+    const content = fs.readFileSync(path.resolve(rel), 'utf8');
+    const codeOnly = content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    assert.equal(codeOnly.includes('SUPABASE_SECRET_KEY'), false, `${rel} must NEVER reference SUPABASE_SECRET_KEY`);
+    assert.equal(codeOnly.includes('service_role'), false, `${rel} must NEVER reference service_role`);
+  }
+
+  const storeSource = fs.readFileSync(path.resolve('src/lib/learning-store.ts'), 'utf8');
+  assert.ok(storeSource.includes('export function mergeLearningStates'), 'Missing localStorage->cloud merge function');
+  assert.ok(storeSource.includes('export function computeActivityMetrics'), 'Missing real activity/streak calculator');
+
+  // Verify every recommended lesson href matches a real content/page slug
+  const recSource = fs.readFileSync(path.resolve('src/lib/recommendations.ts'), 'utf8');
+  const hrefs = Array.from(recSource.matchAll(/href:\s*'([^']+)'/g)).map((m) => m[1]);
+  assert.ok(hrefs.length >= 15, 'Expected >= 15 catalog lessons in recommendations');
+  for (const href of hrefs) {
+    const clean = href.replace(/^\//, '');
+    const mdCandidate = path.resolve('content', `${clean}.md`);
+    const astroCandidate = path.resolve('src/pages', `${clean}.astro`);
+    assert.ok(
+      fs.existsSync(mdCandidate) || fs.existsSync(astroCandidate),
+      `Recommendation href ${href} does not match any content/*.md or src/pages/*.astro file`
+    );
+  }
+});

@@ -1,0 +1,677 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+---
+
+<HandbookLayout
+  title="Community Contributions"
+  description="Browse moderated community programming tips, commands, troubleshooting notes, and project ideas, or submit your own for review."
+  section="community"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Community</span>
+  </nav>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h1 style="margin-bottom: 0.3rem;">Community Contributions</h1>
+      <p class="lead" style="margin: 0;">
+        Reviewed programming tips, troubleshooting fixes, useful commands, and project ideas shared by learners.
+        Every submission is moderated before appearing publicly.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="/dashboard" class="btn btn-sm">Dashboard</a>
+      <a href="/auth?next=/community" class="btn btn-primary btn-sm" id="comm-signin-btn">Sign In to Submit</a>
+    </div>
+  </div>
+
+  <div class="comm-tabs" role="tablist" aria-label="Community views">
+    <button type="button" role="tab" class="comm-tab" data-comm-tab="approved" aria-selected="true">
+      Approved Library
+    </button>
+    <button type="button" role="tab" class="comm-tab" data-comm-tab="submit" aria-selected="false">
+      Submit &amp; My Contributions
+    </button>
+    <button type="button" role="tab" class="comm-tab" data-comm-tab="moderate" id="comm-mod-tab" aria-selected="false" hidden>
+      Moderation Queue (Admin)
+    </button>
+  </div>
+
+  <!-- Tab 1: Public Approved Contributions -->
+  <section data-comm-panel="approved" aria-labelledby="approved-heading">
+    <div class="card" style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+      <label for="comm-search" class="skip-link">Search community contributions</label>
+      <input id="comm-search" type="search" placeholder="Filter approved tips, commands, or tags..." style="flex: 1; min-width: 14rem; padding: 0.5rem 0.7rem;" />
+      <label for="comm-cat-filter" class="skip-link">Filter by category</label>
+      <select id="comm-cat-filter" style="padding: 0.5rem 0.7rem;">
+        <option value="all">All categories</option>
+        <option value="programming_tip">Programming Tips</option>
+        <option value="troubleshooting">Troubleshooting Solutions</option>
+        <option value="useful_command">Useful Commands</option>
+        <option value="developer_resource">Developer Resources</option>
+        <option value="project_idea">Project Ideas</option>
+        <option value="tutorial_suggestion">Tutorial Suggestions</option>
+      </select>
+    </div>
+
+    <h2 id="approved-heading" class="skip-link">Approved community submissions</h2>
+    <div id="approved-list" style="display: flex; flex-direction: column; gap: 0.9rem;">
+      <div class="card"><p style="margin: 0; color: var(--ink-muted);">Loading approved community contributions…</p></div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Submit + My Submissions -->
+  <section data-comm-panel="submit" hidden>
+    <div id="submit-auth-gate" class="card" hidden>
+      <h2 style="margin-top: 0;">Sign in to contribute</h2>
+      <p style="color: var(--ink-secondary);">
+        Anyone can browse approved community contributions. Creating a free Dev Handbook account prevents anonymous spam
+        and lets you track review status and receive in-app updates when moderators review your submission.
+      </p>
+      <a href="/auth?next=/community" class="btn btn-primary btn-sm">Sign In / Create Account →</a>
+    </div>
+
+    <div id="submit-authenticated" class="grid-2" hidden>
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 1.2rem;">Submit a Contribution</h2>
+        <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-bottom: 0.9rem;">
+          Submissions start in <strong>Pending</strong> status and never publish automatically. Maximum 5 pending submissions at a time.
+        </p>
+
+        <div id="submit-msg" role="status" aria-live="polite" style="margin-bottom: 0.75rem;"></div>
+
+        <form id="contribution-form" style="display: flex; flex-direction: column; gap: 0.8rem;">
+          <!-- Honeypot field for basic bot spam filtering -->
+          <div style="position: absolute; left: -9999px;" aria-hidden="true">
+            <label for="sub-website">Leave blank</label>
+            <input id="sub-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="c-field">
+            <label for="sub-category">Category</label>
+            <select id="sub-category" required>
+              <option value="programming_tip">Programming Tip</option>
+              <option value="troubleshooting">Troubleshooting Solution</option>
+              <option value="useful_command">Useful Command</option>
+              <option value="developer_resource">Developer Resource</option>
+              <option value="project_idea">Project Idea</option>
+              <option value="tutorial_suggestion">Tutorial Suggestion</option>
+            </select>
+          </div>
+
+          <div class="c-field">
+            <label for="sub-title">Title (5–140 characters)</label>
+            <input id="sub-title" type="text" required minlength="5" maxlength="140" placeholder="e.g. Fix PowerShell execution policy for local npm scripts" />
+          </div>
+
+          <div class="c-field">
+            <label for="sub-summary">Short summary (15–400 characters)</label>
+            <textarea id="sub-summary" rows="2" required minlength="15" maxlength="400" placeholder="One-sentence summary of what problem this solves or teaches."></textarea>
+          </div>
+
+          <div class="c-field">
+            <label for="sub-content">Full explanation, steps, or command (20–5000 characters)</label>
+            <textarea id="sub-content" rows="6" required minlength="20" maxlength="5000" placeholder="Write clear steps, exact commands, and how to verify the result. Do not include secrets or private tokens."></textarea>
+          </div>
+
+          <div class="c-field">
+            <label for="sub-url">Official docs or source URL (optional, must start with https://)</label>
+            <input id="sub-url" type="url" pattern="https://.*" placeholder="https://developer.mozilla.org/..." />
+          </div>
+
+          <div class="c-field">
+            <label for="sub-tags">Tags (optional, comma-separated, max 5)</label>
+            <input id="sub-tags" type="text" maxlength="120" placeholder="git, powershell, debugging" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-sm" id="sub-submit-btn">Submit for Review</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 1.2rem;">My Submissions</h2>
+        <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 0.85rem;">
+          You can withdraw any submission while it is still <strong>Pending</strong>.
+        </p>
+        <div id="my-submissions-list" style="display: flex; flex-direction: column; gap: 0.65rem;">
+          <p style="margin: 0; color: var(--ink-muted); font-size: 0.9rem;">Loading your submissions…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Admin Moderation Interface (enforced by PostgreSQL RLS!) -->
+  <section data-comm-panel="moderate" hidden>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+        <div>
+          <h2 style="margin: 0; font-size: 1.25rem;">Admin Moderation Queue</h2>
+          <p style="margin: 0.2rem 0 0; font-size: 0.86rem; color: var(--ink-secondary);">
+            Authorization is enforced server-side by Supabase Row Level Security (<code>private.is_admin()</code>).
+            Changing a status automatically notifies the author in-app.
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" id="mod-refresh-btn">Refresh Queue</button>
+      </div>
+      <div id="mod-queue-list" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+    </div>
+  </section>
+
+  <style>
+    .comm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.7rem;
+    }
+    .comm-tab {
+      background: var(--bg-muted);
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .comm-tab[aria-selected='true'] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .c-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .c-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .c-field input,
+    .c-field textarea,
+    .c-field select {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .sub-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .sub-body {
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      margin: 0.6rem 0;
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <script>
+    import type { User } from '@supabase/supabase-js';
+    import { getSupabaseClient } from '../../lib/supabase';
+    import type { Database, SubmissionCategory, SubmissionStatus } from '../../lib/database.types';
+
+    type SubmissionRow = Database['public']['Tables']['community_submissions']['Row'];
+
+    const CATEGORY_LABELS: Record<SubmissionCategory, string> = {
+      programming_tip: 'Programming Tip',
+      troubleshooting: 'Troubleshooting',
+      useful_command: 'Useful Command',
+      developer_resource: 'Developer Resource',
+      project_idea: 'Project Idea',
+      tutorial_suggestion: 'Tutorial Suggestion',
+    };
+
+    const STATUS_BADGE: Record<SubmissionStatus, string> = {
+      pending: 'badge badge-next',
+      under_review: 'badge badge-meta',
+      approved: 'badge badge-now',
+      rejected: 'badge badge-danger',
+    };
+
+    let currentUser: User | null = null;
+    let isAdmin = false;
+    let displayName = 'Learner';
+    let approvedCache: SubmissionRow[] = [];
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comm-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-comm-panel]'));
+
+    function setTab(name: string) {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.commTab === name)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.commPanel !== name;
+      });
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        if (t.dataset.commTab) setTab(t.dataset.commTab);
+      });
+    });
+
+    function renderApprovedList() {
+      const wrap = document.getElementById('approved-list');
+      if (!wrap) return;
+      const q = ((document.getElementById('comm-search') as HTMLInputElement | null)?.value || '')
+        .trim()
+        .toLowerCase();
+      const cat = (document.getElementById('comm-cat-filter') as HTMLSelectElement | null)?.value || 'all';
+
+      const filtered = approvedCache.filter((row) => {
+        const catOk = cat === 'all' || row.category === cat;
+        const hay = `${row.title} ${row.summary} ${row.content} ${(row.tags || []).join(' ')} ${row.author_name}`.toLowerCase();
+        const qOk = !q || hay.includes(q);
+        return catOk && qOk;
+      });
+
+      wrap.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'card';
+        empty.innerHTML =
+          '<p style="margin: 0; color: var(--ink-secondary);">No approved community contributions match your filter yet. Be the first to share a verified tip or command!</p>';
+        wrap.appendChild(empty);
+        return;
+      }
+
+      for (const row of filtered) {
+        const card = document.createElement('article');
+        card.className = 'sub-card';
+
+        const meta = document.createElement('div');
+        meta.style.display = 'flex';
+        meta.style.flexWrap = 'wrap';
+        meta.style.gap = '0.45rem';
+        meta.style.alignItems = 'center';
+        meta.style.marginBottom = '0.45rem';
+
+        const catBadge = document.createElement('span');
+        catBadge.className = 'badge badge-now';
+        catBadge.textContent = CATEGORY_LABELS[row.category] || row.category;
+
+        const author = document.createElement('span');
+        author.style.fontSize = '0.82rem';
+        author.style.color = 'var(--ink-muted)';
+        author.textContent = `By ${row.author_name} · ${new Date(row.created_at).toLocaleDateString()}`;
+        meta.append(catBadge, author);
+
+        const h = document.createElement('h3');
+        h.style.margin = '0 0 0.35rem';
+        h.textContent = row.title;
+
+        const summary = document.createElement('p');
+        summary.style.margin = '0 0 0.5rem';
+        summary.style.fontSize = '0.92rem';
+        summary.textContent = row.summary;
+
+        const body = document.createElement('div');
+        body.className = 'sub-body';
+        body.textContent = row.content;
+
+        card.append(meta, h, summary, body);
+
+        if (row.reference_url && row.reference_url.startsWith('https://')) {
+          const link = document.createElement('a');
+          link.href = row.reference_url;
+          link.target = '_blank';
+          link.rel = 'noreferrer noopener';
+          link.className = 'text-link';
+          link.style.fontSize = '0.84rem';
+          link.textContent = 'Official Reference ↗';
+          card.appendChild(link);
+        }
+
+        if (row.tags && row.tags.length > 0) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.style.display = 'flex';
+          tagsWrap.style.flexWrap = 'wrap';
+          tagsWrap.style.gap = '0.35rem';
+          tagsWrap.style.marginTop = '0.55rem';
+          for (const t of row.tags) {
+            const chip = document.createElement('span');
+            chip.className = 'badge badge-meta';
+            chip.textContent = `#${t}`;
+            tagsWrap.appendChild(chip);
+          }
+          card.appendChild(tagsWrap);
+        }
+
+        wrap.appendChild(card);
+      }
+    }
+
+    async function loadApproved() {
+      const wrap = document.getElementById('approved-list');
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        if (wrap) {
+          wrap.innerHTML =
+            '<div class="card"><p style="margin: 0; color: var(--ink-secondary);">Community contributions require Supabase cloud connectivity. All handbook lessons, projects, and tools remain available offline.</p></div>';
+        }
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('community_submissions')
+        .select('*')
+        .eq('status', 'approved')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        if (wrap) {
+          const box = document.createElement('div');
+          box.className = 'callout-warning';
+          box.textContent = `Could not load community contributions: ${error.message}`;
+          wrap.innerHTML = '';
+          wrap.appendChild(box);
+        }
+        return;
+      }
+
+      approvedCache = data || [];
+      renderApprovedList();
+    }
+
+    async function loadMySubmissions() {
+      const wrap = document.getElementById('my-submissions-list');
+      const supabase = getSupabaseClient();
+      if (!wrap || !supabase || !currentUser) return;
+
+      const { data, error } = await supabase
+        .from('community_submissions')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        wrap.textContent = `Error loading submissions: ${error.message}`;
+        return;
+      }
+
+      wrap.innerHTML = '';
+      if (!data || data.length === 0) {
+        wrap.innerHTML = '<p style="margin: 0; color: var(--ink-muted); font-size: 0.9rem;">You have not submitted any contributions yet.</p>';
+        return;
+      }
+
+      for (const row of data) {
+        const box = document.createElement('div');
+        box.style.padding = '0.75rem';
+        box.style.border = '1px solid var(--border)';
+        box.style.borderRadius = 'var(--radius-sm)';
+        box.style.background = 'var(--bg)';
+
+        const top = document.createElement('div');
+        top.style.display = 'flex';
+        top.style.justifyContent = 'space-between';
+        top.style.alignItems = 'center';
+        top.style.gap = '0.4rem';
+
+        const title = document.createElement('strong');
+        title.textContent = row.title;
+        const badge = document.createElement('span');
+        badge.className = STATUS_BADGE[row.status];
+        badge.textContent = row.status.replace('_', ' ');
+        top.append(title, badge);
+
+        const sum = document.createElement('p');
+        sum.style.margin = '0.3rem 0';
+        sum.style.fontSize = '0.84rem';
+        sum.style.color = 'var(--ink-secondary)';
+        sum.textContent = row.summary;
+
+        box.append(top, sum);
+
+        if (row.reviewer_notes) {
+          const note = document.createElement('p');
+          note.style.margin = '0.25rem 0 0';
+          note.style.fontSize = '0.82rem';
+          note.style.color = 'var(--accent)';
+          note.textContent = `Reviewer note: ${row.reviewer_notes}`;
+          box.appendChild(note);
+        }
+
+        if (row.status === 'pending') {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-sm';
+          del.style.marginTop = '0.45rem';
+          del.textContent = 'Withdraw Pending Submission';
+          del.addEventListener('click', async () => {
+            await supabase.from('community_submissions').delete().eq('id', row.id);
+            await loadMySubmissions();
+          });
+          box.appendChild(del);
+        }
+
+        wrap.appendChild(box);
+      }
+    }
+
+    async function loadModerationQueue() {
+      const wrap = document.getElementById('mod-queue-list');
+      const supabase = getSupabaseClient();
+      if (!wrap || !supabase || !currentUser || !isAdmin) return;
+
+      const { data, error } = await supabase
+        .from('community_submissions')
+        .select('*')
+        .in('status', ['pending', 'under_review'])
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        wrap.textContent = `Moderation query failed: ${error.message}`;
+        return;
+      }
+
+      wrap.innerHTML = '';
+      if (!data || data.length === 0) {
+        wrap.innerHTML = '<p style="margin: 0; color: var(--ink-muted);">Moderation queue is clear.</p>';
+        return;
+      }
+
+      for (const row of data) {
+        const card = document.createElement('div');
+        card.className = 'sub-card';
+
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.flexWrap = 'wrap';
+        header.style.gap = '0.45rem';
+        header.style.marginBottom = '0.4rem';
+
+        const title = document.createElement('strong');
+        title.textContent = `${row.title} (${CATEGORY_LABELS[row.category]})`;
+        const badge = document.createElement('span');
+        badge.className = STATUS_BADGE[row.status];
+        badge.textContent = row.status.replace('_', ' ');
+        header.append(title, badge);
+
+        const by = document.createElement('p');
+        by.style.margin = '0 0 0.4rem';
+        by.style.fontSize = '0.82rem';
+        by.style.color = 'var(--ink-muted)';
+        by.textContent = `Submitted by ${row.author_name} on ${new Date(row.created_at).toLocaleString()}`;
+
+        const body = document.createElement('div');
+        body.className = 'sub-body';
+        body.textContent = `${row.summary}\n\n${row.content}`;
+
+        const notesInput = document.createElement('input');
+        notesInput.type = 'text';
+        notesInput.placeholder = 'Optional reviewer note (shown to author)';
+        notesInput.value = row.reviewer_notes || '';
+        notesInput.style.width = '100%';
+        notesInput.style.padding = '0.45rem 0.65rem';
+        notesInput.style.marginBottom = '0.55rem';
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.flexWrap = 'wrap';
+        actions.style.gap = '0.45rem';
+
+        const transitions: Array<{ label: string; status: SubmissionStatus; primary?: boolean }> = [
+          { label: 'Mark Under Review', status: 'under_review' },
+          { label: 'Approve & Publish', status: 'approved', primary: true },
+          { label: 'Reject', status: 'rejected' },
+        ];
+
+        for (const tr of transitions) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = tr.primary ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+          btn.textContent = tr.label;
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            await supabase
+              .from('community_submissions')
+              .update({
+                status: tr.status,
+                reviewer_notes: notesInput.value.trim() || null,
+                reviewed_by: currentUser!.id,
+                reviewed_at: new Date().toISOString(),
+              })
+              .eq('id', row.id);
+            await Promise.all([loadModerationQueue(), loadApproved(), loadMySubmissions()]);
+          });
+          actions.appendChild(btn);
+        }
+
+        card.append(header, by, body, notesInput, actions);
+        wrap.appendChild(card);
+      }
+    }
+
+    async function initCommunity() {
+      await loadApproved();
+
+      document.getElementById('comm-search')?.addEventListener('input', renderApprovedList);
+      document.getElementById('comm-cat-filter')?.addEventListener('change', renderApprovedList);
+      document.getElementById('mod-refresh-btn')?.addEventListener('click', () => void loadModerationQueue());
+
+      const supabase = getSupabaseClient();
+      const gateEl = document.getElementById('submit-auth-gate');
+      const authEl = document.getElementById('submit-authenticated');
+      const signInBtn = document.getElementById('comm-signin-btn');
+
+      if (!supabase) {
+        if (gateEl) gateEl.hidden = false;
+        return;
+      }
+
+      const { data } = await supabase.auth.getSession();
+      currentUser = data.session?.user || null;
+
+      if (!currentUser) {
+        if (gateEl) gateEl.hidden = false;
+        return;
+      }
+
+      if (signInBtn) signInBtn.hidden = true;
+      if (authEl) authEl.hidden = false;
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('display_name, role')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+
+      displayName =
+        profile?.display_name ||
+        String(currentUser.user_metadata?.display_name || currentUser.email?.split('@')[0] || 'Learner');
+      isAdmin = profile?.role === 'admin' || profile?.role === 'moderator';
+
+      if (isAdmin) {
+        document.getElementById('comm-mod-tab')?.removeAttribute('hidden');
+        await loadModerationQueue();
+      }
+
+      await loadMySubmissions();
+
+      document.getElementById('contribution-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('submit-msg');
+        const submitBtn = document.getElementById('sub-submit-btn') as HTMLButtonElement | null;
+
+        // Honeypot check
+        const honey = (document.getElementById('sub-website') as HTMLInputElement).value.trim();
+        if (honey) return;
+
+        const category = (document.getElementById('sub-category') as HTMLSelectElement).value as SubmissionCategory;
+        const title = (document.getElementById('sub-title') as HTMLInputElement).value.trim();
+        const summary = (document.getElementById('sub-summary') as HTMLTextAreaElement).value.trim();
+        const content = (document.getElementById('sub-content') as HTMLTextAreaElement).value.trim();
+        const reference_url = (document.getElementById('sub-url') as HTMLInputElement).value.trim() || null;
+        const rawTags = (document.getElementById('sub-tags') as HTMLInputElement).value;
+        const tags = rawTags
+          .split(',')
+          .map((t) => t.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''))
+          .filter(Boolean)
+          .slice(0, 5);
+
+        if (reference_url && !reference_url.startsWith('https://')) {
+          if (msg) {
+            msg.innerHTML = '<div class="callout-danger" style="margin:0;">Reference URL must start with https://</div>';
+          }
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        const { error } = await supabase.from('community_submissions').insert({
+          user_id: currentUser!.id,
+          author_name: displayName,
+          category,
+          title,
+          summary,
+          content,
+          reference_url,
+          tags,
+          status: 'pending',
+        });
+        if (submitBtn) submitBtn.disabled = false;
+
+        if (error) {
+          if (msg) {
+            const div = document.createElement('div');
+            div.className = 'callout-danger';
+            div.style.margin = '0';
+            div.textContent = error.message;
+            msg.innerHTML = '';
+            msg.appendChild(div);
+          }
+          return;
+        }
+
+        (document.getElementById('contribution-form') as HTMLFormElement).reset();
+        if (msg) {
+          const div = document.createElement('div');
+          div.className = 'editorial-note';
+          div.style.margin = '0';
+          div.textContent = 'Submitted! Your contribution is now pending moderator review.';
+          msg.innerHTML = '';
+          msg.appendChild(div);
+        }
+        await loadMySubmissions();
+        if (isAdmin) await loadModerationQueue();
+      });
+    }
+
+    void initCommunity();
+  </script>
+</HandbookLayout>

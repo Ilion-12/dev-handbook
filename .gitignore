@@ -23,3 +23,4 @@ __pycache__/
 tmp/
 .env
 .env.local
+supabase/.temp/
