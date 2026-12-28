@@ -18,7 +18,12 @@ const topErrors = [
   {
     slug: 'page-is-blank',
     label: '"the page is blank" (White Screen)',
-    hint: 'Check DevTools Console, script paths, and file:// CORS.',
+    hint: 'Inspect DevTools Console, script paths, and file:// CORS.',
+  },
+  {
+    slug: 'cors-blocked',
+    label: 'CORS policy: No Access-Control-Allow-Origin',
+    hint: 'Fix local file:// fetches, preflight headers, and API origin rules.',
   },
   {
     slug: 'git-push-rejected',
@@ -40,6 +45,7 @@ const roadmapRows = [
     step: '02',
     stage: 'Learn Now',
     title: 'Programming Basics',
+    id: 'start-here/programming-basics-python|start-here/programming-basics-javascript',
     alternatives: [
       { label: 'Python track', href: '/start-here/programming-basics-python', id: 'start-here/programming-basics-python' },
       { label: 'JavaScript track', href: '/start-here/programming-basics-javascript', id: 'start-here/programming-basics-javascript' },
@@ -81,112 +87,134 @@ const roadmapRows = [
   {
     step: '07',
     stage: 'Explore Later',
-    title: 'TypeScript, Frameworks, SQL & Backends',
-    href: '/start-here/next-steps-stack',
+    title: 'Backend, SQL, Auth, Docker & Architecture Tracks',
+    href: '/learn',
     id: 'start-here/next-steps-stack',
-    duration: '20 min',
+    duration: 'Multi-track',
   },
+];
+
+const roadmapProgressIds = roadmapRows.map((r) => r.id).join(',');
+
+const toolboxQuickLinks = [
+  { id: 'json-formatter', name: 'JSON Formatter & Validator', desc: 'Pretty-print, minify & catch syntax errors' },
+  { id: 'json-to-ts', name: 'JSON → TypeScript', desc: 'Generate clean interfaces from API payloads' },
+  { id: 'jwt-decoder', name: 'JWT Decoder', desc: 'Inspect header, claims & expiration locally' },
+  { id: 'regex-tester', name: 'Regex Tester', desc: 'Live match highlights & capture groups' },
+  { id: 'git-builder', name: 'Git Command Builder', desc: 'Safe commands for branching, stashing & undoing' },
+  { id: 'http-status', name: 'HTTP Status Reference', desc: 'Searchable 1xx–5xx response code guide' },
 ];
 ---
 
 <HandbookLayout
   title="Dev Handbook"
-  description="Learn to code, fix real errors, browse verified free developer tools, and ship your first project."
+  description="Learn. Build. Debug. Ship. A dark-first developer curriculum, troubleshooting knowledge base, interactive browser toolbox, and verified free tools directory."
   section="home"
 >
-  <div class="continue-banner" data-continue-banner data-visible="false">
-    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem; min-width: 0;">
-      <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent);" data-continue-section>
-        Continue reading
-      </span>
-      <a class="text-link" data-continue-link href="/start-here" style="overflow-wrap: anywhere;">
-        <span data-continue-title>Resume last lesson</span> →
-      </a>
-    </div>
-  </div>
-
   <section class="home-hero">
-    <p class="hero-eyebrow">Open-source developer handbook · Free &amp; offline-friendly</p>
-    <h1>Learn to code, fix real bugs, and ship your first project.</h1>
-    <p class="lead" style="margin-bottom: 1.25rem;">
-      A practical handbook for self-taught developers and students — runnable lessons, visual error fixes, verified free tools, and AI coding workflows.
+    <p class="hero-eyebrow">Developer Learning &amp; Reference Platform · Zero Account Required</p>
+    <h1>Learn. Build. Debug. Ship.</h1>
+    <p class="lead" style="margin-bottom: 1.2rem;">
+      A practical developer handbook from first terminal command to production deployment — structured curriculum,
+      real project blueprints, searchable error fixes, and 15 private browser utilities.
     </p>
 
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/start-here">Start learning →</a>
-      <a class="btn" href="/stuck">Find a fix</a>
-      <a class="btn" href="/free-tools">Free Tools ({FREE_TOOLS.length})</a>
-      <a class="btn" href="/ai">AI &amp; Skills</a>
+    <form id="home-hero-search" class="hero-search-bar" role="search">
+      <label for="home-search-input" class="skip-link">Search commands, errors, lessons, projects, and tools</label>
+      <input
+        id="home-search-input"
+        type="search"
+        placeholder="Search commands, errors, lessons, or toolbox utilities (e.g. cors, json, git push, postgres)..."
+      />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="quick-pillars" aria-label="Primary destinations">
+      <a class="pillar-pill" href="/learn">
+        <span class="pillar-kicker">Learn</span>
+        <strong>Structured Curriculum →</strong>
+      </a>
+      <a class="pillar-pill" href="/projects">
+        <span class="pillar-kicker">Build</span>
+        <strong>Project Blueprints →</strong>
+      </a>
+      <a class="pillar-pill" href="/stuck">
+        <span class="pillar-kicker">Debug</span>
+        <strong>I'm Stuck &amp; Lab →</strong>
+      </a>
+      <a class="pillar-pill" href="/reference">
+        <span class="pillar-kicker">Reference</span>
+        <strong>Docs &amp; Cheatsheets →</strong>
+      </a>
     </div>
 
     <nav class="jump-strip" aria-label="Jump to homepage section">
       <span class="jump-label">Jump to</span>
-      <a href="#common-errors">Common errors</a>
-      <a href="#debugging-lab">Debugging Lab</a>
-      <a href="#roadmap">Learning roadmap</a>
-      <a href="#explore-more">Projects &amp; Reference</a>
+      <a href="#continue-learning">Continue Learning</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#featured-projects">Projects</a>
+      <a href="#toolbox">Dev Toolbox</a>
+      <a href="#recent-docs">Docs &amp; AI Tips</a>
     </nav>
   </section>
 
-  <section id="common-errors" class="home-section home-triage">
-    <div class="triage-main">
-      <div class="section-head">
-        <h2>Common Errors &amp; Quick Search</h2>
-        <a class="text-link" href="/stuck" style="font-size: 0.9rem;">All troubleshooting guides →</a>
-      </div>
-
-      <form id="home-search-form" class="home-search-form">
-        <label for="home-search-input" class="skip-link">Search errors, lessons, free tools, or commands</label>
-        <input
-          id="home-search-input"
-          type="search"
-          placeholder="Search errors, commands, or tools..."
-        />
-        <button type="submit" class="btn btn-primary btn-sm">Search</button>
-      </form>
-
-      <ul class="error-rows">
-        {
-          topErrors.map((err) => (
-            <li>
-              <a href={`/stuck/${err.slug}`}>
-                <strong>{err.label}</strong>
-                <span>{err.hint}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+  <!-- Continue Learning, Progress & Bookmarks -->
+  <section id="continue-learning" class="home-section">
+    <div class="section-head">
+      <h2>Continue Learning</h2>
+      <a class="text-link" href="/start-here" style="font-size: 0.88rem;">Choose your starting point →</a>
     </div>
 
-    <aside id="debugging-lab" class="lab-panel" aria-labelledby="lab-heading">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.5rem;">
-        <span class="badge badge-next">Interactive Debugging Lab</span>
-        <span class="badge badge-meta">10 min</span>
+    <div class="grid-3">
+      <div class="card" data-progress-summary data-progress-ids={roadmapProgressIds} data-progress-unit="roadmap steps">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem;">
+          <h3 style="margin: 0; font-size: 0.98rem;">Core Roadmap Progress</h3>
+          <span class="badge badge-now">Local Sync</span>
+        </div>
+        <p style="margin: 0 0 0.55rem; font-size: 0.9rem; font-weight: 600;" data-progress-label>
+          0 of {roadmapRows.length} roadmap steps completed (0%)
+        </p>
+        <div class="progress-bar-wrap" style="margin-bottom: 0.65rem;">
+          <div class="progress-bar-fill" data-progress-bar></div>
+        </div>
+        <p style="margin: 0; font-size: 0.82rem; color: var(--ink-muted);">
+          Single source of truth stored privately in your browser — no login required.
+        </p>
       </div>
-      <h2 id="lab-heading" style="margin: 0 0 0.45rem; font-size: 1.32rem;">
-        Why is this task list blank? Try the 10-minute lab.
-      </h2>
-      <p style="margin: 0 0 1rem; color: var(--ink-secondary); font-size: 0.94rem;">
-        Inspect a simulated browser Console, Network JSON response, and <code>app.js</code> to separate a red-herring
-        404 from the real <code>TypeError</code>, then verify the fix.
-      </p>
-      <a class="btn btn-primary" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
-    </aside>
+
+      <div class="card">
+        <h3 style="margin: 0 0 0.55rem; font-size: 0.98rem;">Recently Viewed</h3>
+        <ul class="personal-list" data-recent-list>
+          <li style="color: var(--ink-muted); font-size: 0.88rem;">Open any lesson to resume right where you left off.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 0.55rem; font-size: 0.98rem;">Bookmarked Items</h3>
+        <ul class="personal-list" data-bookmark-list>
+          <li style="color: var(--ink-muted); font-size: 0.88rem;">Bookmark any lesson, project, or guide to pin it here.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
+  <!-- Interactive Learning Roadmap -->
   <section id="roadmap" class="home-section">
     <div class="section-head">
-      <h2>Learning Roadmap</h2>
-      <a class="text-link" href="/start-here" style="font-size: 0.9rem;">Choose starting point &amp; view progress →</a>
+      <h2>Interactive Learning Roadmap</h2>
+      <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; font-size: 0.88rem;">
+        <a class="text-link" href="/learn">Full 7-track curriculum →</a>
+        <a class="text-link" href="/learn/visual-guides">12 architecture diagrams →</a>
+      </div>
     </div>
 
     <ol class="row-list" style="list-style: none; padding: 0; margin: 0;">
       {
         roadmapRows.map((row) => (
-          <li class="row-item" data-lesson-card={row.id || undefined}>
+          <li class="row-item" data-lesson-card={row.id}>
             <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; min-width: 0; flex: 1;">
-              <span style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); min-width: 1.8rem;">
+              <span style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent); min-width: 1.8rem;">
                 {row.step}
               </span>
               {row.href ? (
@@ -211,7 +239,7 @@ const roadmapRows = [
             <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
               <span class="lesson-done-pill">✓ Done</span>
               <span class={stageBadgeClass(row.stage)}>{row.stage}</span>
-              <span style="font-size: 0.82rem; color: var(--ink-muted); min-width: 3.3rem; text-align: right;">{row.duration}</span>
+              <span style="font-size: 0.82rem; color: var(--ink-muted); min-width: 4.1rem; text-align: right;">{row.duration}</span>
             </div>
           </li>
         ))
@@ -219,44 +247,134 @@ const roadmapRows = [
     </ol>
   </section>
 
-  <section id="explore-more" class="home-section">
-    <div class="grid-3 editorial-columns">
-      <div class="editorial-col">
-        <h2 style="margin: 0 0 0.55rem; font-size: 1.2rem;">Projects</h2>
-        <ul class="compact-links">
-          {
-            projects.map((project) => (
-              <li>
-                <a href={`/projects/${project.id}`}>{project.data.title}</a>
-              </li>
-            ))
-          }
-        </ul>
-        <a class="text-link" href="/projects" style="font-size: 0.88rem;">All 3 projects →</a>
+  <!-- Popular Troubleshooting Guides + Debugging Lab -->
+  <section id="troubleshooting" class="home-section home-triage">
+    <div class="triage-main">
+      <div class="section-head">
+        <h2>Popular Troubleshooting Guides</h2>
+        <a class="text-link" href="/stuck" style="font-size: 0.88rem;">All error guides →</a>
       </div>
 
-      <div class="editorial-col">
-        <h2 style="margin: 0 0 0.55rem; font-size: 1.2rem;">Quick Reference</h2>
+      <ul class="error-rows">
+        {
+          topErrors.map((err) => (
+            <li>
+              <a href={`/stuck/${err.slug}`}>
+                <strong>{err.label}</strong>
+                <span>{err.hint}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <aside id="debugging-lab" class="lab-panel" aria-labelledby="lab-heading">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.55rem;">
+        <span class="badge badge-next">Interactive Debugging Lab</span>
+        <span class="badge badge-meta">10 min</span>
+      </div>
+      <h2 id="lab-heading" style="margin: 0 0 0.45rem; font-size: 1.28rem;">
+        Why is this task list blank? Try the 10-minute lab.
+      </h2>
+      <p style="margin: 0 0 1rem; color: var(--ink-secondary); font-size: 0.92rem;">
+        Inspect a simulated browser Console, Network JSON response, and <code>app.js</code> to separate a red-herring
+        404 from the real <code>TypeError</code>, then verify the fix live.
+      </p>
+      <a class="btn btn-primary" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
+    </aside>
+  </section>
+
+  <!-- Featured Projects -->
+  <section id="featured-projects" class="home-section">
+    <div class="section-head">
+      <h2>Featured Projects</h2>
+      <a class="text-link" href="/projects" style="font-size: 0.88rem;">All {projects.length} project blueprints (Beginner → Advanced) →</a>
+    </div>
+
+    <div class="grid-3">
+      {
+        projects.slice(0, 3).map((project) => (
+          <a class="card card-link" href={`/projects/${project.id}`} data-lesson-card={`projects/${project.id}`}>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;">
+              <span class={stageBadgeClass(project.data.stage)}>{project.data.difficulty}</span>
+              <span class="badge badge-meta">{project.data.duration}</span>
+              <span class="lesson-done-pill" style="margin-left: auto;">✓ Done</span>
+            </div>
+            <h3>{project.data.title}</h3>
+            <p>{project.data.description}</p>
+            <span style="margin-top: auto; padding-top: 0.45rem; font-size: 0.82rem; color: var(--ink-muted);">
+              {project.data.stack}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Interactive Developer Toolbox -->
+  <section id="toolbox" class="home-section">
+    <div class="section-head">
+      <h2>Interactive Developer Toolbox</h2>
+      <a class="text-link" href="/tools" style="font-size: 0.88rem;">Open all 15 browser utilities →</a>
+    </div>
+    <p style="color: var(--ink-secondary); margin: -0.25rem 0 0.95rem; font-size: 0.93rem;">
+      Fast, private utilities that run 100% locally in your browser — never sends your JSON, JWTs, or SQL to a server.
+    </p>
+
+    <div class="grid-3">
+      {
+        toolboxQuickLinks.map((tool) => (
+          <a class="card card-link" href={`/tools#${tool.id}`} style="padding: 0.95rem 1.05rem;">
+            <strong style="font-size: 0.96rem; color: var(--ink);">{tool.name}</strong>
+            <span style="font-size: 0.85rem; color: var(--ink-secondary);">{tool.desc}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Recently Updated Documentation, Free Tools & AI Development Tips -->
+  <section id="recent-docs" class="home-section">
+    <div class="grid-3 editorial-columns">
+      <div class="card">
+        <h2 style="margin: 0 0 0.65rem; font-size: 1.15rem;">Recently Updated Docs</h2>
         <ul class="compact-links">
           {
-            reference.slice(0, 4).map((doc) => (
+            reference.slice(0, 5).map((doc) => (
               <li>
                 <a href={`/reference/${doc.id}`}>{doc.data.title || extractMarkdownTitle(doc.body, doc.id)}</a>
               </li>
             ))
           }
         </ul>
-        <a class="text-link" href="/reference" style="font-size: 0.88rem;">All {reference.length} references →</a>
+        <a class="text-link" href="/reference" style="font-size: 0.86rem;">All {reference.length} reference guides →</a>
       </div>
 
-      <div class="editorial-col">
-        <h2 style="margin: 0 0 0.55rem; font-size: 1.2rem;">Free Tools &amp; AI</h2>
-        <p style="font-size: 0.91rem; color: var(--ink-secondary); margin-bottom: 0.65rem;">
-          Filter verified free tiers, no-key public APIs, and student packs — or learn copyable one-hint AI workflows.
+      <div class="card">
+        <h2 style="margin: 0 0 0.65rem; font-size: 1.15rem;">Verified Free Tools</h2>
+        <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0.7rem;">
+          Filter {FREE_TOOLS.length}+ verified free tiers, open-source tools, no-key public APIs, and student packs
+          (with Philippine eligibility &amp; commercial-use rules).
         </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.88rem;">
-          <a class="text-link" href="/free-tools">Browse Free Tools →</a>
-          <a class="text-link" href="/ai">AI for Developers →</a>
+        <ul class="compact-links">
+          <li><a href="/free-tools?noApiKey=1">No-API-Key Public APIs &amp; Local Tools</a></li>
+          <li><a href="/free-tools?noPayment=1">Zero Credit Card Required Tiers</a></li>
+          <li><a href="/free-tools?student=1">Student Developer Packs &amp; Claim Guide</a></li>
+        </ul>
+        <a class="text-link" href="/free-tools" style="font-size: 0.86rem;">Open Free Tools Directory →</a>
+      </div>
+
+      <div class="card">
+        <h2 style="margin: 0 0 0.65rem; font-size: 1.15rem;">AI Development Tips</h2>
+        <ul class="compact-links" style="font-weight: 400; color: var(--ink-secondary); font-size: 0.89rem;">
+          <li><strong style="color: var(--ink);">Ask for one hint first</strong> so you debug and understand the root cause yourself.</li>
+          <li><strong style="color: var(--ink);">Scrub secrets</strong> before pasting logs, <code>.env</code> keys, or private SQL.</li>
+          <li><strong style="color: var(--ink);">Inspect <code>git diff</code> &amp; run tests</strong> before accepting any AI edit.</li>
+        </ul>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; font-size: 0.86rem;">
+          <a class="text-link" href="/ai">Prompt Library &amp; Models →</a>
+          <a class="text-link" href="/ai#agent-skills">Agent Skills →</a>
         </div>
       </div>
     </div>
@@ -264,20 +382,21 @@ const roadmapRows = [
 
   <style>
     .home-hero {
-      padding: 1.1rem 1.25rem 1.35rem;
+      padding: 1.25rem 1.35rem 1.45rem;
       margin: -0.35rem -1.25rem 0;
       background: var(--hero-glow);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
     }
     @media (max-width: 640px) {
       .home-hero {
         margin: -0.35rem 0 0;
-        padding: 0.75rem 0 1.2rem;
+        padding: 1rem;
       }
     }
     .hero-eyebrow {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -285,26 +404,77 @@ const roadmapRows = [
       margin: 0 0 0.55rem;
     }
     .home-hero h1 {
-      font-size: clamp(1.95rem, 4.1vw, 2.85rem);
-      max-width: 22ch;
+      font-size: clamp(2.1rem, 4.8vw, 3.2rem);
+      letter-spacing: -0.036em;
+      margin-bottom: 0.6rem;
     }
-    .hero-actions {
+    .hero-search-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
+      gap: 0.5rem;
+      max-width: 44rem;
+      margin-bottom: 1.15rem;
+    }
+    .hero-search-bar input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.68rem 0.9rem;
+      font-size: 0.95rem;
+    }
+    .quick-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
       margin-bottom: 1rem;
+    }
+    @media (max-width: 760px) {
+      .quick-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 400px) {
+      .quick-pillars {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .pillar-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pillar-pill:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated-hover);
+      color: var(--ink);
+    }
+    .pillar-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .pillar-pill strong {
+      font-size: 0.9rem;
     }
     .jump-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.35rem 0.85rem;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       padding-top: 0.75rem;
       border-top: 1px solid var(--border);
     }
     .jump-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -320,8 +490,8 @@ const roadmapRows = [
       text-decoration: underline;
     }
     .home-section {
-      padding-top: 1.65rem;
-      margin-top: 1.65rem;
+      padding-top: 1.7rem;
+      margin-top: 1.7rem;
       border-top: 1px solid var(--border);
     }
     .section-head {
@@ -330,14 +500,36 @@ const roadmapRows = [
       align-items: baseline;
       flex-wrap: wrap;
       gap: 0.45rem 0.85rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
     }
     .section-head h2 {
       margin: 0;
     }
+    .personal-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .personal-list :global(a) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .personal-list :global(a:hover) {
+      color: var(--accent);
+      text-decoration: underline;
+    }
     .home-triage {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
       gap: 1.75rem;
       align-items: start;
     }
@@ -346,17 +538,6 @@ const roadmapRows = [
         grid-template-columns: minmax(0, 1fr);
         gap: 1.35rem;
       }
-    }
-    .home-search-form {
-      display: flex;
-      gap: 0.45rem;
-      margin-bottom: 0.8rem;
-    }
-    .home-search-form input {
-      flex: 1;
-      min-width: 0;
-      padding: 0.48rem 0.72rem;
-      font-size: 0.92rem;
     }
     .error-rows {
       list-style: none;
@@ -371,7 +552,7 @@ const roadmapRows = [
       display: flex;
       flex-direction: column;
       gap: 0.1rem;
-      padding: 0.62rem 0.25rem;
+      padding: 0.65rem 0.35rem;
       text-decoration: none;
       color: var(--ink);
     }
@@ -392,18 +573,14 @@ const roadmapRows = [
       box-shadow: var(--shadow-sm);
       min-width: 0;
     }
-    .editorial-col {
-      padding-top: 0.25rem;
-      min-width: 0;
-    }
     .compact-links {
       list-style: none;
       padding: 0;
-      margin: 0 0 0.7rem;
+      margin: 0 0 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      font-size: 0.92rem;
+      gap: 0.42rem;
+      font-size: 0.9rem;
     }
     .compact-links a {
       text-decoration: none;
@@ -421,7 +598,7 @@ const roadmapRows = [
   </script>
 
   <script is:inline>
-    const homeForm = document.getElementById('home-search-form');
+    const homeForm = document.getElementById('home-hero-search');
     const homeInput = document.getElementById('home-search-input');
     if (homeForm && homeInput) {
       homeForm.addEventListener('submit', (e) => {

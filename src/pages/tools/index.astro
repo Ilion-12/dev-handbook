@@ -1,0 +1,1090 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+
+const TOOLBOX_ITEMS = [
+  { id: 'json-formatter', name: 'JSON Formatter & Validator', tag: 'JSON' },
+  { id: 'json-to-ts', name: 'JSON → TypeScript', tag: 'Types' },
+  { id: 'base64', name: 'Base64 Encoder / Decoder', tag: 'Encoding' },
+  { id: 'url-codec', name: 'URL Encoder / Decoder', tag: 'Encoding' },
+  { id: 'regex-tester', name: 'Regex Tester', tag: 'Patterns' },
+  { id: 'jwt-decoder', name: 'JWT Decoder', tag: 'Auth' },
+  { id: 'cron-helper', name: 'Cron Expression Helper', tag: 'Scheduling' },
+  { id: 'sql-formatter', name: 'SQL Formatter', tag: 'SQL' },
+  { id: 'html-entities', name: 'HTML Entity Encoder', tag: 'Web' },
+  { id: 'markdown-preview', name: 'Markdown Previewer', tag: 'Docs' },
+  { id: 'uuid-gen', name: 'UUID v4 Generator', tag: 'IDs' },
+  { id: 'color-converter', name: 'Color & WCAG Contrast', tag: 'CSS' },
+  { id: 'timestamp-converter', name: 'Timestamp Converter', tag: 'Time' },
+  { id: 'git-builder', name: 'Git Command Builder', tag: 'Git' },
+  { id: 'http-status', name: 'HTTP Status Reference', tag: 'HTTP' },
+] as const;
+
+const httpStatuses = [
+  { code: 200, text: 'OK', group: '2xx', use: 'Standard success for GET, PATCH, or PUT returning data.' },
+  { code: 201, text: 'Created', group: '2xx', use: 'A new resource was created successfully (typically POST).' },
+  { code: 204, text: 'No Content', group: '2xx', use: 'Success with empty body (typically DELETE or preflight OPTIONS).' },
+  { code: 301, text: 'Moved Permanently', group: '3xx', use: 'URL permanently moved to a new location (SEO-safe redirect).' },
+  { code: 304, text: 'Not Modified', group: '3xx', use: 'Cached client copy is still fresh (ETag / If-None-Match).' },
+  { code: 400, text: 'Bad Request', group: '4xx', use: 'Malformed JSON or invalid input parameters.' },
+  { code: 401, text: 'Unauthorized', group: '4xx', use: 'Missing, invalid, or expired authentication credentials.' },
+  { code: 403, text: 'Forbidden', group: '4xx', use: 'Authenticated, but not allowed to access this resource or role.' },
+  { code: 404, text: 'Not Found', group: '4xx', use: 'Requested route, file, or record ID does not exist.' },
+  { code: 409, text: 'Conflict', group: '4xx', use: 'Duplicate unique value (e.g. email already registered) or version conflict.' },
+  { code: 422, text: 'Unprocessable Content', group: '4xx', use: 'Valid JSON syntax, but failed domain/schema validation rules.' },
+  { code: 429, text: 'Too Many Requests', group: '4xx', use: 'Rate limit exceeded — wait and respect Retry-After header.' },
+  { code: 500, text: 'Internal Server Error', group: '5xx', use: 'Unhandled server exception — check backend logs, never expose stack trace.' },
+  { code: 502, text: 'Bad Gateway', group: '5xx', use: 'Proxy/load balancer got an invalid response from upstream service.' },
+  { code: 503, text: 'Service Unavailable', group: '5xx', use: 'Server temporarily overloaded or in maintenance.' },
+  { code: 504, text: 'Gateway Timeout', group: '5xx', use: 'Upstream database or API took too long to respond.' },
+];
+---
+
+<HandbookLayout
+  title="Interactive Developer Toolbox (15 Local Utilities)"
+  description="15 fast, privacy-friendly browser utilities — JSON formatter, JSON to TypeScript, Base64, URL codec, Regex tester, JWT decoder, Cron helper, SQL formatter, HTML entities, Markdown previewer, UUIDs, Color/WCAG contrast, Timestamps, Git builder, and HTTP status codes."
+  section="tools"
+>
+  <header style="padding-bottom: 1.15rem; border-bottom: 1px solid var(--border); margin-bottom: 1.35rem;">
+    <p style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 0.4rem;">
+      100% Local Browser Processing · Zero Account · Zero Server Uploads
+    </p>
+    <h1>Interactive Developer Toolbox</h1>
+    <p class="lead" style="margin-bottom: 0;">
+      Fifteen everyday developer utilities that run completely inside your browser tab — your JSON, JWTs, regexes, and SQL never leave your device.
+    </p>
+  </header>
+
+  <div class="toolbox-shell">
+    <aside class="toolbox-rail" aria-label="Choose utility">
+      <label for="toolbox-nav-filter" class="skip-link">Filter toolbox utilities</label>
+      <input
+        id="toolbox-nav-filter"
+        type="search"
+        placeholder="Filter 15 utilities..."
+        style="width: 100%; padding: 0.45rem 0.65rem; font-size: 0.86rem; margin-bottom: 0.65rem;"
+      />
+      <div class="toolbox-nav-list" role="tablist" aria-label="Developer utilities">
+        {
+          TOOLBOX_ITEMS.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="tb-tab"
+              data-tb-tab={item.id}
+              data-tb-name={item.name.toLowerCase() + ' ' + item.tag.toLowerCase()}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${item.id}`}
+            >
+              <span>{item.name}</span>
+              <span class="tb-tag">{item.tag}</span>
+            </button>
+          ))
+        }
+      </div>
+    </aside>
+
+    <div class="toolbox-stage">
+      <!-- 1. JSON Formatter -->
+      <section class="tb-panel card" id="panel-json-formatter" data-tb-panel="json-formatter">
+        <div class="tb-head">
+          <h2>JSON Formatter &amp; Validator</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="jf-format">Format (2 spaces)</button>
+            <button type="button" class="btn btn-sm" id="jf-minify">Minify</button>
+            <button type="button" class="btn btn-sm" id="jf-example">Example</button>
+            <button type="button" class="btn btn-sm" id="jf-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="jf-out">Copy output</button>
+          </div>
+        </div>
+        <p id="jf-err" class="tb-err" role="alert" hidden></p>
+        <div class="tb-split">
+          <div>
+            <label for="jf-in" class="tb-label">Input JSON</label>
+            <textarea id="jf-in" class="tb-area" rows="10" placeholder='{"name":"Dev Handbook","free":true}'></textarea>
+          </div>
+          <div>
+            <label for="jf-out" class="tb-label">Formatted Output</label>
+            <textarea id="jf-out" class="tb-area" rows="10" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. JSON to TypeScript -->
+      <section class="tb-panel card" id="panel-json-to-ts" data-tb-panel="json-to-ts" hidden>
+        <div class="tb-head">
+          <h2>JSON → TypeScript Interfaces</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="jt-convert">Convert</button>
+            <button type="button" class="btn btn-sm" id="jt-example">Example</button>
+            <button type="button" class="btn btn-sm" id="jt-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="jt-out">Copy TypeScript</button>
+          </div>
+        </div>
+        <div style="margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <label for="jt-root" class="tb-label" style="margin: 0;">Root interface name:</label>
+          <input id="jt-root" type="text" value="ApiResponse" style="padding: 0.35rem 0.6rem; font-size: 0.86rem;" />
+        </div>
+        <p id="jt-err" class="tb-err" role="alert" hidden></p>
+        <div class="tb-split">
+          <div>
+            <label for="jt-in" class="tb-label">Input JSON</label>
+            <textarea id="jt-in" class="tb-area" rows="10" placeholder="Paste JSON API response..."></textarea>
+          </div>
+          <div>
+            <label for="jt-out" class="tb-label">Generated TypeScript</label>
+            <textarea id="jt-out" class="tb-area" rows="10" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Base64 -->
+      <section class="tb-panel card" id="panel-base64" data-tb-panel="base64" hidden>
+        <div class="tb-head">
+          <h2>Base64 Encoder &amp; Decoder (UTF-8 Safe)</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="b64-enc">Encode → Base64</button>
+            <button type="button" class="btn btn-sm" id="b64-dec">Decode Base64</button>
+            <button type="button" class="btn btn-sm" id="b64-example">Example</button>
+            <button type="button" class="btn btn-sm" id="b64-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="b64-out">Copy output</button>
+          </div>
+        </div>
+        <p id="b64-err" class="tb-err" role="alert" hidden></p>
+        <div class="tb-split">
+          <div>
+            <label for="b64-in" class="tb-label">Input</label>
+            <textarea id="b64-in" class="tb-area" rows="8"></textarea>
+          </div>
+          <div>
+            <label for="b64-out" class="tb-label">Output</label>
+            <textarea id="b64-out" class="tb-area" rows="8" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. URL Encoder / Decoder -->
+      <section class="tb-panel card" id="panel-url-codec" data-tb-panel="url-codec" hidden>
+        <div class="tb-head">
+          <h2>URL Encoder &amp; Decoder</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="url-enc">Encode Component</button>
+            <button type="button" class="btn btn-sm" id="url-dec">Decode Component</button>
+            <button type="button" class="btn btn-sm" id="url-example">Example</button>
+            <button type="button" class="btn btn-sm" id="url-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="url-out">Copy output</button>
+          </div>
+        </div>
+        <p id="url-err" class="tb-err" role="alert" hidden></p>
+        <div class="tb-split">
+          <div>
+            <label for="url-in" class="tb-label">Input text or URL</label>
+            <textarea id="url-in" class="tb-area" rows="7"></textarea>
+          </div>
+          <div>
+            <label for="url-out" class="tb-label">Result</label>
+            <textarea id="url-out" class="tb-area" rows="7" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Regex Tester -->
+      <section class="tb-panel card" id="panel-regex-tester" data-tb-panel="regex-tester" hidden>
+        <div class="tb-head">
+          <h2>Regex Tester</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="rx-run">Test Regex</button>
+            <button type="button" class="btn btn-sm" id="rx-example">Example</button>
+            <button type="button" class="btn btn-sm" id="rx-reset">Reset</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem;">
+          <div style="flex: 1; min-width: 180px;">
+            <label for="rx-pattern" class="tb-label">Pattern</label>
+            <input id="rx-pattern" type="text" style="width: 100%; padding: 0.45rem 0.65rem; font-family: var(--font-mono);" placeholder="(\w+)@([\w.-]+)" />
+          </div>
+          <div style="width: 90px;">
+            <label for="rx-flags" class="tb-label">Flags</label>
+            <input id="rx-flags" type="text" value="gi" style="width: 100%; padding: 0.45rem 0.65rem; font-family: var(--font-mono);" />
+          </div>
+        </div>
+        <p id="rx-err" class="tb-err" role="alert" hidden></p>
+        <label for="rx-text" class="tb-label">Test text</label>
+        <textarea id="rx-text" class="tb-area" rows="5"></textarea>
+        <div style="margin-top: 0.75rem;">
+          <strong id="rx-count" style="font-size: 0.88rem; color: var(--accent);">0 matches</strong>
+          <pre id="rx-out" class="tb-preview-pre" style="margin-top: 0.45rem;">Matches will appear here.</pre>
+        </div>
+      </section>
+
+      <!-- 6. JWT Decoder -->
+      <section class="tb-panel card" id="panel-jwt-decoder" data-tb-panel="jwt-decoder" hidden>
+        <div class="tb-head">
+          <h2>JWT Decoder (Local Only)</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="jwt-run">Decode JWT</button>
+            <button type="button" class="btn btn-sm" id="jwt-example">Sample JWT</button>
+            <button type="button" class="btn btn-sm" id="jwt-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="jwt-payload">Copy payload</button>
+          </div>
+        </div>
+        <div class="callout-warning" style="margin: 0 0 0.8rem; font-size: 0.86rem;">
+          <strong>Security note:</strong> Decoding a JWT only Base64URL-decodes its header and payload — it does
+          <strong>not</strong> verify the cryptographic signature or prove the token is authentic. Always verify JWT
+          signatures on your backend server with your signing key.
+        </div>
+        <p id="jwt-err" class="tb-err" role="alert" hidden></p>
+        <label for="jwt-in" class="tb-label">Encoded JWT (header.payload.signature)</label>
+        <textarea id="jwt-in" class="tb-area" rows="4" placeholder="Paste a JWT token to inspect locally..."></textarea>
+        <p id="jwt-exp" style="margin: 0.6rem 0; font-size: 0.86rem; color: var(--accent); font-weight: 600;"></p>
+        <div class="tb-split">
+          <div>
+            <label for="jwt-header" class="tb-label">Header</label>
+            <textarea id="jwt-header" class="tb-area" rows="6" readonly></textarea>
+          </div>
+          <div>
+            <label for="jwt-payload" class="tb-label">Payload Claims</label>
+            <textarea id="jwt-payload" class="tb-area" rows="6" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Cron Helper -->
+      <section class="tb-panel card" id="panel-cron-helper" data-tb-panel="cron-helper" hidden>
+        <div class="tb-head">
+          <h2>Cron Expression Helper</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="cron-run">Explain Cron</button>
+            <button type="button" class="btn btn-sm" id="cron-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="cron-in">Copy expression</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem;">
+          {
+            [
+              { label: 'Every 5 min', val: '*/5 * * * *' },
+              { label: 'Hourly', val: '0 * * * *' },
+              { label: 'Weekdays 9:00', val: '0 9 * * 1-5' },
+              { label: 'Sunday midnight', val: '0 0 * * 0' },
+            ].map((p) => (
+              <button type="button" class="search-chip" data-cron-preset={p.val}>{p.label} ({p.val})</button>
+            ))
+          }
+        </div>
+        <label for="cron-in" class="tb-label">5-field Cron Expression (min hour dom month dow)</label>
+        <input id="cron-in" type="text" value="0 9 * * 1-5" style="width: 100%; padding: 0.5rem 0.7rem; font-family: var(--font-mono);" />
+        <p id="cron-err" class="tb-err" role="alert" hidden></p>
+        <div id="cron-out" class="editorial-note" style="margin-top: 0.8rem;">
+          Runs at minute 0, at hour 09:00, every day of the month, every month, on Monday through Friday.
+        </div>
+      </section>
+
+      <!-- 8. SQL Formatter -->
+      <section class="tb-panel card" id="panel-sql-formatter" data-tb-panel="sql-formatter" hidden>
+        <div class="tb-head">
+          <h2>SQL Formatter</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="sql-run">Format SQL</button>
+            <button type="button" class="btn btn-sm" id="sql-example">Example</button>
+            <button type="button" class="btn btn-sm" id="sql-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="sql-out">Copy SQL</button>
+          </div>
+        </div>
+        <div class="tb-split">
+          <div>
+            <label for="sql-in" class="tb-label">Raw SQL</label>
+            <textarea id="sql-in" class="tb-area" rows="8"></textarea>
+          </div>
+          <div>
+            <label for="sql-out" class="tb-label">Formatted SQL</label>
+            <textarea id="sql-out" class="tb-area" rows="8" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. HTML Entities -->
+      <section class="tb-panel card" id="panel-html-entities" data-tb-panel="html-entities" hidden>
+        <div class="tb-head">
+          <h2>HTML Entity Encoder &amp; Decoder</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="he-enc">Encode Entities</button>
+            <button type="button" class="btn btn-sm" id="he-dec">Decode Entities</button>
+            <button type="button" class="btn btn-sm" id="he-example">Example</button>
+            <button type="button" class="btn btn-sm" id="he-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="he-out">Copy output</button>
+          </div>
+        </div>
+        <div class="tb-split">
+          <div>
+            <label for="he-in" class="tb-label">Input</label>
+            <textarea id="he-in" class="tb-area" rows="7"></textarea>
+          </div>
+          <div>
+            <label for="he-out" class="tb-label">Output</label>
+            <textarea id="he-out" class="tb-area" rows="7" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Markdown Previewer -->
+      <section class="tb-panel card" id="panel-markdown-preview" data-tb-panel="markdown-preview" hidden>
+        <div class="tb-head">
+          <h2>Markdown Previewer (XSS-Safe)</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm" id="md-example">Example</button>
+            <button type="button" class="btn btn-sm" id="md-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="md-in">Copy Markdown</button>
+          </div>
+        </div>
+        <div class="tb-split">
+          <div>
+            <label for="md-in" class="tb-label">Markdown Input</label>
+            <textarea id="md-in" class="tb-area" rows="10"></textarea>
+          </div>
+          <div>
+            <span class="tb-label">Rendered Preview</span>
+            <div id="md-out" class="md-preview-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. UUID Generator -->
+      <section class="tb-panel card" id="panel-uuid-gen" data-tb-panel="uuid-gen" hidden>
+        <div class="tb-head">
+          <h2>UUID v4 Generator</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-uuid-count="1">Generate 1</button>
+            <button type="button" class="btn btn-sm" data-uuid-count="5">Generate 5</button>
+            <button type="button" class="btn btn-sm" data-uuid-count="10">Generate 10</button>
+            <button type="button" class="btn btn-sm" id="uuid-reset">Reset</button>
+            <button type="button" class="btn btn-sm" data-copy-target="uuid-out">Copy UUIDs</button>
+          </div>
+        </div>
+        <label for="uuid-out" class="tb-label">Generated UUIDs (crypto.randomUUID)</label>
+        <textarea id="uuid-out" class="tb-area" rows="8" readonly></textarea>
+      </section>
+
+      <!-- 12. Color Converter -->
+      <section class="tb-panel card" id="panel-color-converter" data-tb-panel="color-converter" hidden>
+        <div class="tb-head">
+          <h2>Color Converter &amp; WCAG Contrast</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="col-run">Convert</button>
+            <button type="button" class="btn btn-sm" id="col-reset">Reset</button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <label for="col-in" class="tb-label" style="margin: 0;">HEX Color:</label>
+          <input id="col-in" type="text" value="#34d399" style="padding: 0.42rem 0.65rem; font-family: var(--font-mono); width: 120px;" />
+          <input id="col-picker" type="color" value="#34d399" aria-label="Pick color" style="height: 36px; width: 48px; padding: 2px;" />
+          <span id="col-swatch" style="display: inline-block; width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border-strong); background: #34d399;"></span>
+        </div>
+        <p id="col-err" class="tb-err" role="alert" hidden></p>
+        <div id="col-out" class="grid-2" style="gap: 0.65rem;"></div>
+      </section>
+
+      <!-- 13. Timestamp Converter -->
+      <section class="tb-panel card" id="panel-timestamp-converter" data-tb-panel="timestamp-converter" hidden>
+        <div class="tb-head">
+          <h2>Timestamp Converter (Unix ↔ ISO 8601)</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="ts-now">Use Now</button>
+            <button type="button" class="btn btn-sm" id="ts-convert">Convert</button>
+            <button type="button" class="btn btn-sm" id="ts-reset">Reset</button>
+          </div>
+        </div>
+        <label for="ts-in" class="tb-label">Unix timestamp (seconds or ms) OR ISO date string</label>
+        <input id="ts-in" type="text" style="width: 100%; padding: 0.48rem 0.7rem; font-family: var(--font-mono);" placeholder="1735689600 or 2026-12-28T12:00:00Z" />
+        <p id="ts-err" class="tb-err" role="alert" hidden></p>
+        <pre id="ts-out" class="tb-preview-pre" style="margin-top: 0.75rem;"></pre>
+      </section>
+
+      <!-- 14. Git Command Builder -->
+      <section class="tb-panel card" id="panel-git-builder" data-tb-panel="git-builder" hidden>
+        <div class="tb-head">
+          <h2>Git Command Builder</h2>
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-copy-target="git-out">Copy command</button>
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label for="git-task" class="tb-label">What do you want to do?</label>
+            <select id="git-task" style="width: 100%; padding: 0.48rem 0.65rem;">
+              <option value="new-branch">Create &amp; switch to a new feature branch</option>
+              <option value="push-branch">Push current branch and set upstream</option>
+              <option value="sync-main">Sync current branch cleanly with origin/main</option>
+              <option value="unstage">Unstage a file (keeps local edits safely)</option>
+              <option value="revert">Safely undo an already-pushed commit (git revert)</option>
+              <option value="stash">Save temporary uncommitted edits in a named stash</option>
+            </select>
+          </div>
+          <div>
+            <label for="git-arg" class="tb-label">Branch name, file path, commit SHA, or stash label</label>
+            <input id="git-arg" type="text" value="feat/add-search" style="width: 100%; padding: 0.48rem 0.65rem; font-family: var(--font-mono);" />
+          </div>
+        </div>
+        <label for="git-out" class="tb-label">Generated Git Command</label>
+        <textarea id="git-out" class="tb-area" rows="4" readonly></textarea>
+        <p id="git-note" style="margin: 0.55rem 0 0; font-size: 0.85rem; color: var(--ink-secondary);"></p>
+      </section>
+
+      <!-- 15. HTTP Status Code Reference -->
+      <section class="tb-panel card" id="panel-http-status" data-tb-panel="http-status" hidden>
+        <div class="tb-head">
+          <h2>HTTP Status Code Reference</h2>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; align-items: center;">
+          <input id="http-filter-in" type="search" placeholder="Filter by code or meaning (e.g. 401, rate limit, created)..." style="flex: 1; min-width: 200px; padding: 0.45rem 0.65rem;" />
+          <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+            {
+              ['All', '2xx', '3xx', '4xx', '5xx'].map((grp, i) => (
+                <button type="button" class="search-chip" data-http-grp={grp} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {grp}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        <div class="trace-table-wrap">
+          <table class="trace-table" id="http-status-table">
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>When to use / what it means</th></tr>
+            </thead>
+            <tbody>
+              {
+                httpStatuses.map((s) => (
+                  <tr data-http-row data-group={s.group} data-text={`${s.code} ${s.text} ${s.use}`.toLowerCase()}>
+                    <td><code>{s.code}</code></td>
+                    <td><strong>{s.text}</strong></td>
+                    <td style="white-space: normal;">{s.use}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <style>
+    .toolbox-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .toolbox-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .toolbox-rail {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+    }
+    .toolbox-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    @media (max-width: 880px) {
+      .toolbox-nav-list {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-height: none;
+        padding-bottom: 0.35rem;
+      }
+    }
+    .tb-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.48rem 0.65rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tb-tab:hover {
+      background: var(--bg-muted);
+      color: var(--ink);
+    }
+    .tb-tab[aria-selected='true'] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tb-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      opacity: 0.85;
+    }
+    .tb-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tb-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .tb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+    .tb-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+    .tb-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+    @media (max-width: 720px) {
+      .tb-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .tb-area {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .tb-err {
+      margin: 0 0 0.7rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--danger-soft);
+      border-left: 3px solid var(--danger);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tb-preview-pre {
+      background: var(--bg-code);
+      color: #e6edf3;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .md-preview-box {
+      min-height: 215px;
+      padding: 0.8rem 0.95rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+    .md-preview-box :global(h1),
+    .md-preview-box :global(h2),
+    .md-preview-box :global(h3) {
+      margin-top: 0.4rem;
+    }
+  </style>
+
+  <script>
+    import {
+      formatJson,
+      jsonToTypeScript,
+      decodeJwtLocal,
+      formatSql,
+      explainCron,
+      encodeHtmlEntities,
+      decodeHtmlEntities,
+      hexToRgbAndHsl,
+    } from '../../lib/toolbox-core';
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tb-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-tb-panel]'));
+    const navFilter = document.getElementById('toolbox-nav-filter') as HTMLInputElement | null;
+
+    function selectTool(id: string) {
+      const valid = tabs.some((t) => t.getAttribute('data-tb-tab') === id) ? id : 'json-formatter';
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.getAttribute('data-tb-tab') === valid)));
+      panels.forEach((p) => {
+        p.hidden = p.getAttribute('data-tb-panel') !== valid;
+      });
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const id = t.getAttribute('data-tb-tab') || 'json-formatter';
+        selectTool(id);
+        history.replaceState(null, '', `#${id}`);
+      });
+    });
+
+    if (navFilter) {
+      navFilter.addEventListener('input', () => {
+        const q = navFilter.value.trim().toLowerCase();
+        tabs.forEach((t) => {
+          const hay = t.getAttribute('data-tb-name') || '';
+          t.style.display = !q || hay.includes(q) ? '' : 'none';
+        });
+      });
+    }
+
+    const initHash = window.location.hash.replace('#', '');
+    if (initHash) selectTool(initHash);
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '');
+      if (h) selectTool(h);
+    });
+
+    // Shared copy button handler
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const targetId = btn.getAttribute('data-copy-target') || '';
+        const el = document.getElementById(targetId) as HTMLTextAreaElement | HTMLInputElement | null;
+        if (!el || !el.value) return;
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(el.value);
+          btn.textContent = 'Copied!';
+          setTimeout(() => (btn.textContent = orig), 1500);
+        } catch {
+          btn.textContent = 'Copy failed';
+          setTimeout(() => (btn.textContent = orig), 1500);
+        }
+      });
+    });
+
+    function showErr(id: string, msg: string | null) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = !msg;
+      el.textContent = msg || '';
+    }
+
+    // 1. JSON Formatter
+    const jfIn = document.getElementById('jf-in') as HTMLTextAreaElement;
+    const jfOut = document.getElementById('jf-out') as HTMLTextAreaElement;
+    document.getElementById('jf-format')?.addEventListener('click', () => {
+      const res = formatJson(jfIn.value, false);
+      showErr('jf-err', res.ok ? null : res.error);
+      if (res.ok) jfOut.value = res.output;
+    });
+    document.getElementById('jf-minify')?.addEventListener('click', () => {
+      const res = formatJson(jfIn.value, true);
+      showErr('jf-err', res.ok ? null : res.error);
+      if (res.ok) jfOut.value = res.output;
+    });
+    document.getElementById('jf-example')?.addEventListener('click', () => {
+      jfIn.value = '{"project":"Dev Handbook","version":2,"features":["Search","Toolbox","Progress"],"offline":true}';
+      document.getElementById('jf-format')?.click();
+    });
+    document.getElementById('jf-reset')?.addEventListener('click', () => {
+      jfIn.value = '';
+      jfOut.value = '';
+      showErr('jf-err', null);
+    });
+
+    // 2. JSON -> TypeScript
+    const jtIn = document.getElementById('jt-in') as HTMLTextAreaElement;
+    const jtOut = document.getElementById('jt-out') as HTMLTextAreaElement;
+    const jtRoot = document.getElementById('jt-root') as HTMLInputElement;
+    document.getElementById('jt-convert')?.addEventListener('click', () => {
+      const res = jsonToTypeScript(jtIn.value, jtRoot.value || 'RootResponse');
+      showErr('jt-err', res.ok ? null : res.error);
+      if (res.ok) jtOut.value = res.output;
+    });
+    document.getElementById('jt-example')?.addEventListener('click', () => {
+      jtIn.value = JSON.stringify({ id: 42, title: 'Learn SQL Joins', completed: false, tags: ['sql', 'postgres'], author: { name: 'Ada', active: true } }, null, 2);
+      document.getElementById('jt-convert')?.click();
+    });
+    document.getElementById('jt-reset')?.addEventListener('click', () => {
+      jtIn.value = '';
+      jtOut.value = '';
+      showErr('jt-err', null);
+    });
+
+    // 3. Base64
+    const b64In = document.getElementById('b64-in') as HTMLTextAreaElement;
+    const b64Out = document.getElementById('b64-out') as HTMLTextAreaElement;
+    document.getElementById('b64-enc')?.addEventListener('click', () => {
+      try {
+        const bytes = new TextEncoder().encode(b64In.value);
+        b64Out.value = btoa(String.fromCharCode(...bytes));
+        showErr('b64-err', null);
+      } catch {
+        showErr('b64-err', 'Could not encode input to Base64.');
+      }
+    });
+    document.getElementById('b64-dec')?.addEventListener('click', () => {
+      try {
+        const bin = atob(b64In.value.trim());
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        b64Out.value = new TextDecoder().decode(bytes);
+        showErr('b64-err', null);
+      } catch {
+        showErr('b64-err', 'Input is not valid Base64.');
+      }
+    });
+    document.getElementById('b64-example')?.addEventListener('click', () => {
+      b64In.value = 'Dev Handbook — local UTF-8 Base64 check ✓';
+      document.getElementById('b64-enc')?.click();
+    });
+    document.getElementById('b64-reset')?.addEventListener('click', () => {
+      b64In.value = '';
+      b64Out.value = '';
+      showErr('b64-err', null);
+    });
+
+    // 4. URL Codec
+    const urlIn = document.getElementById('url-in') as HTMLTextAreaElement;
+    const urlOut = document.getElementById('url-out') as HTMLTextAreaElement;
+    document.getElementById('url-enc')?.addEventListener('click', () => {
+      urlOut.value = encodeURIComponent(urlIn.value);
+      showErr('url-err', null);
+    });
+    document.getElementById('url-dec')?.addEventListener('click', () => {
+      try {
+        urlOut.value = decodeURIComponent(urlIn.value);
+        showErr('url-err', null);
+      } catch {
+        showErr('url-err', 'Malformed percent-encoding in input.');
+      }
+    });
+    document.getElementById('url-example')?.addEventListener('click', () => {
+      urlIn.value = 'Quezon City & Metro Manila?filter=no api key';
+      document.getElementById('url-enc')?.click();
+    });
+    document.getElementById('url-reset')?.addEventListener('click', () => {
+      urlIn.value = '';
+      urlOut.value = '';
+      showErr('url-err', null);
+    });
+
+    // 5. Regex Tester
+    const rxPat = document.getElementById('rx-pattern') as HTMLInputElement;
+    const rxFlags = document.getElementById('rx-flags') as HTMLInputElement;
+    const rxText = document.getElementById('rx-text') as HTMLTextAreaElement;
+    const rxOut = document.getElementById('rx-out') as HTMLElement;
+    const rxCount = document.getElementById('rx-count') as HTMLElement;
+    function runRegex() {
+      if (!rxPat.value) {
+        showErr('rx-err', 'Enter a regular expression pattern.');
+        return;
+      }
+      try {
+        const flags = rxFlags.value.includes('g') ? rxFlags.value : `${rxFlags.value}g`;
+        const re = new RegExp(rxPat.value, flags);
+        const matches = Array.from(rxText.value.matchAll(re));
+        showErr('rx-err', null);
+        rxCount.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'} found`;
+        rxOut.textContent =
+          matches.length === 0
+            ? 'No matches.'
+            : matches
+                .map((m, idx) => `#${idx + 1} [index ${m.index}]: ${JSON.stringify(m[0])}${m.length > 1 ? ` | groups: ${JSON.stringify(m.slice(1))}` : ''}`)
+                .join('\n');
+      } catch (err) {
+        showErr('rx-err', err instanceof Error ? err.message : 'Invalid regular expression.');
+      }
+    }
+    document.getElementById('rx-run')?.addEventListener('click', runRegex);
+    document.getElementById('rx-example')?.addEventListener('click', () => {
+      rxPat.value = '([a-z0-9._-]+)@([a-z0-9.-]+\\.[a-z]{2,})';
+      rxFlags.value = 'gi';
+      rxText.value = 'Contact ada@example.edu.ph or dev-team@handbook.dev for questions.';
+      runRegex();
+    });
+    document.getElementById('rx-reset')?.addEventListener('click', () => {
+      rxPat.value = '';
+      rxText.value = '';
+      rxCount.textContent = '0 matches';
+      rxOut.textContent = 'Matches will appear here.';
+      showErr('rx-err', null);
+    });
+
+    // 6. JWT Decoder
+    const jwtIn = document.getElementById('jwt-in') as HTMLTextAreaElement;
+    const jwtH = document.getElementById('jwt-header') as HTMLTextAreaElement;
+    const jwtP = document.getElementById('jwt-payload') as HTMLTextAreaElement;
+    const jwtExp = document.getElementById('jwt-exp') as HTMLElement;
+    function runJwt() {
+      const res = decodeJwtLocal(jwtIn.value);
+      showErr('jwt-err', res.ok ? null : res.error);
+      if (res.ok) {
+        jwtH.value = JSON.stringify(res.header, null, 2);
+        jwtP.value = JSON.stringify(res.payload, null, 2);
+        jwtExp.textContent = res.expNote;
+      }
+    }
+    document.getElementById('jwt-run')?.addEventListener('click', runJwt);
+    document.getElementById('jwt-example')?.addEventListener('click', () => {
+      // Sample non-secret demo JWT (unsigned example payload)
+      jwtIn.value =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsInJvbGUiOiJsZWFybmVyIiwiZXhwIjoxODkzNDU2MDAwfQ.demo-signature-not-verified';
+      runJwt();
+    });
+    document.getElementById('jwt-reset')?.addEventListener('click', () => {
+      jwtIn.value = '';
+      jwtH.value = '';
+      jwtP.value = '';
+      jwtExp.textContent = '';
+      showErr('jwt-err', null);
+    });
+
+    // 7. Cron Helper
+    const cronIn = document.getElementById('cron-in') as HTMLInputElement;
+    const cronOut = document.getElementById('cron-out') as HTMLElement;
+    function runCron() {
+      const res = explainCron(cronIn.value);
+      showErr('cron-err', res.ok ? null : res.error);
+      if (res.ok) cronOut.textContent = res.summary;
+    }
+    document.getElementById('cron-run')?.addEventListener('click', runCron);
+    document.querySelectorAll<HTMLButtonElement>('[data-cron-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        cronIn.value = b.getAttribute('data-cron-preset') || '';
+        runCron();
+      });
+    });
+    document.getElementById('cron-reset')?.addEventListener('click', () => {
+      cronIn.value = '';
+      cronOut.textContent = 'Enter a 5-field cron expression above.';
+      showErr('cron-err', null);
+    });
+
+    // 8. SQL Formatter
+    const sqlIn = document.getElementById('sql-in') as HTMLTextAreaElement;
+    const sqlOut = document.getElementById('sql-out') as HTMLTextAreaElement;
+    document.getElementById('sql-run')?.addEventListener('click', () => {
+      sqlOut.value = formatSql(sqlIn.value);
+    });
+    document.getElementById('sql-example')?.addEventListener('click', () => {
+      sqlIn.value = 'select u.email, count(e.id) as total from users u left join expenses e on e.user_id = u.id where u.active = true and e.amount_cents > 0 group by u.email order by total desc limit 20;';
+      sqlOut.value = formatSql(sqlIn.value);
+    });
+    document.getElementById('sql-reset')?.addEventListener('click', () => {
+      sqlIn.value = '';
+      sqlOut.value = '';
+    });
+
+    // 9. HTML Entities
+    const heIn = document.getElementById('he-in') as HTMLTextAreaElement;
+    const heOut = document.getElementById('he-out') as HTMLTextAreaElement;
+    document.getElementById('he-enc')?.addEventListener('click', () => {
+      heOut.value = encodeHtmlEntities(heIn.value);
+    });
+    document.getElementById('he-dec')?.addEventListener('click', () => {
+      heOut.value = decodeHtmlEntities(heIn.value);
+    });
+    document.getElementById('he-example')?.addEventListener('click', () => {
+      heIn.value = '<button data-label="Save & Continue">Save</button>';
+      heOut.value = encodeHtmlEntities(heIn.value);
+    });
+    document.getElementById('he-reset')?.addEventListener('click', () => {
+      heIn.value = '';
+      heOut.value = '';
+    });
+
+    // 10. Markdown Previewer (strictly HTML-escaped before lightweight formatting)
+    const mdIn = document.getElementById('md-in') as HTMLTextAreaElement;
+    const mdOut = document.getElementById('md-out') as HTMLElement;
+    function renderMd(raw: string) {
+      const safe = encodeHtmlEntities(raw);
+      const html = safe
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+        .replace(/\n{2,}/g, '<br /><br />');
+      mdOut.innerHTML = html || '<span style="color:var(--ink-muted)">Preview appears here as you type.</span>';
+    }
+    mdIn?.addEventListener('input', () => renderMd(mdIn.value));
+    document.getElementById('md-example')?.addEventListener('click', () => {
+      mdIn.value = '# Release Checklist\n\nRun **tests** with `npm test` before deploying.\n\n- Verify mobile 390px layout\n- Check zero console errors';
+      renderMd(mdIn.value);
+    });
+    document.getElementById('md-reset')?.addEventListener('click', () => {
+      mdIn.value = '';
+      renderMd('');
+    });
+    renderMd('');
+
+    // 11. UUID Generator
+    const uuidOut = document.getElementById('uuid-out') as HTMLTextAreaElement;
+    document.querySelectorAll<HTMLButtonElement>('[data-uuid-count]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const n = Number(b.getAttribute('data-uuid-count') || '1');
+        const list = Array.from({ length: n }, () => crypto.randomUUID());
+        uuidOut.value = list.join('\n');
+      });
+    });
+    document.getElementById('uuid-reset')?.addEventListener('click', () => {
+      uuidOut.value = '';
+    });
+    if (uuidOut) uuidOut.value = crypto.randomUUID();
+
+    // 12. Color Converter
+    const colIn = document.getElementById('col-in') as HTMLInputElement;
+    const colPicker = document.getElementById('col-picker') as HTMLInputElement;
+    const colSwatch = document.getElementById('col-swatch') as HTMLElement;
+    const colOut = document.getElementById('col-out') as HTMLElement;
+    function runColor() {
+      const res = hexToRgbAndHsl(colIn.value);
+      showErr('col-err', res.ok ? null : res.error);
+      if (res.ok) {
+        colPicker.value = res.hex;
+        colSwatch.style.background = res.hex;
+        colOut.innerHTML = `
+          <div class="card" style="padding:0.75rem;background:var(--bg);"><strong>HEX:</strong> <code>${res.hex}</code><br/><strong>RGB:</strong> <code>${res.rgb}</code><br/><strong>HSL:</strong> <code>${res.hsl}</code></div>
+          <div class="card" style="padding:0.75rem;background:var(--bg);"><strong>Contrast on White:</strong> ${res.contrastWhite}:1 (${res.contrastWhite >= 4.5 ? 'AA Pass' : 'Large text / fail'})<br/><strong>Contrast on Dark (#0b0e14):</strong> ${res.contrastDark}:1 (${res.contrastDark >= 4.5 ? 'AA Pass' : 'Large text / fail'})</div>
+        `;
+      }
+    }
+    document.getElementById('col-run')?.addEventListener('click', runColor);
+    colPicker?.addEventListener('input', () => {
+      colIn.value = colPicker.value;
+      runColor();
+    });
+    document.getElementById('col-reset')?.addEventListener('click', () => {
+      colIn.value = '#34d399';
+      runColor();
+    });
+    runColor();
+
+    // 13. Timestamp Converter
+    const tsIn = document.getElementById('ts-in') as HTMLInputElement;
+    const tsOut = document.getElementById('ts-out') as HTMLElement;
+    function runTs() {
+      const raw = tsIn.value.trim();
+      if (!raw) {
+        showErr('ts-err', 'Enter a Unix timestamp or ISO date string.');
+        return;
+      }
+      let d: Date;
+      if (/^-?\d+$/.test(raw)) {
+        const num = Number(raw);
+        d = new Date(raw.length <= 10 ? num * 1000 : num);
+      } else {
+        d = new Date(raw);
+      }
+      if (Number.isNaN(d.getTime())) {
+        showErr('ts-err', 'Could not parse timestamp or date string.');
+        return;
+      }
+      showErr('ts-err', null);
+      tsOut.textContent = [
+        `Unix (seconds):      ${Math.floor(d.getTime() / 1000)}`,
+        `Unix (milliseconds): ${d.getTime()}`,
+        `ISO 8601 (UTC):      ${d.toISOString()}`,
+        `Local time:          ${d.toString()}`,
+      ].join('\n');
+    }
+    document.getElementById('ts-now')?.addEventListener('click', () => {
+      tsIn.value = String(Math.floor(Date.now() / 1000));
+      runTs();
+    });
+    document.getElementById('ts-convert')?.addEventListener('click', runTs);
+    document.getElementById('ts-reset')?.addEventListener('click', () => {
+      tsIn.value = '';
+      tsOut.textContent = '';
+      showErr('ts-err', null);
+    });
+    document.getElementById('ts-now')?.click();
+
+    // 14. Git Command Builder
+    const gitTask = document.getElementById('git-task') as HTMLSelectElement;
+    const gitArg = document.getElementById('git-arg') as HTMLInputElement;
+    const gitOut = document.getElementById('git-out') as HTMLTextAreaElement;
+    const gitNote = document.getElementById('git-note') as HTMLElement;
+    function updateGit() {
+      const arg = (gitArg.value || '').trim() || 'feat/my-change';
+      const map: Record<string, { cmd: string; note: string }> = {
+        'new-branch': {
+          cmd: `git switch main\ngit pull origin main\ngit switch -c ${arg}`,
+          note: 'Safe: starts a clean branch from the latest main without modifying main.',
+        },
+        'push-branch': {
+          cmd: `git push -u origin ${arg}`,
+          note: 'Publishes your local branch to GitHub and tracks it for future git push/pull.',
+        },
+        'sync-main': {
+          cmd: `git fetch origin\ngit rebase origin/main`,
+          note: 'Caution: only rebase personal feature branches — never rebase shared main.',
+        },
+        unstage: {
+          cmd: `git restore --staged ${arg}`,
+          note: 'Safe: removes the file from staging while keeping all edits in your working folder.',
+        },
+        revert: {
+          cmd: `git revert ${arg}`,
+          note: 'Safe for pushed commits: creates a new inverse commit instead of rewriting history.',
+        },
+        stash: {
+          cmd: `git stash push -m "${arg}"`,
+          note: 'Saves uncommitted work temporarily; restore later with git stash pop.',
+        },
+      };
+      const item = map[gitTask.value] || map['new-branch'];
+      gitOut.value = item.cmd;
+      gitNote.textContent = item.note;
+    }
+    gitTask?.addEventListener('change', updateGit);
+    gitArg?.addEventListener('input', updateGit);
+    updateGit();
+
+    // 15. HTTP Status Filter
+    const httpInput = document.getElementById('http-filter-in') as HTMLInputElement;
+    const httpGrpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-http-grp]'));
+    const httpRows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-http-row]'));
+    let activeHttpGrp = 'All';
+    function filterHttp() {
+      const q = (httpInput?.value || '').trim().toLowerCase();
+      httpRows.forEach((row) => {
+        const grpOk = activeHttpGrp === 'All' || row.getAttribute('data-group') === activeHttpGrp;
+        const txtOk = !q || (row.getAttribute('data-text') || '').includes(q);
+        row.style.display = grpOk && txtOk ? '' : 'none';
+      });
+    }
+    httpInput?.addEventListener('input', filterHttp);
+    httpGrpBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        activeHttpGrp = b.getAttribute('data-http-grp') || 'All';
+        httpGrpBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        filterHttp();
+      });
+    });
+  </script>
+</HandbookLayout>

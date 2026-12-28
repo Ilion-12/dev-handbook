@@ -1,6 +1,9 @@
 ---
 export interface Props {
   lessonId: string;
+  title?: string;
+  url?: string;
+  sectionLabel?: string;
   promptText?: string;
   nextStep?: {
     title: string;
@@ -8,11 +11,18 @@ export interface Props {
   };
 }
 
-const { lessonId, promptText = 'Saved in this browser', nextStep } = Astro.props;
+const {
+  lessonId,
+  title = '',
+  url = '',
+  sectionLabel = 'Handbook',
+  promptText = 'Saved locally in this browser',
+  nextStep,
+} = Astro.props;
 ---
 
 <div class="completion-footer">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem;">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.65rem;">
     <button
       type="button"
       class="btn btn-sm btn-complete"
@@ -20,7 +30,19 @@ const { lessonId, promptText = 'Saved in this browser', nextStep } = Astro.props
       data-completed="false"
       aria-pressed="false"
     >
-      Mark lesson complete
+      Mark complete
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm btn-bookmark"
+      data-bookmark-toggle={lessonId}
+      data-bookmark-title={title}
+      data-bookmark-url={url}
+      data-bookmark-section={sectionLabel}
+      data-bookmarked="false"
+      aria-pressed="false"
+    >
+      ☆ Bookmark
     </button>
     <span class="progress-note">{promptText}</span>
   </div>

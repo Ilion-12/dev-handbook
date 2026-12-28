@@ -39,10 +39,12 @@ const projects = defineCollection({
     description: z.string(),
     order: z.number(),
     stage: stageEnum,
+    level: z.enum(['Beginner', 'Intermediate', 'Advanced']).default('Beginner'),
     stack: z.string(),
     duration: z.string(),
     difficulty: z.string(),
-    examplePath: z.string(),
+    examplePath: z.string().optional(),
+    diagramId: z.string().optional(),
     keywords: z.array(z.string()).default([]),
   }),
 });
@@ -90,8 +92,39 @@ const ai = defineCollection({
   }),
 });
 
+const learn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './content/learn' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    track: z.string(),
+    level: z.enum(['Beginner', 'Intermediate', 'Advanced']).default('Beginner'),
+    stage: stageEnum.default('Learn Next'),
+    order: z.number(),
+    duration: z.string(),
+    prerequisites: z.array(z.string()).default([]),
+    diagramIds: z.array(z.string()).default([]),
+    nextLesson: z
+      .object({
+        title: z.string(),
+        href: z.string(),
+      })
+      .optional(),
+    relatedRefs: z
+      .array(
+        z.object({
+          title: z.string(),
+          href: z.string(),
+        })
+      )
+      .default([]),
+    keywords: z.array(z.string()).default([]),
+  }),
+});
+
 export const collections = {
   startHere,
+  learn,
   projects,
   stuck,
   reference,

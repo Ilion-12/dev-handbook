@@ -1,0 +1,105 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import ArchitectureDiagrams from '../../components/visuals/ArchitectureDiagrams.astro';
+
+const diagramList = [
+  { id: 'client-server', label: '1. Client-Server' },
+  { id: 'http-cycle', label: '2. HTTP Request & Response' },
+  { id: 'rest-workflow', label: '3. REST API Workflow' },
+  { id: 'auth-compare', label: '4. Sessions vs. Token Auth' },
+  { id: 'jwt-lifecycle', label: '5. JWT Lifecycle' },
+  { id: 'three-tier', label: '6. Frontend / Backend / DB' },
+  { id: 'sql-joins', label: '7. SQL Joins' },
+  { id: 'git-branching', label: '8. Git Branching & PR' },
+  { id: 'cicd-pipeline', label: '9. CI/CD Pipeline' },
+  { id: 'docker-arch', label: '10. Docker Architecture' },
+  { id: 'deploy-workflow', label: '11. Deployment Workflow' },
+  { id: 'supabase-arch', label: '12. Supabase Architecture' },
+] as const;
+
+const curatedVideos = [
+  {
+    title: 'CS50P — Introduction to Programming with Python (Full Lecture Series)',
+    creator: 'Harvard CS50 (David J. Malan)',
+    topic: 'Python, Exceptions, Unit Tests, File I/O',
+    url: 'https://cs50.harvard.edu/python/',
+    notes: 'Includes full transcripts, closed captions, slides, and practice problem sets on the official Harvard site.',
+  },
+  {
+    title: 'Missing Semester of Your CS Education — Shell, Git & Debugging Lectures',
+    creator: 'MIT CSAIL',
+    topic: 'Shell Tools, Version Control (Git), Debugging & Shipping',
+    url: 'https://missing.csail.mit.edu/',
+    notes: 'Official MIT lecture notes and captioned recordings covering real developer tooling.',
+  },
+  {
+    title: 'Learn Responsive Design & Web Performance Courses',
+    creator: 'web.dev (Google Chrome Developers)',
+    topic: 'Responsive CSS, Accessibility, Core Web Vitals, Security',
+    url: 'https://web.dev/learn',
+    notes: 'Interactive text + annotated examples maintained directly by browser engineers.',
+  },
+];
+---
+
+<HandbookLayout
+  title="Visual Architecture & Concept Diagrams"
+  description="12 original visual diagrams covering Client-Server, HTTP, REST, Auth, JWT, SQL Joins, Git, CI/CD, Docker, Deployment, and Supabase."
+  section="learn"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/learn">Learn</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Visual Architecture Diagrams</span>
+  </nav>
+
+  <h1>Visual Architecture &amp; Concept Diagrams</h1>
+  <p class="lead">
+    Twelve original, accessible diagrams designed to make core web, backend, database, and DevOps concepts click quickly
+    in both dark and light modes.
+  </p>
+
+  <nav aria-label="Jump to diagram" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 1.75rem;">
+    {
+      diagramList.map((d) => (
+        <a href={`#sec-${d.id}`} class="badge badge-meta" style="text-decoration: none; padding: 0.34rem 0.6rem;">
+          {d.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+    {
+      diagramList.map((d) => (
+        <div id={`sec-${d.id}`}>
+          <ArchitectureDiagrams diagramId={d.id} />
+        </div>
+      ))
+    }
+  </div>
+
+  <section style="margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+    <h2>Curated External Video &amp; Course Resources</h2>
+    <p style="color: var(--ink-secondary); max-width: 68ch;">
+      When a video walkthrough helps reinforce a concept, stick to primary, captioned, non-autoplay sources:
+    </p>
+    <div class="grid-3">
+      {
+        curatedVideos.map((v) => (
+          <article class="card" style="display: flex; flex-direction: column; gap: 0.45rem;">
+            <span class="badge badge-now" style="align-self: flex-start;">{v.topic}</span>
+            <h3 style="margin: 0; font-size: 1rem;">{v.title}</h3>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);"><strong>Creator:</strong> {v.creator}</p>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--ink-secondary);">{v.notes}</p>
+            <a href={v.url} target="_blank" rel="noreferrer" class="text-link" style="margin-top: auto; font-size: 0.86rem;">
+              Open official resource ↗
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</HandbookLayout>

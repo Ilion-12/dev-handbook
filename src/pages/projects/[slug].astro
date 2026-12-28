@@ -5,6 +5,7 @@ import LessonMetaBar from '../../components/LessonMetaBar.astro';
 import MobileToc from '../../components/MobileToc.astro';
 import CompletionFooter from '../../components/CompletionFooter.astro';
 import ProjectPreviewVisual from '../../components/visuals/ProjectPreviewVisual.astro';
+import ArchitectureDiagrams from '../../components/visuals/ArchitectureDiagrams.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -54,27 +55,35 @@ const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? all
       />
 
       <p class="lesson-goal">{entry.data.description}</p>
-      <p class="prereq-line">
-        <strong>Reference solution:</strong>{' '}
-        <a
-          href={`https://github.com/Ilion-12/dev-handbook/tree/main/${entry.data.examplePath}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <code>{entry.data.examplePath}</code> ↗
-        </a>{' '}
-        — attempt each milestone first, then compare.
-      </p>
+      {
+        entry.data.examplePath && (
+          <p class="prereq-line">
+            <strong>Reference solution:</strong>{' '}
+            <a
+              href={`https://github.com/Ilion-12/dev-handbook/tree/main/${entry.data.examplePath}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <code>{entry.data.examplePath}</code> ↗
+            </a>{' '}
+            — attempt each milestone first, then compare.
+          </p>
+        )
+      }
 
       <MobileToc headings={tocHeadings} />
 
       <ProjectPreviewVisual projectId={entry.id} />
+      {entry.data.diagramId && <ArchitectureDiagrams diagramId={entry.data.diagramId as any} />}
 
       <Content />
 
       <CompletionFooter
         lessonId={lessonId}
-        promptText="Project progress is saved in this browser"
+        title={entry.data.title}
+        url={`/projects/${entry.id}`}
+        sectionLabel="Projects"
+        promptText="Project progress is saved locally in this browser"
         nextStep={
           nextProject
             ? { title: nextProject.data.title, href: `/projects/${nextProject.id}` }

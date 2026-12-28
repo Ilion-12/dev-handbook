@@ -91,7 +91,13 @@ const tocHeadings = [
 
       <Content />
 
-      <CompletionFooter lessonId={lessonId} nextStep={entry.data.nextLesson} />
+      <CompletionFooter
+        lessonId={lessonId}
+        title={entry.data.title}
+        url={`/start-here/${entry.id}`}
+        sectionLabel="Start Here"
+        nextStep={entry.data.nextLesson}
+      />
     </article>
 
     <aside aria-label="Lesson navigation">

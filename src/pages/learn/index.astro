@@ -1,0 +1,116 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { CURRICULUM_TRACKS, GOAL_PATHS } from '../../data/curriculum';
+import { stageBadgeClass } from '../../lib/stage';
+
+const allTrackedIds = [
+  'start-here/setup-and-terminal',
+  'start-here/programming-basics-python|start-here/programming-basics-javascript',
+  'start-here/git-and-github',
+  'start-here/debugging-and-testing',
+  'start-here/web-fundamentals',
+  'start-here/ship-a-project',
+  'learn/algorithms-and-problem-solving',
+  'learn/frontend-frameworks-and-react',
+  'learn/backend-apis-and-auth',
+  'learn/databases-sql-and-rls',
+  'learn/devops-docker-and-cicd',
+].join(',');
+---
+
+<HandbookLayout
+  title="Learn — Structured Developer Curriculum"
+  description="Complete 7-track developer curriculum covering Foundations, Programming Languages, Frontend, Backend, Databases, DevOps, and Specialized Roadmaps."
+  section="learn"
+>
+  <header style="padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;">
+    <p style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 0.45rem;">
+      7 Structured Tracks · Pick Your Goal, Not Everything
+    </p>
+    <h1>Learn Curriculum</h1>
+    <p class="lead" style="margin-bottom: 0.85rem;">
+      You do <strong>not</strong> need to learn every language or framework. Choose a goal below, check prerequisites,
+      and follow one clean track at a time.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+      <a class="btn btn-primary btn-sm" href="/start-here">New to coding? Start Here →</a>
+      <a class="btn btn-sm" href="/learn/visual-guides">Visual Architecture Diagrams (12)</a>
+      <a class="btn btn-sm" href="/projects">Build Projects</a>
+    </div>
+  </header>
+
+  <section class="card" data-progress-summary data-progress-ids={allTrackedIds} data-progress-unit="core curriculum modules" style="margin-bottom: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.55rem;">
+      <strong data-progress-label>0 of 11 core curriculum modules completed (0%)</strong>
+      <span style="font-size: 0.84rem; color: var(--ink-muted);">Synced locally in your browser</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" data-progress-bar></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="goal-paths-heading" style="margin-bottom: 2rem;">
+    <h2 id="goal-paths-heading" style="margin-top: 0;">Recommended Paths by Goal</h2>
+    <div class="grid-3">
+      {
+        GOAL_PATHS.map((path) => (
+          <article class="card" style="display: flex; flex-direction: column; gap: 0.55rem;">
+            <h3 style="margin: 0; font-size: 1.04rem;">{path.goal}</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--ink-secondary);">{path.summary}</p>
+            <ol style="margin: 0.25rem 0 0; padding-left: 1.15rem; font-size: 0.86rem;">
+              {path.steps.map((step) => (
+                <li style="margin-bottom: 0.22rem;">
+                  <a href={step.href} class="text-link">{step.label}</a>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <nav aria-label="Jump to curriculum track" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.75rem;">
+    {
+      CURRICULUM_TRACKS.map((track) => (
+        <a href={`#${track.id}`} class="badge badge-meta" style="text-decoration: none; padding: 0.35rem 0.65rem;">
+          {track.title}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+    {
+      CURRICULUM_TRACKS.map((track) => (
+        <section id={track.id} style="padding-top: 1.4rem; border-top: 1px solid var(--border);">
+          <h2 style="margin: 0 0 0.35rem;">{track.title}</h2>
+          <p style="margin: 0 0 0.55rem; color: var(--ink-secondary); max-width: 72ch;">{track.subtitle}</p>
+          <p style="margin: 0 0 1rem; font-size: 0.86rem; color: var(--ink-muted);">
+            <strong>Prerequisites:</strong> {track.prerequisites} · <strong>How to choose:</strong> {track.choiceGuidance}
+          </p>
+
+          <div class="grid-2">
+            {track.topics.map((topic) => {
+              const cardId = topic.href.replace(/^\//, '');
+              return (
+                <a class="card card-link" href={topic.href} data-lesson-card={cardId}>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;">
+                    <span class={stageBadgeClass(topic.stage)}>{topic.stage}</span>
+                    <span class="badge badge-meta">{topic.level}</span>
+                    {topic.alternativeGroup && (
+                      <span class="badge badge-next">{topic.alternativeGroup}</span>
+                    )}
+                    <span class="lesson-done-pill" style="margin-left: auto;">✓ Done</span>
+                  </div>
+                  <h3>{topic.title}</h3>
+                  <p>{topic.summary}</p>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</HandbookLayout>

@@ -670,10 +670,56 @@ export const FREE_TOOLS: FreeToolEntry[] = [
     checkedDate: '2026-12-26',
     keywords: ['learning', 'practice', 'python', 'javascript', 'mentoring', 'exercises'],
   },
+  {
+    id: 'vs-code',
+    name: 'Visual Studio Code (IDE)',
+    category: 'Developer Utilities',
+    accessLabel: 'Open source',
+    whatItDoes: 'Lightweight, cross-platform code editor with built-in terminal, Git diff UI, debugger, and rich extension ecosystem.',
+    smallBuild: 'Write, debug, and run Python, JavaScript, TypeScript, HTML/CSS, and SQL files in one editor.',
+    whatsFree: 'Completely free for personal, student, and commercial development on Windows, macOS, and Linux.',
+    mainLimitation: 'Microsoft binary builds include telemetry by default (disable in Settings) and optional AI extensions require separate accounts.',
+    whoQualifies: 'Everyone (personal, academic, and commercial).',
+    requiresAccount: false,
+    requiresApiKey: false,
+    requiresPaymentMethod: false,
+    isStudentOffer: false,
+    flags: [
+      { label: 'Commercial use', detail: 'Allowed for both personal and commercial projects.' },
+      { label: 'Data handling', detail: 'Runs locally on your disk; disable telemetry in Settings if desired.' },
+    ],
+    officialUrl: 'https://code.visualstudio.com/docs',
+    officialLinkLabel: 'VS Code docs',
+    checkedDate: '2026-12-28',
+    keywords: ['ide', 'editor', 'vs code', 'vscode', 'debugger', 'terminal', 'free'],
+  },
 ];
 
 export function formatRequirement(value: TriState): string {
   if (value === true) return 'Required';
   if (value === false) return 'No';
   return 'Check official terms';
+}
+
+export function getPricingLabel(label: AccessLabel): 'Free' | 'Freemium' {
+  if (label === 'Open source' || label === 'Public API') return 'Free';
+  return 'Freemium';
+}
+
+const TOOL_ALTERNATIVES: Record<string, string[]> = {
+  'vercel-hobby': ['Cloudflare Pages', 'GitHub Pages', 'Netlify'],
+  'cloudflare-pages': ['Vercel Hobby', 'GitHub Pages'],
+  'github-pages': ['Cloudflare Pages', 'Vercel Hobby'],
+  'supabase-free': ['Neon Free', 'PGlite (local)', 'SQLite'],
+  'neon-free': ['Supabase Free', 'PGlite (local)'],
+  'groqcloud-free': ['Google Gemini API', 'Local Ollama'],
+  'gemini-api': ['GroqCloud', 'Local Ollama'],
+  'vs-code': ['JetBrains Student Pack', 'VSCodium'],
+  'jetbrains-student-pack': ['Visual Studio Code'],
+  'bruno': ['Hoppscotch', 'curl / Invoke-RestMethod'],
+  'mailpit': ['MailHog', 'Resend dev sandbox'],
+};
+
+export function getToolAlternatives(id: string): string[] {
+  return TOOL_ALTERNATIVES[id] ?? [];
 }
