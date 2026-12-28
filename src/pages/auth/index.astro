@@ -1,0 +1,367 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+---
+
+<HandbookLayout
+  title="Sign In or Create Account"
+  description="Optional cloud account for Dev Handbook: sync completed lessons, bookmarks, personalized learning paths, DevLab progress, and community contributions across devices."
+  section="home"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Sign In</span>
+  </nav>
+
+  <div class="auth-shell">
+    <section class="card auth-card" aria-labelledby="auth-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+        <span class="badge badge-now">Optional Cloud Sync</span>
+        <span class="sync-pill" data-sync-status-pill data-sync-state="local">Local only</span>
+      </div>
+
+      <h1 id="auth-heading" style="font-size: 1.7rem; margin-bottom: 0.35rem;">Sync your learning across devices</h1>
+      <p style="color: var(--ink-secondary); font-size: 0.93rem; margin-bottom: 1.15rem;">
+        Every lesson, project, troubleshooting guide, and browser tool remains <strong>100% free without an account</strong>.
+        Sign in only when you want cloud progress sync, personalized roadmaps, DevLab history, and community submissions.
+      </p>
+
+      <div id="auth-config-warning" class="callout-warning" hidden></div>
+
+      <div id="auth-already-signed-in" class="editorial-note" hidden>
+        <p style="margin: 0 0 0.65rem;">
+          You are signed in as <strong id="auth-current-email"></strong>. Your local progress has been merged with your cloud account.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+          <a href="/dashboard" class="btn btn-primary btn-sm">Open Dashboard →</a>
+          <a href="/account" class="btn btn-sm">Account Settings</a>
+          <button type="button" class="btn btn-sm" id="auth-signout-inline">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="auth-forms-container">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" role="tab" class="auth-tab" data-auth-tab="signin" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" role="tab" class="auth-tab" data-auth-tab="signup" aria-selected="false">
+            Create Account
+          </button>
+          <button type="button" role="tab" class="auth-tab" data-auth-tab="reset" aria-selected="false">
+            Reset Password
+          </button>
+        </div>
+
+        <div id="auth-message" role="status" aria-live="polite" style="margin-bottom: 0.9rem;"></div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" data-auth-panel="signin" class="auth-form">
+          <div class="field">
+            <label for="signin-email">Email address</label>
+            <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="signin-password">Password</label>
+            <input id="signin-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="signin-submit">Sign In &amp; Sync Progress</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" data-auth-panel="signup" class="auth-form" hidden>
+          <div class="field">
+            <label for="signup-name">Display name</label>
+            <input id="signup-name" name="displayName" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Alex Rivera" />
+          </div>
+          <div class="field">
+            <label for="signup-email">Email address</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="signup-password">Password (at least 8 characters)</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="signup-submit">Create Free Cloud Account</button>
+          <p style="margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--ink-muted);">
+            Your existing browser progress and bookmarks will be merged automatically on first sign-in — nothing is overwritten.
+          </p>
+        </form>
+
+        <!-- Password Recovery Form -->
+        <form id="reset-form" data-auth-panel="reset" class="auth-form" hidden>
+          <div class="field">
+            <label for="reset-email">Account email address</label>
+            <input id="reset-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="reset-submit">Send Password Recovery Link</button>
+          <p style="margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--ink-muted);">
+            We will send a secure one-time recovery link that opens <code>/auth/reset-password</code>.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card auth-benefits">
+      <h2 style="margin-top: 0; font-size: 1.15rem;">What cloud sync unlocks</h2>
+      <ul style="margin: 0 0 1rem; padding-left: 1.2rem; color: var(--ink-secondary); font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <li><strong style="color: var(--ink);">Smart localStorage migration:</strong> Merges completed lessons and bookmarks from this browser without duplicates or data loss.</li>
+        <li><strong style="color: var(--ink);">Personal Developer Dashboard:</strong> Real completion percentage, learning streak, bookmarks library, and activity log.</li>
+        <li><strong style="color: var(--ink);">Personalized Roadmaps:</strong> Save your goal, skill level, and stack to get prerequisite-aware next lessons.</li>
+        <li><strong style="color: var(--ink);">Cloud DevLab History:</strong> Save debugging lab scores, attempts, hints, and achievements across devices.</li>
+        <li><strong style="color: var(--ink);">Community Contributions:</strong> Submit tips, commands, and resources for review.</li>
+      </ul>
+      <div class="editorial-note" style="margin-bottom: 0; font-size: 0.86rem;">
+        <strong>Privacy &amp; Security:</strong> Row Level Security (RLS) ensures only your authenticated session can read or edit your progress, bookmarks, and preferences.
+      </div>
+    </aside>
+  </div>
+
+  <style>
+    .auth-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 1.35rem;
+      align-items: start;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 820px) {
+      .auth-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .auth-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+    .auth-tab {
+      background: var(--bg-muted);
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.78rem;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-tab[aria-selected='true'] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field input {
+      padding: 0.58rem 0.75rem;
+      font-size: 0.94rem;
+      width: 100%;
+    }
+  </style>
+
+  <script>
+    import { getSupabaseClient, getSupabaseConfigIssue } from '../../lib/supabase';
+    import { cloudLearningAdapter } from '../../lib/cloud-sync';
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-auth-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-auth-panel]'));
+    const msgEl = document.getElementById('auth-message');
+    const configWarn = document.getElementById('auth-config-warning');
+    const alreadySignedIn = document.getElementById('auth-already-signed-in');
+    const currentEmailEl = document.getElementById('auth-current-email');
+    const formsContainer = document.getElementById('auth-forms-container');
+    const signOutInline = document.getElementById('auth-signout-inline');
+
+    function setTab(mode: string) {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.authTab === mode)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.authPanel !== mode;
+      });
+      if (msgEl) msgEl.innerHTML = '';
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        if (t.dataset.authTab) setTab(t.dataset.authTab);
+      });
+    });
+
+    // Respect ?mode=signup or ?mode=reset
+    const urlMode = new URLSearchParams(window.location.search).get('mode');
+    if (urlMode && ['signin', 'signup', 'reset'].includes(urlMode)) {
+      setTab(urlMode);
+    }
+
+    function showMessage(kind: 'ok' | 'warn' | 'err', text: string) {
+      if (!msgEl) return;
+      const cls =
+        kind === 'err'
+          ? 'callout-danger'
+          : kind === 'warn'
+            ? 'callout-warning'
+            : 'editorial-note';
+      const box = document.createElement('div');
+      box.className = cls;
+      box.style.margin = '0';
+      box.textContent = text;
+      msgEl.innerHTML = '';
+      msgEl.appendChild(box);
+    }
+
+    const issue = getSupabaseConfigIssue();
+    const supabase = getSupabaseClient();
+
+    if (issue || !supabase) {
+      if (configWarn) {
+        configWarn.hidden = false;
+        configWarn.textContent =
+          `Cloud sign-in is currently unavailable in this environment (${issue || 'Missing configuration'}). ` +
+          'You can keep using every Dev Handbook lesson, project, and tool with local browser storage.';
+      }
+      formsContainer?.querySelectorAll<HTMLButtonElement>('button[type="submit"]').forEach((b) => {
+        b.disabled = true;
+      });
+    } else {
+      const nextUrl = new URLSearchParams(window.location.search).get('next');
+      const safeNext = nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : '/dashboard';
+
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          if (alreadySignedIn) alreadySignedIn.hidden = false;
+          if (currentEmailEl) currentEmailEl.textContent = data.session.user.email || 'Authenticated learner';
+          if (formsContainer) formsContainer.hidden = true;
+        }
+      });
+
+      signOutInline?.addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location.reload();
+      });
+
+      const signInForm = document.getElementById('signin-form') as HTMLFormElement | null;
+      const signUpForm = document.getElementById('signup-form') as HTMLFormElement | null;
+      const resetForm = document.getElementById('reset-form') as HTMLFormElement | null;
+
+      signInForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('signin-submit') as HTMLButtonElement | null;
+        const fd = new FormData(signInForm);
+        const email = String(fd.get('email') || '').trim();
+        const password = String(fd.get('password') || '');
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Signing in...';
+        }
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) {
+            showMessage('err', error.message);
+            return;
+          }
+          if (data.user) {
+            showMessage('ok', 'Signed in! Merging your local progress with cloud storage...');
+            await cloudLearningAdapter.syncOnSignIn(data.user);
+            window.location.href = safeNext;
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Sign In & Sync Progress';
+          }
+        }
+      });
+
+      signUpForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('signup-submit') as HTMLButtonElement | null;
+        const fd = new FormData(signUpForm);
+        const displayName = String(fd.get('displayName') || '').trim();
+        const email = String(fd.get('email') || '').trim();
+        const password = String(fd.get('password') || '');
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Creating account...';
+        }
+        try {
+          const emailRedirectTo = `${window.location.origin}/auth/callback`;
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo,
+              data: { display_name: displayName },
+            },
+          });
+          if (error) {
+            showMessage('err', error.message);
+            return;
+          }
+          if (data.session?.user) {
+            showMessage('ok', 'Account created! Merging your existing local progress into the cloud...');
+            await cloudLearningAdapter.syncOnSignIn(data.session.user);
+            window.location.href = safeNext;
+          } else {
+            showMessage(
+              'ok',
+              `Verification email sent to ${email}. Open the confirmation link in your inbox to activate cloud sync and merge your local progress.`
+            );
+            signUpForm.reset();
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Create Free Cloud Account';
+          }
+        }
+      });
+
+      resetForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('reset-submit') as HTMLButtonElement | null;
+        const fd = new FormData(resetForm);
+        const email = String(fd.get('email') || '').trim();
+
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Sending link...';
+        }
+        try {
+          const redirectTo = `${window.location.origin}/auth/reset-password`;
+          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) {
+            showMessage('err', error.message);
+            return;
+          }
+          showMessage(
+            'ok',
+            `If an account exists for ${email}, a password recovery link has been sent. Check your inbox and spam folder.`
+          );
+          resetForm.reset();
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Send Password Recovery Link';
+          }
+        }
+      });
+    }
+  </script>
+</HandbookLayout>

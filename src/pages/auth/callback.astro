@@ -1,0 +1,70 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+---
+
+<HandbookLayout
+  title="Completing Sign-In"
+  description="Verifying your Dev Handbook email confirmation and synchronizing your local learning progress."
+  section="home"
+>
+  <section class="card" style="max-width: 34rem; margin: 2rem auto;">
+    <h1 style="font-size: 1.5rem; margin-top: 0;">Verifying your session…</h1>
+    <p id="callback-status" style="color: var(--ink-secondary); margin-bottom: 1rem;">
+      Exchanging verification code and merging your saved progress with Dev Handbook Cloud.
+    </p>
+    <div id="callback-actions" hidden style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+      <a href="/dashboard" class="btn btn-primary btn-sm">Go to Dashboard</a>
+      <a href="/auth" class="btn btn-sm">Back to Sign In</a>
+    </div>
+  </section>
+
+  <script>
+    import { getSupabaseClient } from '../../lib/supabase';
+    import { cloudLearningAdapter } from '../../lib/cloud-sync';
+
+    const statusEl = document.getElementById('callback-status');
+    const actionsEl = document.getElementById('callback-actions');
+
+    async function completeCallback() {
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        if (statusEl) statusEl.textContent = 'Supabase is not configured in this environment.';
+        if (actionsEl) actionsEl.hidden = false;
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const errorDesc = params.get('error_description');
+
+      if (errorDesc) {
+        if (statusEl) statusEl.textContent = `Verification failed: ${errorDesc}`;
+        if (actionsEl) actionsEl.hidden = false;
+        return;
+      }
+
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          if (statusEl) statusEl.textContent = `Could not complete verification: ${error.message}`;
+          if (actionsEl) actionsEl.hidden = false;
+          return;
+        }
+      }
+
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        await cloudLearningAdapter.syncOnSignIn(data.session.user);
+        if (statusEl) statusEl.textContent = 'Email verified and local progress synced! Redirecting to your dashboard…';
+        window.setTimeout(() => {
+          window.location.href = '/dashboard';
+        }, 700);
+      } else {
+        if (statusEl) statusEl.textContent = 'No active session found. Sign in with your email and password to continue.';
+        if (actionsEl) actionsEl.hidden = false;
+      }
+    }
+
+    void completeCallback();
+  </script>
+</HandbookLayout>

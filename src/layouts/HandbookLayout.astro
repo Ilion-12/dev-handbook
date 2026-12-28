@@ -4,7 +4,7 @@ import '../styles/global.css';
 export interface Props {
   title: string;
   description: string;
-  section?: 'home' | 'start-here' | 'learn' | 'projects' | 'stuck' | 'reference' | 'free-tools' | 'ai' | 'tools';
+  section?: 'home' | 'start-here' | 'learn' | 'projects' | 'stuck' | 'reference' | 'free-tools' | 'ai' | 'tools' | 'dashboard' | 'community';
   trackLesson?: {
     id: string;
     title: string;
@@ -159,6 +159,41 @@ const searchSuggestions = [
             </svg>
           </button>
 
+          <a
+            href="/auth"
+            class="header-signin-link"
+            id="header-signin-link"
+            title="Optional cloud sync & personal dashboard"
+          >
+            Sign In
+          </a>
+
+          <div class="header-account-wrap" id="header-account-wrap" hidden>
+            <button
+              type="button"
+              class="account-avatar-btn"
+              id="header-account-btn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="Open account menu"
+            >
+              <span class="account-avatar-circle" id="header-account-avatar">U</span>
+              <span class="unread-dot" data-unread-badge hidden aria-label="Unread notifications"></span>
+            </button>
+            <div class="account-dropdown" id="header-account-menu" role="menu" hidden>
+              <div class="account-dropdown-head">
+                <strong id="header-account-email" class="account-dropdown-email">Account</strong>
+                <span class="sync-pill" data-sync-status-pill data-sync-state="local">Local only</span>
+              </div>
+              <a href="/dashboard" role="menuitem">Dashboard &amp; Roadmaps</a>
+              <a href="/community" role="menuitem">Community Contributions</a>
+              <a href="/account" role="menuitem">Account &amp; Notifications</a>
+              <div class="account-dropdown-sep"></div>
+              <button type="button" role="menuitem" id="header-sync-now-btn">Sync Now</button>
+              <button type="button" role="menuitem" id="header-signout-btn">Sign Out</button>
+            </div>
+          </div>
+
           <button
             type="button"
             class="mobile-menu-btn"
@@ -183,6 +218,15 @@ const searchSuggestions = [
           <a href="/tools" aria-current={section === 'tools' ? 'page' : undefined}>
             Developer Toolbox (15 Utilities)
           </a>
+          <a href="/dashboard" aria-current={section === 'dashboard' ? 'page' : undefined}>
+            Personal Dashboard
+          </a>
+          <a href="/community" aria-current={section === 'community' ? 'page' : undefined}>
+            Community Contributions
+          </a>
+          <a href="/account">
+            Account &amp; Notifications
+          </a>
         </nav>
       </div>
     </header>
@@ -200,6 +244,8 @@ const searchSuggestions = [
         </div>
         <div class="footer-links">
           <a href="/learn">Learn</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/community">Community</a>
           <a href="/tools">Dev Toolbox</a>
           <a href="/projects">Projects</a>
           <a href="/stuck/debugging-lab">Debugging Lab</a>
@@ -377,11 +423,14 @@ const searchSuggestions = [
           return { version: 2, completed: [], bookmarks: [], recentlyViewed: [], searchHistory: [] };
         }
 
-        function writeStore(state) {
+        function writeStore(state, activity) {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } catch {
             // ignore
+          }
+          if (window.__devHandbookCloud && typeof window.__devHandbookCloud.notifyLocalMutation === 'function') {
+            window.__devHandbookCloud.notifyLocalMutation(state, activity);
           }
         }
 
@@ -521,10 +570,23 @@ const searchSuggestions = [
             if (!id) return;
             const state = readStore();
             const set = new Set(state.completed.map(normalizeId));
-            if (set.has(id)) set.delete(id);
-            else set.add(id);
+            const adding = !set.has(id);
+            if (adding) set.add(id);
+            else set.delete(id);
             state.completed = Array.from(set);
-            writeStore(state);
+            const trackFallback = trackRaw ? JSON.parse(trackRaw) : {};
+            writeStore(
+              state,
+              adding
+                ? {
+                    id,
+                    title: trackFallback.title || document.title,
+                    url: trackFallback.url || window.location.pathname,
+                    sectionLabel: trackFallback.sectionLabel || 'Handbook',
+                    activityType: 'completed',
+                  }
+                : undefined
+            );
             syncLearningUI();
             return;
           }
@@ -535,23 +597,37 @@ const searchSuggestions = [
             if (!id) return;
             const state = readStore();
             const exists = state.bookmarks.some((b) => normalizeId(b.id) === id);
+            const trackFallback = trackRaw ? JSON.parse(trackRaw) : {};
+            const bmTitle = bookmarkBtn.getAttribute('data-bookmark-title') || trackFallback.title || document.title;
+            const bmUrl = bookmarkBtn.getAttribute('data-bookmark-url') || trackFallback.url || window.location.pathname;
+            const bmSection =
+              bookmarkBtn.getAttribute('data-bookmark-section') || trackFallback.sectionLabel || 'Handbook';
             if (exists) {
               state.bookmarks = state.bookmarks.filter((b) => normalizeId(b.id) !== id);
             } else {
-              const trackFallback = trackRaw ? JSON.parse(trackRaw) : {};
               state.bookmarks = [
                 {
                   id,
-                  title: bookmarkBtn.getAttribute('data-bookmark-title') || trackFallback.title || document.title,
-                  url: bookmarkBtn.getAttribute('data-bookmark-url') || trackFallback.url || window.location.pathname,
-                  sectionLabel:
-                    bookmarkBtn.getAttribute('data-bookmark-section') || trackFallback.sectionLabel || 'Handbook',
+                  title: bmTitle,
+                  url: bmUrl,
+                  sectionLabel: bmSection,
                   timestamp: new Date().toISOString(),
                 },
                 ...state.bookmarks,
-              ].slice(0, 30);
+              ].slice(0, 50);
             }
-            writeStore(state);
+            writeStore(
+              state,
+              !exists
+                ? {
+                    id,
+                    title: bmTitle,
+                    url: bmUrl,
+                    sectionLabel: bmSection,
+                    activityType: 'bookmarked',
+                  }
+                : undefined
+            );
             syncLearningUI();
           }
         });
@@ -905,6 +981,10 @@ const searchSuggestions = [
           }
         }
       })();
+    </script>
+
+    <script>
+      import '../scripts/handbook-cloud';
     </script>
   </body>
 </html>

@@ -1,0 +1,915 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../lib/recommendations';
+---
+
+<HandbookLayout
+  title="Personal Developer Dashboard"
+  description="Track real learning progress, build a personalized curriculum roadmap, browse your bookmarks library, and inspect DevLab history."
+  section="dashboard"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Dashboard</span>
+  </nav>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h1 style="margin-bottom: 0.3rem;">Personal Developer Dashboard</h1>
+      <p class="lead" style="margin: 0;">
+        Real completion stats, deterministic learning roadmaps, personal bookmarks, and DevLab practice history.
+      </p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <span class="sync-pill" data-sync-status-pill data-sync-state="local">Local only</span>
+      <button type="button" class="btn btn-sm" id="dash-sync-btn" hidden>Sync Now</button>
+      <a href="/account" class="btn btn-sm" id="dash-account-link" hidden>Account &amp; Notifications</a>
+      <a href="/auth?next=/dashboard" class="btn btn-primary btn-sm" id="dash-signin-cta">Sign In for Cloud Sync</a>
+    </div>
+  </div>
+
+  <!-- Anonymous Info Banner -->
+  <div id="dash-local-banner" class="editorial-note" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+    <div style="font-size: 0.9rem;">
+      <strong>Working in Local Mode:</strong> Your stats below come directly from this browser's storage.
+      Sign in anytime to merge this progress into Supabase and sync across devices.
+    </div>
+    <a href="/auth?next=/dashboard" class="text-link" style="font-size: 0.88rem; white-space: nowrap;">Create free cloud account →</a>
+  </div>
+
+  <!-- 1. Learning Overview KPI Row (100% real derived metrics) -->
+  <section aria-labelledby="overview-heading" style="margin-bottom: 1.5rem;">
+    <h2 id="overview-heading" style="margin-top: 0.5rem;">Learning Overview</h2>
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Completed Lessons</span>
+        <strong class="kpi-value" id="kpi-completed-count">0</strong>
+        <span class="kpi-sub" id="kpi-completed-pct">0% of {CATALOG_LESSONS.length} tracked items</span>
+        <div class="progress-bar-wrap" style="margin-top: 0.5rem;">
+          <div class="progress-bar-fill" id="kpi-overall-bar"></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Completed Projects</span>
+        <strong class="kpi-value" id="kpi-projects-count">0</strong>
+        <span class="kpi-sub">Tracked from your real completions</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Active Roadmap</span>
+        <strong class="kpi-value" id="kpi-path-pct">0%</strong>
+        <span class="kpi-sub" id="kpi-path-title">Select a goal below</span>
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Learning Streak</span>
+        <strong class="kpi-value" id="kpi-streak">0 days</strong>
+        <span class="kpi-sub" id="kpi-activity-sub">0 today · 0 this week</span>
+      </div>
+    </div>
+
+    <div class="card" id="dash-continue-card" style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <span class="badge badge-now" style="margin-bottom: 0.35rem;">Continue Learning</span>
+        <h3 id="dash-continue-title" style="margin: 0.15rem 0 0.2rem; font-size: 1.05rem;">Start your first lesson</h3>
+        <p id="dash-continue-meta" style="margin: 0; font-size: 0.86rem; color: var(--ink-secondary);">
+          Open any lesson or project and Dev Handbook will track your next step automatically.
+        </p>
+      </div>
+      <a id="dash-continue-link" href="/start-here" class="btn btn-primary btn-sm">Resume →</a>
+    </div>
+  </section>
+
+  <!-- 2. Personalized Learning Path Builder & Recommended Next Lessons -->
+  <section class="card" aria-labelledby="roadmap-builder-heading" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+      <div>
+        <h2 id="roadmap-builder-heading" style="margin: 0; font-size: 1.3rem;">Personalized Learning Path</h2>
+        <p style="margin: 0.2rem 0 0; font-size: 0.88rem; color: var(--ink-secondary);">
+          Deterministic recommendations computed from curriculum prerequisites and your real incomplete topics — no AI API required.
+        </p>
+      </div>
+      <span id="roadmap-save-status" class="badge badge-meta">Local preview</span>
+    </div>
+
+    <form id="roadmap-form" class="roadmap-controls">
+      <div class="dash-field">
+        <label for="goal-select">Learning goal</label>
+        <select id="goal-select">
+          {
+            AVAILABLE_GOALS.map((g) => (
+              <option value={g.id}>{g.title}</option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="dash-field">
+        <label for="level-select">Current skill level</label>
+        <select id="level-select">
+          <option value="beginner">Beginner (new to coding or this stack)</option>
+          <option value="intermediate">Intermediate (know basics, building projects)</option>
+          <option value="advanced">Advanced (focusing on architecture &amp; production)</option>
+        </select>
+      </div>
+
+      <div class="dash-field" style="grid-column: 1 / -1;">
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--ink);">Technologies you want to learn</span>
+        <div class="tech-chip-grid" id="tech-chips">
+          {
+            AVAILABLE_TECHNOLOGIES.map((t) => (
+              <label class="tech-chip">
+                <input type="checkbox" name="tech" value={t.id} />
+                <span>{t.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+        <button type="submit" class="btn btn-primary btn-sm" id="save-roadmap-btn">Save Preferred Roadmap</button>
+        <span id="roadmap-msg" style="font-size: 0.85rem; color: var(--ink-secondary);"></span>
+      </div>
+    </form>
+
+    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <h3 style="margin: 0 0 0.6rem; font-size: 1rem;">Suggested Next Lessons (Prerequisites Met)</h3>
+      <div id="recommended-next-grid" class="grid-3"></div>
+    </div>
+
+    <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem;">
+        <h3 style="margin: 0; font-size: 1rem;">Your Roadmap Checklist</h3>
+        <span id="roadmap-step-counter" style="font-size: 0.84rem; color: var(--ink-muted);">0 / 0 completed</span>
+      </div>
+      <ol id="roadmap-steps-list" class="row-list" style="list-style: none; padding: 0; margin: 0;"></ol>
+    </div>
+  </section>
+
+  <!-- 3. Personal Library (Bookmarks + Recently Viewed) -->
+  <section class="grid-2" style="margin-bottom: 1.5rem;">
+    <div class="card" aria-labelledby="library-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem;">
+        <h2 id="library-heading" style="margin: 0; font-size: 1.2rem;">Personal Library (Bookmarks)</h2>
+        <span id="bookmark-total-badge" class="badge badge-meta">0 saved</span>
+      </div>
+
+      <div class="lib-filter-bar" role="group" aria-label="Filter bookmarks by type">
+        <button type="button" class="search-chip" data-bm-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="search-chip" data-bm-filter="lesson" aria-pressed="false">Lessons</button>
+        <button type="button" class="search-chip" data-bm-filter="project" aria-pressed="false">Projects</button>
+        <button type="button" class="search-chip" data-bm-filter="troubleshooting" aria-pressed="false">Troubleshooting</button>
+        <button type="button" class="search-chip" data-bm-filter="reference" aria-pressed="false">Reference</button>
+      </div>
+
+      <ul id="dash-bookmarks-list" class="dash-list" style="margin-top: 0.75rem;"></ul>
+    </div>
+
+    <div class="card" aria-labelledby="recent-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;">
+        <h2 id="recent-heading" style="margin: 0; font-size: 1.2rem;">Recently Viewed &amp; Completed</h2>
+      </div>
+      <ul id="dash-recent-list" class="dash-list"></ul>
+    </div>
+  </section>
+
+  <!-- 4. Learning Activity & Cloud DevLab Progress -->
+  <section class="grid-2">
+    <div class="card" aria-labelledby="activity-heading">
+      <h2 id="activity-heading" style="margin: 0 0 0.35rem; font-size: 1.2rem;">Learning Activity History</h2>
+      <p style="margin: 0 0 0.85rem; font-size: 0.85rem; color: var(--ink-muted);" id="activity-metrics-line">
+        Derived strictly from your real session and completion records.
+      </p>
+      <ul id="dash-activity-list" class="dash-list"></ul>
+    </div>
+
+    <div class="card" aria-labelledby="devlab-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <h2 id="devlab-heading" style="margin: 0; font-size: 1.2rem;">DevLab Debugging History</h2>
+        <a href="/stuck/debugging-lab" class="text-link" style="font-size: 0.86rem;">Open Lab →</a>
+      </div>
+      <div id="dash-devlab-content">
+        <p style="color: var(--ink-muted); font-size: 0.9rem; margin: 0;">
+          No DevLab attempts recorded yet. Try the 10-minute simulated DevTools challenge to earn your first badge.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+    .roadmap-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 680px) {
+      .roadmap-controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .dash-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .dash-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .dash-field select {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.9rem;
+    }
+    .tech-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tech-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tech-chip:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lib-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .dash-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .dash-list :global(li) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+    .dash-list :global(a) {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      min-width: 0;
+    }
+    .dash-list :global(a:hover) {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+  </style>
+
+  <script>
+    import type { User } from '@supabase/supabase-js';
+    import { getSupabaseClient } from '../../lib/supabase';
+    import {
+      BrowserLearningAdapter,
+      classifyItemType,
+      computeActivityMetrics,
+      normalizeItemId,
+      toggleBookmark,
+      type LearningState,
+    } from '../../lib/learning-store';
+    import { cloudLearningAdapter, loadLocalDevLabMap, type LocalDevLabRecord } from '../../lib/cloud-sync';
+    import {
+      AVAILABLE_GOALS,
+      CATALOG_LESSONS,
+      buildRecommendedRoadmap,
+    } from '../../lib/recommendations';
+    import type { SkillLevel } from '../../lib/database.types';
+
+    const LOCAL_PATH_KEY = 'dev-handbook:local-roadmap:v1';
+    const browserAdapter = new BrowserLearningAdapter();
+
+    let activeUser: User | null = null;
+    let activeBookmarkFilter = 'all';
+    let savedGoalId = AVAILABLE_GOALS[0].id;
+    let savedSkillLevel: SkillLevel = 'beginner';
+    let savedTechs: string[] = [...AVAILABLE_GOALS[0].defaultTechnologies];
+    let savedCloudPathId: string | null = null;
+
+    function loadLocalPathConfig() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PATH_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.goalId) savedGoalId = p.goalId;
+        if (p.skillLevel) savedSkillLevel = p.skillLevel;
+        if (Array.isArray(p.technologies)) savedTechs = p.technologies;
+      } catch {
+        // ignore
+      }
+    }
+
+    function applyPathFormValues() {
+      const goalEl = document.getElementById('goal-select') as HTMLSelectElement | null;
+      const levelEl = document.getElementById('level-select') as HTMLSelectElement | null;
+      if (goalEl) goalEl.value = savedGoalId;
+      if (levelEl) levelEl.value = savedSkillLevel;
+      document.querySelectorAll<HTMLInputElement>('#tech-chips input[type="checkbox"]').forEach((cb) => {
+        cb.checked = savedTechs.includes(cb.value);
+      });
+    }
+
+    function renderOverviewAndRoadmap(state: LearningState) {
+      const completedSet = new Set(state.completed.map(normalizeItemId));
+      const completedProjects = state.completed.filter((id) => normalizeItemId(id).startsWith('projects/')).length;
+      const trackedCompleted = CATALOG_LESSONS.filter((l) => completedSet.has(l.id)).length;
+      const pct = CATALOG_LESSONS.length > 0 ? Math.round((trackedCompleted / CATALOG_LESSONS.length) * 100) : 0;
+
+      const countEl = document.getElementById('kpi-completed-count');
+      const pctEl = document.getElementById('kpi-completed-pct');
+      const barEl = document.getElementById('kpi-overall-bar') as HTMLElement | null;
+      const projEl = document.getElementById('kpi-projects-count');
+      if (countEl) countEl.textContent = String(state.completed.length);
+      if (pctEl) pctEl.textContent = `${pct}% of ${CATALOG_LESSONS.length} core curriculum items`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (projEl) projEl.textContent = String(completedProjects);
+
+      // Continue learning card
+      const last = state.recentlyViewed[0];
+      const contTitle = document.getElementById('dash-continue-title');
+      const contMeta = document.getElementById('dash-continue-meta');
+      const contLink = document.getElementById('dash-continue-link') as HTMLAnchorElement | null;
+      if (last && contTitle && contMeta && contLink) {
+        contTitle.textContent = last.title;
+        contMeta.textContent = `${last.sectionLabel} · Last opened ${new Date(last.timestamp).toLocaleDateString()}`;
+        contLink.href = last.url;
+        contLink.textContent = 'Continue →';
+      }
+
+      // Deterministic Personalized Roadmap
+      const roadmap = buildRecommendedRoadmap({
+        goalId: savedGoalId,
+        skillLevel: savedSkillLevel,
+        technologies: savedTechs,
+        completedIds: state.completed,
+      });
+
+      const pathPctEl = document.getElementById('kpi-path-pct');
+      const pathTitleEl = document.getElementById('kpi-path-title');
+      const stepCounter = document.getElementById('roadmap-step-counter');
+      if (pathPctEl) pathPctEl.textContent = `${roadmap.percent}%`;
+      if (pathTitleEl) pathTitleEl.textContent = roadmap.goal.title;
+      if (stepCounter) stepCounter.textContent = `${roadmap.completedCount} / ${roadmap.totalCount} completed`;
+
+      // Next lessons grid
+      const nextGrid = document.getElementById('recommended-next-grid');
+      if (nextGrid) {
+        nextGrid.innerHTML = '';
+        if (roadmap.nextLessons.length === 0) {
+          nextGrid.innerHTML = '<p style="margin: 0; color: var(--accent); font-weight: 600;">You completed every step in this personalized roadmap!</p>';
+        } else {
+          for (const rec of roadmap.nextLessons) {
+            const card = document.createElement('a');
+            card.className = 'card card-link';
+            card.href = rec.lesson.href;
+
+            const top = document.createElement('div');
+            top.style.display = 'flex';
+            top.style.gap = '0.4rem';
+            top.style.alignItems = 'center';
+            const badge = document.createElement('span');
+            badge.className = rec.ready ? 'badge badge-now' : 'badge badge-next';
+            badge.textContent = rec.ready ? 'Ready next' : 'Recommended';
+            const dur = document.createElement('span');
+            dur.className = 'badge badge-meta';
+            dur.textContent = rec.lesson.duration;
+            top.append(badge, dur);
+
+            const h = document.createElement('h3');
+            h.style.fontSize = '0.98rem';
+            h.textContent = rec.lesson.title;
+
+            const p = document.createElement('p');
+            p.style.fontSize = '0.84rem';
+            p.textContent =
+              rec.missingPrerequisites.length > 0
+                ? `Recommended after: ${rec.missingPrerequisites.map((x) => x.title).join(', ')}`
+                : `${rec.lesson.track} · Prerequisites satisfied`;
+
+            card.append(top, h, p);
+            nextGrid.appendChild(card);
+          }
+        }
+      }
+
+      // Full roadmap checklist
+      const listEl = document.getElementById('roadmap-steps-list');
+      if (listEl) {
+        listEl.innerHTML = '';
+        roadmap.steps.forEach((step, idx) => {
+          const li = document.createElement('li');
+          li.className = 'row-item';
+
+          const left = document.createElement('div');
+          left.style.display = 'flex';
+          left.style.flexWrap = 'wrap';
+          left.style.alignItems = 'baseline';
+          left.style.gap = '0.45rem 0.7rem';
+
+          const num = document.createElement('span');
+          num.style.fontFamily = 'var(--font-mono)';
+          num.style.fontSize = '0.8rem';
+          num.style.fontWeight = '700';
+          num.style.color = 'var(--accent)';
+          num.textContent = String(idx + 1).padStart(2, '0');
+
+          const a = document.createElement('a');
+          a.href = step.lesson.href;
+          a.style.fontWeight = '700';
+          a.style.color = 'var(--ink)';
+          a.style.textDecoration = 'none';
+          a.textContent = step.lesson.title;
+
+          left.append(num, a);
+
+          const right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.alignItems = 'center';
+          right.style.gap = '0.45rem';
+
+          const statusBadge = document.createElement('span');
+          if (step.completed) {
+            statusBadge.className = 'badge badge-now';
+            statusBadge.textContent = '✓ Done';
+          } else if (step.ready) {
+            statusBadge.className = 'badge badge-next';
+            statusBadge.textContent = 'Ready';
+          } else {
+            statusBadge.className = 'badge badge-later';
+            statusBadge.textContent = 'Prereq pending';
+          }
+
+          const dur = document.createElement('span');
+          dur.style.fontSize = '0.8rem';
+          dur.style.color = 'var(--ink-muted)';
+          dur.textContent = step.lesson.duration;
+
+          right.append(statusBadge, dur);
+          li.append(left, right);
+          listEl.appendChild(li);
+        });
+      }
+    }
+
+    function renderLibrary(state: LearningState) {
+      const totalBadge = document.getElementById('bookmark-total-badge');
+      if (totalBadge) totalBadge.textContent = `${state.bookmarks.length} saved`;
+
+      const bmList = document.getElementById('dash-bookmarks-list');
+      if (bmList) {
+        const filtered = state.bookmarks.filter((item) => {
+          if (activeBookmarkFilter === 'all') return true;
+          return classifyItemType(item.id, item.url) === activeBookmarkFilter;
+        });
+
+        bmList.innerHTML = '';
+        if (filtered.length === 0) {
+          bmList.innerHTML =
+            '<li style="color: var(--ink-muted);">No bookmarks in this category yet. Click "Bookmark" on any lesson, project, or guide.</li>';
+        } else {
+          for (const item of filtered) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = item.url;
+            a.textContent = item.title;
+
+            const right = document.createElement('div');
+            right.style.display = 'flex';
+            right.style.alignItems = 'center';
+            right.style.gap = '0.4rem';
+            const tag = document.createElement('span');
+            tag.className = 'badge badge-meta';
+            tag.textContent = item.sectionLabel;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'btn btn-sm';
+            rm.textContent = 'Remove';
+            rm.addEventListener('click', () => {
+              const next = toggleBookmark(browserAdapter.load(), item);
+              cloudLearningAdapter.save(next);
+              renderAllLocal();
+            });
+            right.append(tag, rm);
+            li.append(a, right);
+            bmList.appendChild(li);
+          }
+        }
+      }
+
+      const recentList = document.getElementById('dash-recent-list');
+      if (recentList) {
+        recentList.innerHTML = '';
+        if (state.recentlyViewed.length === 0) {
+          recentList.innerHTML =
+            '<li style="color: var(--ink-muted);">No recently viewed pages yet. Start with <a href="/start-here">Start Here</a>.</li>';
+        } else {
+          for (const item of state.recentlyViewed.slice(0, 8)) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = item.url;
+            a.textContent = item.title;
+
+            const meta = document.createElement('span');
+            meta.className = 'badge badge-meta';
+            meta.textContent = item.sectionLabel;
+            li.append(a, meta);
+            recentList.appendChild(li);
+          }
+        }
+      }
+    }
+
+    function renderActivity(
+      records: Array<{ title: string; url: string; activity_type: string; occurred_at: string }>
+    ) {
+      const metrics = computeActivityMetrics(records.map((r) => r.occurred_at));
+      const streakEl = document.getElementById('kpi-streak');
+      const actSub = document.getElementById('kpi-activity-sub');
+      const metricsLine = document.getElementById('activity-metrics-line');
+      if (streakEl) streakEl.textContent = `${metrics.currentStreak} ${metrics.currentStreak === 1 ? 'day' : 'days'}`;
+      if (actSub) actSub.textContent = `${metrics.todayCount} today · ${metrics.weekCount} in last 7 days`;
+      if (metricsLine) {
+        metricsLine.textContent = `Today: ${metrics.todayCount} · Past 7 days: ${metrics.weekCount} · Current streak: ${metrics.currentStreak}d · Best streak: ${metrics.longestStreak}d`;
+      }
+
+      const listEl = document.getElementById('dash-activity-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (records.length === 0) {
+        listEl.innerHTML =
+          '<li style="color: var(--ink-muted);">No activity recorded yet. Complete a lesson or open a guide to build your real learning history.</li>';
+        return;
+      }
+
+      const labelMap: Record<string, string> = {
+        viewed: 'Viewed',
+        completed: 'Completed',
+        bookmarked: 'Bookmarked',
+        devlab_completed: 'DevLab Solved',
+      };
+
+      for (const rec of records.slice(0, 10)) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = rec.url.startsWith('/') ? rec.url : '/';
+        a.textContent = rec.title;
+
+        const right = document.createElement('span');
+        right.style.fontSize = '0.78rem';
+        right.style.color = 'var(--ink-muted)';
+        right.textContent = `${labelMap[rec.activity_type] || rec.activity_type} · ${new Date(rec.occurred_at).toLocaleDateString()}`;
+        li.append(a, right);
+        listEl.appendChild(li);
+      }
+    }
+
+    function renderDevLab(records: LocalDevLabRecord[]) {
+      const wrap = document.getElementById('dash-devlab-content');
+      if (!wrap) return;
+      if (records.length === 0) {
+        wrap.innerHTML =
+          '<p style="color: var(--ink-muted); font-size: 0.9rem; margin: 0;">No DevLab attempts recorded yet. Try the <a href="/stuck/debugging-lab">10-minute simulated DevTools challenge</a> to earn your first badge.</p>';
+        return;
+      }
+
+      wrap.innerHTML = '';
+      for (const rec of records) {
+        const box = document.createElement('div');
+        box.style.padding = '0.75rem';
+        box.style.border = '1px solid var(--border)';
+        box.style.borderRadius = 'var(--radius-sm)';
+        box.style.background = 'var(--bg)';
+        box.style.marginBottom = '0.6rem';
+
+        const head = document.createElement('div');
+        head.style.display = 'flex';
+        head.style.justifyContent = 'space-between';
+        head.style.alignItems = 'center';
+        head.style.gap = '0.5rem';
+        head.style.marginBottom = '0.35rem';
+
+        const title = document.createElement('strong');
+        title.textContent =
+          rec.scenarioId === 'blank-task-list' ? 'Why Is the Task List Blank?' : rec.scenarioId;
+
+        const badge = document.createElement('span');
+        badge.className = rec.completed ? 'badge badge-now' : 'badge badge-next';
+        badge.textContent = rec.completed ? `Solved · ${rec.bestScore}/100` : `In Progress · ${rec.attempts} attempts`;
+        head.append(title, badge);
+
+        const stats = document.createElement('p');
+        stats.style.margin = '0 0 0.45rem';
+        stats.style.fontSize = '0.84rem';
+        stats.style.color = 'var(--ink-secondary)';
+        stats.textContent = `Attempts: ${rec.attempts} · Clues inspected: ${rec.cluesInspected}/4 · Hints used: ${rec.hintsUsed}`;
+
+        box.append(head, stats);
+
+        if (rec.achievements.length > 0) {
+          const achWrap = document.createElement('div');
+          achWrap.style.display = 'flex';
+          achWrap.style.flexWrap = 'wrap';
+          achWrap.style.gap = '0.35rem';
+          for (const ach of rec.achievements) {
+            const chip = document.createElement('span');
+            chip.className = 'badge badge-meta';
+            chip.textContent = `★ ${ach}`;
+            achWrap.appendChild(chip);
+          }
+          box.appendChild(achWrap);
+        }
+
+        wrap.appendChild(box);
+      }
+    }
+
+    function renderAllLocal() {
+      const state = browserAdapter.load();
+      renderOverviewAndRoadmap(state);
+      renderLibrary(state);
+      const localActivities = state.recentlyViewed.map((item) => ({
+        title: item.title,
+        url: item.url,
+        activity_type: state.completed.includes(normalizeItemId(item.id)) ? 'completed' : 'viewed',
+        occurred_at: item.timestamp,
+      }));
+      renderActivity(localActivities);
+      renderDevLab(Object.values(loadLocalDevLabMap()));
+    }
+
+    async function loadCloudDashboard(user: User) {
+      const supabase = getSupabaseClient();
+      if (!supabase) return;
+
+      document.getElementById('dash-local-banner')?.setAttribute('hidden', '');
+      document.getElementById('dash-signin-cta')?.setAttribute('hidden', '');
+      document.getElementById('dash-sync-btn')?.removeAttribute('hidden');
+      document.getElementById('dash-account-link')?.removeAttribute('hidden');
+
+      await cloudLearningAdapter.syncOnSignIn(user);
+      const state = browserAdapter.load();
+
+      const [pathsRes, activityRes, devLabRes] = await Promise.all([
+        supabase
+          .from('user_learning_paths')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false })
+          .limit(1),
+        supabase
+          .from('user_recent_activity')
+          .select('title, url, activity_type, occurred_at')
+          .eq('user_id', user.id)
+          .order('occurred_at', { ascending: false })
+          .limit(60),
+        supabase
+          .from('user_dev_lab_progress')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('last_attempt_at', { ascending: false }),
+      ]);
+
+      if (!pathsRes.error && pathsRes.data && pathsRes.data.length > 0) {
+        const p = pathsRes.data[0];
+        savedCloudPathId = p.id;
+        savedGoalId = p.goal_id;
+        savedSkillLevel = p.skill_level;
+        savedTechs = p.selected_technologies || [];
+        applyPathFormValues();
+        const badge = document.getElementById('roadmap-save-status');
+        if (badge) {
+          badge.className = 'badge badge-now';
+          badge.textContent = 'Cloud synced';
+        }
+      }
+
+      renderOverviewAndRoadmap(state);
+      renderLibrary(state);
+
+      if (!activityRes.error && activityRes.data && activityRes.data.length > 0) {
+        renderActivity(activityRes.data);
+      }
+
+      if (!devLabRes.error && devLabRes.data) {
+        renderDevLab(
+          devLabRes.data.map((r) => ({
+            scenarioId: r.scenario_id,
+            completed: r.completed,
+            bestScore: r.best_score,
+            attempts: r.attempts,
+            hintsUsed: r.hints_used,
+            cluesInspected: r.clues_inspected,
+            achievements: r.achievements || [],
+            lastAttemptAt: r.last_attempt_at,
+            completedAt: r.completed_at,
+          }))
+        );
+      }
+    }
+
+    // Wire bookmark filter chips
+    document.querySelectorAll<HTMLButtonElement>('[data-bm-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBookmarkFilter = btn.dataset.bmFilter || 'all';
+        document.querySelectorAll('[data-bm-filter]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn))
+        );
+        renderLibrary(browserAdapter.load());
+      });
+    });
+
+    // Wire live preview & saving for Personalized Learning Path
+    const goalSelect = document.getElementById('goal-select') as HTMLSelectElement | null;
+    const levelSelect = document.getElementById('level-select') as HTMLSelectElement | null;
+
+    function readFormSelection() {
+      savedGoalId = goalSelect?.value || AVAILABLE_GOALS[0].id;
+      savedSkillLevel = (levelSelect?.value || 'beginner') as SkillLevel;
+      savedTechs = Array.from(
+        document.querySelectorAll<HTMLInputElement>('#tech-chips input[type="checkbox"]:checked')
+      ).map((cb) => cb.value);
+    }
+
+    goalSelect?.addEventListener('change', () => {
+      const g = AVAILABLE_GOALS.find((x) => x.id === goalSelect.value);
+      if (g) {
+        savedGoalId = g.id;
+        savedTechs = [...g.defaultTechnologies];
+        applyPathFormValues();
+        renderOverviewAndRoadmap(browserAdapter.load());
+      }
+    });
+
+    levelSelect?.addEventListener('change', () => {
+      readFormSelection();
+      renderOverviewAndRoadmap(browserAdapter.load());
+    });
+
+    document.getElementById('tech-chips')?.addEventListener('change', () => {
+      readFormSelection();
+      renderOverviewAndRoadmap(browserAdapter.load());
+    });
+
+    document.getElementById('roadmap-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      readFormSelection();
+      const msgEl = document.getElementById('roadmap-msg');
+      const goal = AVAILABLE_GOALS.find((g) => g.id === savedGoalId) || AVAILABLE_GOALS[0];
+
+      try {
+        localStorage.setItem(
+          LOCAL_PATH_KEY,
+          JSON.stringify({ goalId: savedGoalId, skillLevel: savedSkillLevel, technologies: savedTechs })
+        );
+      } catch {
+        // ignore
+      }
+
+      renderOverviewAndRoadmap(browserAdapter.load());
+
+      const supabase = getSupabaseClient();
+      if (!supabase || !activeUser) {
+        if (msgEl) {
+          msgEl.textContent = 'Saved in this browser. Sign in to sync your personalized roadmap across devices.';
+        }
+        return;
+      }
+
+      const saveBtn = document.getElementById('save-roadmap-btn') as HTMLButtonElement | null;
+      if (saveBtn) saveBtn.disabled = true;
+
+      const { data: pathRow, error } = await supabase
+        .from('user_learning_paths')
+        .upsert(
+          {
+            user_id: activeUser.id,
+            goal_id: goal.id,
+            goal_title: goal.title,
+            skill_level: savedSkillLevel,
+            selected_technologies: savedTechs,
+            is_active: true,
+          },
+          { onConflict: 'user_id,goal_id' }
+        )
+        .select('id')
+        .single();
+
+      if (error || !pathRow) {
+        if (msgEl) msgEl.textContent = `Could not save to cloud: ${error?.message || 'Unknown error'}`;
+        if (saveBtn) saveBtn.disabled = false;
+        return;
+      }
+
+      savedCloudPathId = pathRow.id;
+      const roadmap = buildRecommendedRoadmap({
+        goalId: savedGoalId,
+        skillLevel: savedSkillLevel,
+        technologies: savedTechs,
+        completedIds: browserAdapter.load().completed,
+      });
+
+      const progressRows = roadmap.steps.map((s) => ({
+        user_id: activeUser!.id,
+        path_id: savedCloudPathId!,
+        step_id: s.lesson.id,
+        status: (s.completed ? 'completed' : 'not_started') as 'completed' | 'not_started',
+        completed_at: s.completed ? new Date().toISOString() : null,
+      }));
+
+      if (progressRows.length > 0) {
+        await supabase.from('user_path_progress').upsert(progressRows, {
+          onConflict: 'user_id,path_id,step_id',
+        });
+      }
+
+      const badge = document.getElementById('roadmap-save-status');
+      if (badge) {
+        badge.className = 'badge badge-now';
+        badge.textContent = 'Cloud synced';
+      }
+      if (msgEl) msgEl.textContent = 'Roadmap & step progress saved to Supabase!';
+      if (saveBtn) saveBtn.disabled = false;
+    });
+
+    document.getElementById('dash-sync-btn')?.addEventListener('click', async () => {
+      if (!activeUser) return;
+      await loadCloudDashboard(activeUser);
+    });
+
+    loadLocalPathConfig();
+    applyPathFormValues();
+    renderAllLocal();
+
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          activeUser = data.session.user;
+          void loadCloudDashboard(activeUser);
+        }
+      });
+    }
+  </script>
+</HandbookLayout>

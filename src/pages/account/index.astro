@@ -1,0 +1,459 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+---
+
+<HandbookLayout
+  title="Account Settings & Notifications"
+  description="Manage your Dev Handbook profile, cloud sync status, notification preferences, and in-app notifications."
+  section="home"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Account Settings</span>
+  </nav>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h1 style="margin-bottom: 0.3rem;">Account Settings &amp; Notifications</h1>
+      <p class="lead" style="margin: 0;">Protected profile controls, cloud synchronization status, and in-app notification preferences.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <span class="sync-pill" data-sync-status-pill data-sync-state="local">Local only</span>
+      <button type="button" class="btn btn-sm" id="account-sync-btn" hidden>Sync Now</button>
+      <button type="button" class="btn btn-sm" id="account-signout-btn" hidden>Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Anonymous Gate -->
+  <section id="account-auth-gate" class="card" hidden>
+    <h2 style="margin-top: 0;">Sign in to manage your cloud account</h2>
+    <p style="color: var(--ink-secondary);">
+      Account settings, profile info, and cloud notification preferences require a Dev Handbook account.
+      You can continue reading all lessons and using local browser storage without signing in.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      <a href="/auth?next=/account" class="btn btn-primary">Sign In / Create Account →</a>
+      <a href="/dashboard" class="btn">View Local Progress Dashboard</a>
+    </div>
+  </section>
+
+  <!-- Loading state -->
+  <section id="account-loading" class="card">
+    <p style="margin: 0; color: var(--ink-secondary);">Checking session and loading account settings…</p>
+  </section>
+
+  <!-- Authenticated Settings Grid -->
+  <div id="account-content" hidden>
+    <div class="grid-2" style="margin-bottom: 1.25rem;">
+      <!-- Profile Management -->
+      <section class="card" aria-labelledby="profile-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <h2 id="profile-heading" style="margin: 0; font-size: 1.2rem;">Profile</h2>
+          <span id="profile-role-badge" class="badge badge-meta">learner</span>
+        </div>
+        <p id="profile-email-line" style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 1rem;"></p>
+
+        <div id="profile-msg" role="status" aria-live="polite" style="margin-bottom: 0.75rem;"></div>
+
+        <form id="profile-form" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div class="acc-field">
+            <label for="prof-display-name">Display name</label>
+            <input id="prof-display-name" type="text" required minlength="1" maxlength="80" />
+          </div>
+          <div class="acc-field">
+            <label for="prof-username">Username (optional — lowercase letters, numbers, - or _)</label>
+            <input id="prof-username" type="text" pattern="[a-z0-9][a-z0-9_-]{2,29}" placeholder="e.g. troy-dev" />
+          </div>
+          <div class="acc-field">
+            <label for="prof-bio">Short bio (max 300 characters)</label>
+            <textarea id="prof-bio" rows="3" maxlength="300" placeholder="What are you learning or building right now?"></textarea>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;">
+            <button type="submit" class="btn btn-primary btn-sm" id="profile-save-btn">Save Profile</button>
+            <a href="/auth/reset-password" class="btn btn-sm">Change Password</a>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notification & Learning Preferences -->
+      <section class="card" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading" style="margin: 0 0 0.35rem; font-size: 1.2rem;">Notification &amp; Learning Preferences</h2>
+        <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 1rem;">
+          Saved to Supabase. Preferences control in-app notifications only — Dev Handbook never sends unsolicited emails without explicit opt-in and a configured notification provider.
+        </p>
+
+        <div id="prefs-msg" role="status" aria-live="polite" style="margin-bottom: 0.75rem;"></div>
+
+        <form id="prefs-form" style="display: flex; flex-direction: column; gap: 0.7rem;">
+          <label class="pref-toggle">
+            <input type="checkbox" id="pref-learning-reminders" />
+            <span><strong>Learning reminders</strong><small>In-app nudges to continue your active roadmap.</small></span>
+          </label>
+          <label class="pref-toggle">
+            <input type="checkbox" id="pref-new-materials" />
+            <span><strong>New learning materials</strong><small>Updates when new curriculum guides or projects are added.</small></span>
+          </label>
+          <label class="pref-toggle">
+            <input type="checkbox" id="pref-bookmarked-updates" />
+            <span><strong>Updates to bookmarked resources</strong><small>Alerts when a bookmarked guide or tool changes.</small></span>
+          </label>
+          <label class="pref-toggle">
+            <input type="checkbox" id="pref-submission-status" />
+            <span><strong>Community submission status</strong><small>In-app notice when your submission is reviewed, approved, or rejected.</small></span>
+          </label>
+          <label class="pref-toggle">
+            <input type="checkbox" id="pref-account-notices" />
+            <span><strong>Important account notifications</strong><small>Sync confirmations and account security updates.</small></span>
+          </label>
+
+          <div class="grid-2" style="margin-top: 0.35rem;">
+            <div class="acc-field">
+              <label for="pref-terminal">Preferred terminal</label>
+              <select id="pref-terminal">
+                <option value="powershell">Windows PowerShell</option>
+                <option value="bash">macOS / Linux Bash</option>
+              </select>
+            </div>
+            <div class="acc-field">
+              <label for="pref-track">Primary focus</label>
+              <select id="pref-track">
+                <option value="web">Web / Full-Stack</option>
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="backend">Backend &amp; SQL</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-primary btn-sm" id="prefs-save-btn">Save Preferences</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- In-App Notifications Inbox -->
+    <section class="card" aria-labelledby="inbox-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem;">
+        <div>
+          <h2 id="inbox-heading" style="margin: 0; font-size: 1.2rem;">In-App Notifications</h2>
+          <p style="margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--ink-muted);" data-sync-status-detail>
+            Synced with Supabase
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" id="mark-all-read-btn">Mark All Read</button>
+      </div>
+      <div id="notifications-list" style="display: flex; flex-direction: column; gap: 0.55rem;">
+        <p style="margin: 0; color: var(--ink-muted); font-size: 0.9rem;">Loading notifications…</p>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .acc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .acc-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .acc-field input,
+    .acc-field textarea,
+    .acc-field select {
+      padding: 0.5rem 0.68rem;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+    .pref-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .pref-toggle input {
+      margin-top: 0.2rem;
+    }
+    .pref-toggle span {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      font-size: 0.88rem;
+    }
+    .pref-toggle small {
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+    }
+    .notif-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+    .notif-row[data-unread='true'] {
+      border-left: 3px solid var(--accent);
+      background: var(--bg-elevated);
+    }
+  </style>
+
+  <script>
+    import { getSupabaseClient } from '../../lib/supabase';
+    import { cloudLearningAdapter } from '../../lib/cloud-sync';
+
+    const gateEl = document.getElementById('account-auth-gate');
+    const loadingEl = document.getElementById('account-loading');
+    const contentEl = document.getElementById('account-content');
+    const syncBtn = document.getElementById('account-sync-btn') as HTMLButtonElement | null;
+    const signOutBtn = document.getElementById('account-signout-btn') as HTMLButtonElement | null;
+
+    function setBox(id: string, cls: string, text: string) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const div = document.createElement('div');
+      div.className = cls;
+      div.style.margin = '0';
+      div.textContent = text;
+      target.innerHTML = '';
+      target.appendChild(div);
+    }
+
+    async function initAccountPage() {
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (gateEl) gateEl.hidden = false;
+        return;
+      }
+
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (loadingEl) loadingEl.hidden = true;
+
+      if (!user) {
+        if (gateEl) gateEl.hidden = false;
+        return;
+      }
+
+      if (contentEl) contentEl.hidden = false;
+      if (syncBtn) syncBtn.hidden = false;
+      if (signOutBtn) signOutBtn.hidden = false;
+
+      const emailLine = document.getElementById('profile-email-line');
+      if (emailLine) emailLine.textContent = `Signed in as ${user.email || user.id}`;
+
+      const [profileRes, prefsRes] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+        supabase.from('user_preferences').select('*').eq('user_id', user.id).maybeSingle(),
+      ]);
+
+      const prof = profileRes.data;
+      (document.getElementById('prof-display-name') as HTMLInputElement).value =
+        prof?.display_name || String(user.user_metadata?.display_name || 'Learner');
+      (document.getElementById('prof-username') as HTMLInputElement).value = prof?.username || '';
+      (document.getElementById('prof-bio') as HTMLTextAreaElement).value = prof?.bio || '';
+      const roleBadge = document.getElementById('profile-role-badge');
+      if (roleBadge) roleBadge.textContent = prof?.role || 'learner';
+
+      const prefs = prefsRes.data;
+      (document.getElementById('pref-learning-reminders') as HTMLInputElement).checked = Boolean(
+        prefs?.learning_reminders
+      );
+      (document.getElementById('pref-new-materials') as HTMLInputElement).checked =
+        prefs?.new_learning_materials ?? true;
+      (document.getElementById('pref-bookmarked-updates') as HTMLInputElement).checked =
+        prefs?.bookmarked_updates ?? true;
+      (document.getElementById('pref-submission-status') as HTMLInputElement).checked =
+        prefs?.submission_status_updates ?? true;
+      (document.getElementById('pref-account-notices') as HTMLInputElement).checked =
+        prefs?.important_account_notices ?? true;
+      (document.getElementById('pref-terminal') as HTMLSelectElement).value =
+        prefs?.preferred_terminal || 'powershell';
+      (document.getElementById('pref-track') as HTMLSelectElement).value =
+        prefs?.preferred_track || 'web';
+
+      async function renderNotifications() {
+        const listEl = document.getElementById('notifications-list');
+        if (!listEl || !supabase || !user) return;
+        const { data: rows, error } = await supabase
+          .from('notifications')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(30);
+
+        if (error) {
+          listEl.textContent = `Could not load notifications: ${error.message}`;
+          return;
+        }
+        if (!rows || rows.length === 0) {
+          listEl.innerHTML = '<p style="margin: 0; color: var(--ink-muted); font-size: 0.9rem;">No notifications yet.</p>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        for (const n of rows) {
+          const row = document.createElement('div');
+          row.className = 'notif-row';
+          row.setAttribute('data-unread', String(!n.read_at));
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+          const title = document.createElement('strong');
+          title.textContent = n.title;
+          title.style.display = 'block';
+          const body = document.createElement('p');
+          body.textContent = n.body;
+          body.style.margin = '0.2rem 0 0.35rem';
+          body.style.fontSize = '0.88rem';
+          body.style.color = 'var(--ink-secondary)';
+
+          const meta = document.createElement('div');
+          meta.style.display = 'flex';
+          meta.style.gap = '0.65rem';
+          meta.style.alignItems = 'center';
+          meta.style.fontSize = '0.78rem';
+          meta.style.color = 'var(--ink-muted)';
+          meta.textContent = new Date(n.created_at).toLocaleString();
+
+          if (n.action_url && n.action_url.startsWith('/')) {
+            const link = document.createElement('a');
+            link.href = n.action_url;
+            link.className = 'text-link';
+            link.textContent = 'Open →';
+            meta.appendChild(link);
+          }
+
+          left.append(title, body, meta);
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '0.35rem';
+          actions.style.flexShrink = '0';
+
+          if (!n.read_at) {
+            const readBtn = document.createElement('button');
+            readBtn.type = 'button';
+            readBtn.className = 'btn btn-sm';
+            readBtn.textContent = 'Mark read';
+            readBtn.addEventListener('click', async () => {
+              await supabase
+                .from('notifications')
+                .update({ read_at: new Date().toISOString() })
+                .eq('id', n.id);
+              await renderNotifications();
+            });
+            actions.appendChild(readBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-sm';
+          delBtn.textContent = 'Dismiss';
+          delBtn.addEventListener('click', async () => {
+            await supabase.from('notifications').delete().eq('id', n.id);
+            await renderNotifications();
+          });
+          actions.appendChild(delBtn);
+
+          row.append(left, actions);
+          listEl.appendChild(row);
+        }
+      }
+
+      await renderNotifications();
+
+      document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('profile-save-btn') as HTMLButtonElement | null;
+        if (saveBtn) saveBtn.disabled = true;
+
+        const display_name = (document.getElementById('prof-display-name') as HTMLInputElement).value.trim();
+        const rawUser = (document.getElementById('prof-username') as HTMLInputElement).value.trim().toLowerCase();
+        const bio = (document.getElementById('prof-bio') as HTMLTextAreaElement).value.trim();
+
+        const { error } = await supabase.from('profiles').upsert(
+          {
+            id: user.id,
+            display_name,
+            username: rawUser || null,
+            bio,
+          },
+          { onConflict: 'id' }
+        );
+
+        if (saveBtn) saveBtn.disabled = false;
+        if (error) {
+          setBox('profile-msg', 'callout-danger', error.message);
+        } else {
+          setBox('profile-msg', 'editorial-note', 'Profile updated.');
+        }
+      });
+
+      document.getElementById('prefs-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('prefs-save-btn') as HTMLButtonElement | null;
+        if (saveBtn) saveBtn.disabled = true;
+
+        const { error } = await supabase.from('user_preferences').upsert(
+          {
+            user_id: user.id,
+            learning_reminders: (document.getElementById('pref-learning-reminders') as HTMLInputElement).checked,
+            new_learning_materials: (document.getElementById('pref-new-materials') as HTMLInputElement).checked,
+            bookmarked_updates: (document.getElementById('pref-bookmarked-updates') as HTMLInputElement).checked,
+            submission_status_updates: (document.getElementById('pref-submission-status') as HTMLInputElement).checked,
+            important_account_notices: (document.getElementById('pref-account-notices') as HTMLInputElement).checked,
+            preferred_terminal: (document.getElementById('pref-terminal') as HTMLSelectElement).value as 'powershell' | 'bash',
+            preferred_track: (document.getElementById('pref-track') as HTMLSelectElement).value as
+              | 'python'
+              | 'javascript'
+              | 'web'
+              | 'backend',
+          },
+          { onConflict: 'user_id' }
+        );
+
+        if (saveBtn) saveBtn.disabled = false;
+        if (error) {
+          setBox('prefs-msg', 'callout-danger', error.message);
+        } else {
+          setBox('prefs-msg', 'editorial-note', 'Preferences saved to your account.');
+        }
+      });
+
+      document.getElementById('mark-all-read-btn')?.addEventListener('click', async () => {
+        await supabase
+          .from('notifications')
+          .update({ read_at: new Date().toISOString() })
+          .eq('user_id', user.id)
+          .is('read_at', null);
+        await renderNotifications();
+      });
+
+      syncBtn?.addEventListener('click', async () => {
+        syncBtn.disabled = true;
+        await cloudLearningAdapter.syncOnSignIn(user);
+        syncBtn.disabled = false;
+      });
+
+      signOutBtn?.addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location.href = '/';
+      });
+    }
+
+    void initAccountPage();
+  </script>
+</HandbookLayout>
