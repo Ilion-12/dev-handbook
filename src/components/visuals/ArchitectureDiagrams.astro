@@ -1,0 +1,504 @@
+---
+export interface Props {
+  diagramId:
+    | 'client-server'
+    | 'http-cycle'
+    | 'rest-workflow'
+    | 'auth-compare'
+    | 'jwt-lifecycle'
+    | 'three-tier'
+    | 'sql-joins'
+    | 'git-branching'
+    | 'cicd-pipeline'
+    | 'docker-arch'
+    | 'deploy-workflow'
+    | 'supabase-arch';
+}
+
+const { diagramId } = Astro.props;
+---
+
+{
+  diagramId === 'client-server' && (
+    <figure class="teaching-visual" aria-labelledby="diag-cs">
+      <div class="teaching-visual-head">
+        <h3 id="diag-cs" class="teaching-visual-title" style="border:none;padding:0;">Diagram 1: Client-Server Architecture</h3>
+        <span class="badge badge-meta">Networking</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 175" class="arch-svg" role="img" aria-label="Browser or mobile client sends HTTPS request to server, which queries database and returns HTML or JSON response">
+          <rect x="16" y="34" width="170" height="106" rx="10" class="arch-box-accent" />
+          <text x="101" y="66" text-anchor="middle" class="arch-title">Client</text>
+          <text x="101" y="88" text-anchor="middle" class="arch-sub">Browser / Mobile App</text>
+          <text x="101" y="108" text-anchor="middle" class="arch-mono">Untrusted device</text>
+
+          <rect x="255" y="34" width="170" height="106" rx="10" class="arch-box" />
+          <text x="340" y="66" text-anchor="middle" class="arch-title">Application Server</text>
+          <text x="340" y="88" text-anchor="middle" class="arch-sub">Validates, checks Auth</text>
+          <text x="340" y="108" text-anchor="middle" class="arch-mono">Holds secret keys</text>
+
+          <rect x="494" y="34" width="170" height="106" rx="10" class="arch-box-amber" />
+          <text x="579" y="66" text-anchor="middle" class="arch-title">Database</text>
+          <text x="579" y="88" text-anchor="middle" class="arch-sub">PostgreSQL / SQLite</text>
+          <text x="579" y="108" text-anchor="middle" class="arch-mono">Durable storage</text>
+
+          <path d="M 186 70 L 250 70" class="arch-arrow-accent" />
+          <text x="220" y="60" text-anchor="middle" class="arch-mono">HTTPS Req →</text>
+          <path d="M 255 104 L 191 104" class="arch-arrow" />
+          <text x="220" y="122" text-anchor="middle" class="arch-mono">← JSON / HTML</text>
+
+          <path d="M 425 70 L 489 70" class="arch-arrow-amber" />
+          <text x="459" y="60" text-anchor="middle" class="arch-mono">SQL Query →</text>
+          <path d="M 494 104 L 430 104" class="arch-arrow" />
+          <text x="459" y="122" text-anchor="middle" class="arch-mono">← Rows</text>
+        </svg>
+      </div>
+      <figcaption>The client renders UI and sends requests; the server enforces security and holds secrets; the database persists structured state.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'http-cycle' && (
+    <figure class="teaching-visual" aria-labelledby="diag-http">
+      <div class="teaching-visual-head">
+        <h3 id="diag-http" class="teaching-visual-title" style="border:none;padding:0;">Diagram 2: HTTP Request &amp; Response Anatomy</h3>
+        <span class="badge badge-meta">Web Protocol</span>
+      </div>
+      <div class="grid-2" style="gap: 0.75rem;">
+        <div class="card" style="padding: 0.85rem; background: var(--bg); min-width: 0;">
+          <span class="zone-pill zone-pill-local">Request (Client → Server)</span>
+          <pre style="margin: 0.55rem 0 0; font-size: 0.78rem; padding: 0.65rem; overflow-x: auto; max-width: 100%; background: var(--bg-code); color: #e6edf3; border-radius: 6px; border: 1px solid var(--code-border);"><code>{`POST /api/tasks HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{ "title": "Review SQL joins" }`}</code></pre>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg); min-width: 0;">
+          <span class="zone-pill zone-pill-remote">Response (Server → Client)</span>
+          <pre style="margin: 0.55rem 0 0; font-size: 0.78rem; padding: 0.65rem; overflow-x: auto; max-width: 100%; background: var(--bg-code); color: #e6edf3; border-radius: 6px; border: 1px solid var(--code-border);"><code>{`HTTP/1.1 201 Created
+Content-Type: application/json
+
+{ "id": 42, "title": "Review SQL joins", "done": false }`}</code></pre>
+        </div>
+      </div>
+      <figcaption>Every HTTP exchange has three layers: start line (method/path or status code), headers (metadata like Content-Type and Auth), and optional body (JSON/HTML).</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'rest-workflow' && (
+    <figure class="teaching-visual" aria-labelledby="diag-rest">
+      <div class="teaching-visual-head">
+        <h3 id="diag-rest" class="teaching-visual-title" style="border:none;padding:0;">Diagram 3: REST API Workflow (CRUD ↔ HTTP)</h3>
+        <span class="badge badge-meta">Backend</span>
+      </div>
+      <div class="trace-table-wrap">
+        <table class="trace-table">
+          <thead>
+            <tr><th>Action</th><th>Method + Resource URL</th><th>Success Status</th><th>Common Error</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>List items</td><td><code>GET /api/v1/tasks</code></td><td><code>200 OK</code></td><td><code>401 Unauthorized</code></td></tr>
+            <tr><td>Create item</td><td><code>POST /api/v1/tasks</code></td><td><code>201 Created</code></td><td><code>400 / 422 Validation</code></td></tr>
+            <tr><td>Update partial</td><td><code>PATCH /api/v1/tasks/42</code></td><td><code>200 OK</code></td><td><code>404 Not Found</code></td></tr>
+            <tr><td>Remove item</td><td><code>DELETE /api/v1/tasks/42</code></td><td><code>204 No Content</code></td><td><code>403 Forbidden</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>REST pairs plural noun URLs with standard HTTP verbs and predictable status codes so any client can consume your API consistently.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'auth-compare' && (
+    <figure class="teaching-visual" aria-labelledby="diag-auth">
+      <div class="teaching-visual-head">
+        <h3 id="diag-auth" class="teaching-visual-title" style="border:none;padding:0;">Diagram 4: Authentication — Session Cookies vs. Token Auth</h3>
+        <span class="badge badge-meta">Security</span>
+      </div>
+      <div class="grid-2" style="gap: 0.75rem;">
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="zone-pill zone-pill-local">Server Sessions (HttpOnly Cookie)</span>
+          <ol style="margin: 0.55rem 0 0; padding-left: 1.15rem; font-size: 0.85rem; color: var(--ink-secondary);">
+            <li>User logs in → server stores session row in DB/Redis.</li>
+            <li>Server sets <code>HttpOnly; Secure; SameSite=Lax</code> cookie.</li>
+            <li>Browser sends cookie automatically; JS cannot read it (XSS-resistant).</li>
+            <li>Instant logout: delete the session row on the server.</li>
+          </ol>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="zone-pill zone-pill-remote">Stateless Bearer Token (JWT)</span>
+          <ol style="margin: 0.55rem 0 0; padding-left: 1.15rem; font-size: 0.85rem; color: var(--ink-secondary);">
+            <li>User logs in → auth server issues signed short-lived access token.</li>
+            <li>Client sends <code>Authorization: Bearer &lt;jwt&gt;</code> on API calls.</li>
+            <li>Any API verifies the cryptographic signature using public/secret key.</li>
+            <li>Keep access tokens short (5–15 min) + rotate refresh tokens safely.</li>
+          </ol>
+        </div>
+      </div>
+      <figcaption>Authentication proves who you are; Authorization checks what you are allowed to touch (e.g., <code>user_id === owner_id</code>).</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'jwt-lifecycle' && (
+    <figure class="teaching-visual" aria-labelledby="diag-jwt">
+      <div class="teaching-visual-head">
+        <h3 id="diag-jwt" class="teaching-visual-title" style="border:none;padding:0;">Diagram 5: JWT Lifecycle (Header . Payload . Signature)</h3>
+        <span class="badge badge-meta">Auth</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 150" class="arch-svg" role="img" aria-label="JWT lifecycle: Login signs token on server, client attaches Bearer token, API verifies signature and exp claim">
+          <rect x="12" y="25" width="145" height="96" rx="8" class="arch-box-accent" />
+          <text x="84" y="54" text-anchor="middle" class="arch-title">1. Sign</text>
+          <text x="84" y="76" text-anchor="middle" class="arch-sub">Auth Server</text>
+          <text x="84" y="96" text-anchor="middle" class="arch-mono">Secret / Private Key</text>
+
+          <rect x="184" y="25" width="150" height="96" rx="8" class="arch-box" />
+          <text x="259" y="54" text-anchor="middle" class="arch-title">2. Carry</text>
+          <text x="259" y="76" text-anchor="middle" class="arch-sub">Base64URL parts</text>
+          <text x="259" y="96" text-anchor="middle" class="arch-mono">hdr.payload.sig</text>
+
+          <rect x="360" y="25" width="148" height="96" rx="8" class="arch-box-accent" />
+          <text x="434" y="54" text-anchor="middle" class="arch-title">3. Verify</text>
+          <text x="434" y="76" text-anchor="middle" class="arch-sub">API checks sig</text>
+          <text x="434" y="96" text-anchor="middle" class="arch-mono">+ exp &amp; aud</text>
+
+          <rect x="534" y="25" width="134" height="96" rx="8" class="arch-box-amber" />
+          <text x="601" y="54" text-anchor="middle" class="arch-title">4. Expire</text>
+          <text x="601" y="76" text-anchor="middle" class="arch-sub">Refresh or</text>
+          <text x="601" y="96" text-anchor="middle" class="arch-mono">401 Re-login</text>
+
+          <path d="M 157 73 L 180 73" class="arch-arrow-accent" />
+          <path d="M 334 73 L 356 73" class="arch-arrow-accent" />
+          <path d="M 508 73 L 530 73" class="arch-arrow-amber" />
+        </svg>
+      </div>
+      <figcaption>Important: JWT payloads are Base64URL-encoded (readable by anyone), NOT encrypted. Never put passwords or secrets inside a JWT payload, and always verify signatures on the server.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'three-tier' && (
+    <figure class="teaching-visual" aria-labelledby="diag-3tier">
+      <div class="teaching-visual-head">
+        <h3 id="diag-3tier" class="teaching-visual-title" style="border:none;padding:0;">Diagram 6: Frontend ↔ Backend ↔ Database Responsibilities</h3>
+        <span class="badge badge-meta">Full-Stack</span>
+      </div>
+      <div class="grid-3" style="gap: 0.65rem;">
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-now" style="margin-bottom: 0.4rem;">Frontend (UI)</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">HTML/CSS/JS or React/Astro. Renders forms, handles accessibility, loading/error states, and sends validated requests.</p>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-next" style="margin-bottom: 0.4rem;">Backend (API)</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">Node/Express, FastAPI, or Serverless Functions. Enforces business rules, auth, rate limits, and talks to third-party APIs safely.</p>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-meta" style="margin-bottom: 0.4rem;">Database (Truth)</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">PostgreSQL/MySQL/MongoDB. Enforces constraints (<code>UNIQUE</code>, foreign keys, RLS), indexes fast queries, and guarantees ACID writes.</p>
+        </div>
+      </div>
+      <figcaption>Separating presentation, business rules, and durable data lets you test each layer cleanly and prevents leaking secrets to browsers.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'sql-joins' && (
+    <figure class="teaching-visual" aria-labelledby="diag-joins">
+      <div class="teaching-visual-head">
+        <h3 id="diag-joins" class="teaching-visual-title" style="border:none;padding:0;">Diagram 7: SQL Joins Visualized (Users ⋈ Orders)</h3>
+        <span class="badge badge-meta">Databases</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 155" class="arch-svg" role="img" aria-label="Four Venn diagrams showing INNER JOIN overlap, LEFT JOIN all left plus match, RIGHT JOIN all right plus match, and FULL OUTER JOIN all rows">
+          <g transform="translate(12,10)">
+            <circle cx="52" cy="58" r="38" class="join-empty" />
+            <circle cx="98" cy="58" r="38" class="join-empty" />
+            <ellipse cx="75" cy="58" rx="15" ry="30" class="join-fill" />
+            <text x="75" y="122" text-anchor="middle" class="arch-title">INNER JOIN</text>
+            <text x="75" y="138" text-anchor="middle" class="arch-sub">Matching rows only</text>
+          </g>
+          <g transform="translate(178,10)">
+            <circle cx="52" cy="58" r="38" class="join-fill" />
+            <circle cx="98" cy="58" r="38" class="join-empty" />
+            <text x="75" y="122" text-anchor="middle" class="arch-title">LEFT JOIN</text>
+            <text x="75" y="138" text-anchor="middle" class="arch-sub">All Left + matches</text>
+          </g>
+          <g transform="translate(344,10)">
+            <circle cx="52" cy="58" r="38" class="join-empty" />
+            <circle cx="98" cy="58" r="38" class="join-fill" />
+            <text x="75" y="122" text-anchor="middle" class="arch-title">RIGHT JOIN</text>
+            <text x="75" y="138" text-anchor="middle" class="arch-sub">All Right + matches</text>
+          </g>
+          <g transform="translate(510,10)">
+            <circle cx="52" cy="58" r="38" class="join-fill" />
+            <circle cx="98" cy="58" r="38" class="join-fill" />
+            <text x="75" y="122" text-anchor="middle" class="arch-title">FULL JOIN</text>
+            <text x="75" y="138" text-anchor="middle" class="arch-sub">All rows both sides</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Use <code>INNER JOIN</code> when both rows must exist, and <code>LEFT JOIN</code> when you want every user even if they have zero orders yet (unmatched columns become <code>NULL</code>).</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'git-branching' && (
+    <figure class="teaching-visual" aria-labelledby="diag-git">
+      <div class="teaching-visual-head">
+        <h3 id="diag-git" class="teaching-visual-title" style="border:none;padding:0;">Diagram 8: Feature Branch &amp; Pull Request Workflow</h3>
+        <span class="badge badge-meta">Git &amp; GitHub</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 150" class="arch-svg" role="img" aria-label="Main branch commits c1 and c2, feature branch creates c3 and c4, PR merges into main commit c5">
+          <line x1="40" y1="54" x2="620" y2="54" class="arch-arrow" />
+          <path d="M 150 54 C 190 54, 195 110, 240 110 L 440 110 C 485 110, 495 54, 535 54" fill="none" class="arch-arrow-accent" />
+          <circle cx="65" cy="54" r="13" class="arch-node" /><text x="65" y="58" text-anchor="middle" class="arch-node-txt">c1</text>
+          <circle cx="150" cy="54" r="13" class="arch-node" /><text x="150" y="58" text-anchor="middle" class="arch-node-txt">c2</text>
+          <circle cx="285" cy="110" r="13" class="arch-node-accent" /><text x="285" y="114" text-anchor="middle" class="arch-node-txt">c3</text>
+          <circle cx="405" cy="110" r="13" class="arch-node-accent" /><text x="405" y="114" text-anchor="middle" class="arch-node-txt">c4</text>
+          <circle cx="555" cy="54" r="14" class="arch-node-amber" /><text x="555" y="58" text-anchor="middle" class="arch-node-txt">PR</text>
+          <text x="40" y="28" class="arch-mono">main (protected)</text>
+          <text x="255" y="138" class="arch-mono">feat/add-search (branch → push → PR)</text>
+        </svg>
+      </div>
+      <figcaption>Never commit experimental work directly to <code>main</code>: branch locally, push, run CI checks on a Pull Request, then merge cleanly.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'cicd-pipeline' && (
+    <figure class="teaching-visual" aria-labelledby="diag-cicd">
+      <div class="teaching-visual-head">
+        <h3 id="diag-cicd" class="teaching-visual-title" style="border:none;padding:0;">Diagram 9: Automated CI/CD Pipeline</h3>
+        <span class="badge badge-meta">DevOps</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 130" class="arch-svg" role="img" aria-label="Push PR triggers Lint and Typecheck, Unit Tests, Production Build, Preview Deploy, then Merge to Production">
+          <rect x="10" y="30" width="114" height="68" rx="8" class="arch-box" />
+          <text x="67" y="60" text-anchor="middle" class="arch-title">1. Push PR</text>
+          <text x="67" y="80" text-anchor="middle" class="arch-mono">git push</text>
+
+          <rect x="146" y="30" width="122" height="68" rx="8" class="arch-box-accent" />
+          <text x="207" y="60" text-anchor="middle" class="arch-title">2. CI Checks</text>
+          <text x="207" y="80" text-anchor="middle" class="arch-mono">lint + tests</text>
+
+          <rect x="290" y="30" width="122" height="68" rx="8" class="arch-box" />
+          <text x="351" y="60" text-anchor="middle" class="arch-title">3. Build</text>
+          <text x="351" y="80" text-anchor="middle" class="arch-mono">npm run build</text>
+
+          <rect x="434" y="30" width="112" height="68" rx="8" class="arch-box-amber" />
+          <text x="490" y="60" text-anchor="middle" class="arch-title">4. Preview</text>
+          <text x="490" y="80" text-anchor="middle" class="arch-mono">QA URL</text>
+
+          <rect x="568" y="30" width="102" height="68" rx="8" class="arch-box-accent" />
+          <text x="619" y="60" text-anchor="middle" class="arch-title">5. Prod</text>
+          <text x="619" y="80" text-anchor="middle" class="arch-mono">merge main</text>
+
+          <path d="M 124 64 L 143 64" class="arch-arrow" />
+          <path d="M 268 64 L 287 64" class="arch-arrow-accent" />
+          <path d="M 412 64 L 431 64" class="arch-arrow-amber" />
+          <path d="M 546 64 L 565 64" class="arch-arrow-accent" />
+        </svg>
+      </div>
+      <figcaption>Continuous Integration (CI) automatically tests every PR; Continuous Deployment (CD) ships verified merges safely to production.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'docker-arch' && (
+    <figure class="teaching-visual" aria-labelledby="diag-docker">
+      <div class="teaching-visual-head">
+        <h3 id="diag-docker" class="teaching-visual-title" style="border:none;padding:0;">Diagram 10: Docker Architecture (Dockerfile → Image → Container + Volume)</h3>
+        <span class="badge badge-meta">Containers</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 155" class="arch-svg" role="img" aria-label="Dockerfile builds immutable Image, which runs as isolated Container mounted to persistent Volume">
+          <rect x="14" y="28" width="142" height="92" rx="8" class="arch-box" />
+          <text x="85" y="58" text-anchor="middle" class="arch-title">Dockerfile</text>
+          <text x="85" y="80" text-anchor="middle" class="arch-sub">Build recipe</text>
+          <text x="85" y="100" text-anchor="middle" class="arch-mono">FROM node:22</text>
+
+          <rect x="190" y="28" width="148" height="92" rx="8" class="arch-box-accent" />
+          <text x="264" y="58" text-anchor="middle" class="arch-title">Image</text>
+          <text x="264" y="80" text-anchor="middle" class="arch-sub">Read-only snapshot</text>
+          <text x="264" y="100" text-anchor="middle" class="arch-mono">docker build</text>
+
+          <rect x="372" y="28" width="150" height="92" rx="8" class="arch-box" />
+          <text x="447" y="58" text-anchor="middle" class="arch-title">Container</text>
+          <text x="447" y="80" text-anchor="middle" class="arch-sub">Running process</text>
+          <text x="447" y="100" text-anchor="middle" class="arch-mono">Port 3000:3000</text>
+
+          <rect x="554" y="28" width="114" height="92" rx="8" class="arch-box-amber" />
+          <text x="611" y="58" text-anchor="middle" class="arch-title">Volume</text>
+          <text x="611" y="80" text-anchor="middle" class="arch-sub">Persists DB</text>
+          <text x="611" y="100" text-anchor="middle" class="arch-mono">Survives stop</text>
+
+          <path d="M 156 74 L 186 74" class="arch-arrow-accent" />
+          <path d="M 338 74 L 368 74" class="arch-arrow-accent" />
+          <path d="M 522 74 L 550 74" class="arch-arrow-amber" />
+        </svg>
+      </div>
+      <figcaption>Containers are ephemeral (disposable); mount a named Volume whenever you run PostgreSQL or other stateful data inside Docker.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'deploy-workflow' && (
+    <figure class="teaching-visual" aria-labelledby="diag-deploy">
+      <div class="teaching-visual-head">
+        <h3 id="diag-deploy" class="teaching-visual-title" style="border:none;padding:0;">Diagram 11: Safe Production Deployment &amp; Rollback Workflow</h3>
+        <span class="badge badge-meta">Release</span>
+      </div>
+      <div class="grid-3" style="gap: 0.65rem;">
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-meta" style="margin-bottom: 0.35rem;">Stage 1 · Local</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">Run <code>npm run check</code>, <code>npm run build</code>, and unit tests locally so Linux/case/type errors are caught early.</p>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-next" style="margin-bottom: 0.35rem;">Stage 2 · Preview URL</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">Open a PR to generate an isolated Vercel/Cloudflare Preview URL. Smoke-test mobile, Console, and env vars.</p>
+        </div>
+        <div class="card" style="padding: 0.85rem; background: var(--bg);">
+          <span class="badge badge-now" style="margin-bottom: 0.35rem;">Stage 3 · Production + Rollback</span>
+          <p style="font-size: 0.84rem; margin: 0; color: var(--ink-secondary);">Merge to <code>main</code> to promote live. Keep instant rollback ready if runtime logs or error rates spike.</p>
+        </div>
+      </div>
+      <figcaption>Treat preview deployments as your safety net: never test a breaking change for the first time on your live production domain.</figcaption>
+    </figure>
+  )
+}
+
+{
+  diagramId === 'supabase-arch' && (
+    <figure class="teaching-visual" aria-labelledby="diag-supa">
+      <div class="teaching-visual-head">
+        <h3 id="diag-supa" class="teaching-visual-title" style="border:none;padding:0;">Diagram 12: Supabase Architecture (Auth + Postgres RLS + Storage + Edge Functions)</h3>
+        <span class="badge badge-meta">BaaS / Postgres</span>
+      </div>
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 680 170" class="arch-svg" role="img" aria-label="Client app uses Publishable Key and Auth JWT to talk to PostgREST, Storage, Realtime, and Edge Functions, all enforced by PostgreSQL Row Level Security">
+          <rect x="14" y="42" width="144" height="86" rx="8" class="arch-box" />
+          <text x="86" y="72" text-anchor="middle" class="arch-title">Web / Mobile</text>
+          <text x="86" y="94" text-anchor="middle" class="arch-sub">Publishable Key</text>
+          <text x="86" y="112" text-anchor="middle" class="arch-mono">+ User JWT</text>
+
+          <rect x="200" y="16" width="184" height="44" rx="7" class="arch-box-accent" />
+          <text x="292" y="43" text-anchor="middle" class="arch-title">Auth (GoTrue) → JWT</text>
+
+          <rect x="200" y="68" width="184" height="44" rx="7" class="arch-box" />
+          <text x="292" y="95" text-anchor="middle" class="arch-title">Data API / Realtime / Storage</text>
+
+          <rect x="200" y="120" width="184" height="38" rx="7" class="arch-box-amber" />
+          <text x="292" y="144" text-anchor="middle" class="arch-title">Edge Functions (Secrets)</text>
+
+          <rect x="430" y="24" width="234" height="126" rx="10" class="arch-box-accent" />
+          <text x="547" y="58" text-anchor="middle" class="arch-title">PostgreSQL + RLS</text>
+          <text x="547" y="82" text-anchor="middle" class="arch-sub">Row Level Security checks</text>
+          <text x="547" y="104" text-anchor="middle" class="arch-mono">auth.uid() = user_id</text>
+          <text x="547" y="126" text-anchor="middle" class="arch-sub">Enforced on every query</text>
+
+          <path d="M 158 85 L 196 38" class="arch-arrow-accent" />
+          <path d="M 158 85 L 196 90" class="arch-arrow" />
+          <path d="M 158 85 L 196 138" class="arch-arrow-amber" />
+          <path d="M 384 90 L 426 90" class="arch-arrow-accent" />
+          <path d="M 384 138 L 426 116" class="arch-arrow-amber" />
+        </svg>
+      </div>
+      <figcaption>Never put a Supabase secret/service-role key in browser code. Use the publishable key with strict PostgreSQL Row Level Security (RLS) policies on every public table.</figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .arch-svg-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .arch-svg {
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+    display: block;
+    font-family: var(--font-sans);
+  }
+  .arch-box {
+    fill: var(--bg);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+  }
+  .arch-box-accent {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .arch-box-amber {
+    fill: var(--amber-soft);
+    stroke: var(--amber);
+    stroke-width: 1.6;
+  }
+  .arch-title {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .arch-sub {
+    fill: var(--ink-secondary);
+    font-size: 11px;
+  }
+  .arch-mono {
+    fill: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .arch-arrow {
+    stroke: var(--border-strong);
+    stroke-width: 2.2;
+  }
+  .arch-arrow-accent {
+    stroke: var(--accent);
+    stroke-width: 2.4;
+  }
+  .arch-arrow-amber {
+    stroke: var(--amber);
+    stroke-width: 2.4;
+  }
+  .arch-node {
+    fill: var(--ink-secondary);
+  }
+  .arch-node-accent {
+    fill: var(--btn-primary-bg);
+  }
+  .arch-node-amber {
+    fill: var(--amber);
+  }
+  .arch-node-txt {
+    fill: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .join-empty {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 2;
+  }
+  .join-fill {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+</style>

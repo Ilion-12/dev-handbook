@@ -1,6 +1,6 @@
 ---
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
-import { FREE_TOOLS, TOOL_CATEGORIES, formatRequirement } from '../../data/free-tools';
+import { FREE_TOOLS, TOOL_CATEGORIES, formatRequirement, getPricingLabel, getToolAlternatives } from '../../data/free-tools';
 
 const categoryCounts = new Map<string, number>();
 for (const cat of TOOL_CATEGORIES) {
@@ -160,7 +160,7 @@ const apiKey = process.env.GEMINI_API_KEY;`;
               </label>
               <label class="gov-check">
                 <input type="checkbox" id="qf-no-payment" data-quick="noPayment" />
-                <span>No payment method</span>
+                <span>No credit card / payment</span>
               </label>
               <label class="gov-check">
                 <input type="checkbox" id="qf-student" data-quick="student" />
@@ -224,6 +224,7 @@ const apiKey = process.env.GEMINI_API_KEY;`;
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0;">
                       <h3 style="margin: 0; font-size: 1.12rem;">{tool.name}</h3>
                       <span class={accessBadgeClass(tool.accessLabel)}>{tool.accessLabel}</span>
+                      <span class="badge badge-meta">{getPricingLabel(tool.accessLabel)}</span>
                       <span class="badge badge-meta">{tool.category}</span>
                     </div>
                     <div class="tool-source-meta">
@@ -278,6 +279,14 @@ const apiKey = process.env.GEMINI_API_KEY;`;
                         <dt>Who qualifies</dt>
                         <dd>{tool.whoQualifies}</dd>
                       </div>
+                      {
+                        getToolAlternatives(tool.id).length > 0 && (
+                          <div>
+                            <dt>Alternatives</dt>
+                            <dd>{getToolAlternatives(tool.id).join(' · ')}</dd>
+                          </div>
+                        )
+                      }
                     </dl>
                     {
                       tool.flags.length > 0 && (

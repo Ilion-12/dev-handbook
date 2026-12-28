@@ -1,0 +1,143 @@
+---
+import { getCollection, render } from 'astro:content';
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import LessonMetaBar from '../../components/LessonMetaBar.astro';
+import MobileToc from '../../components/MobileToc.astro';
+import CompletionFooter from '../../components/CompletionFooter.astro';
+import ArchitectureDiagrams from '../../components/visuals/ArchitectureDiagrams.astro';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('learn');
+  return lessons.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const allLearn = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order);
+const lessonId = `learn/${entry.id}`;
+const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+---
+
+<HandbookLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  section="learn"
+  trackLesson={{
+    id: lessonId,
+    title: entry.data.title,
+    url: `/learn/${entry.id}`,
+    sectionLabel: 'Learn',
+  }}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/learn">Learn</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{entry.data.title}</span>
+  </nav>
+
+  <div class="article-layout">
+    <article class="prose">
+      <h1>{entry.data.title}</h1>
+      <LessonMetaBar
+        lessonId={lessonId}
+        stage={entry.data.stage}
+        duration={entry.data.duration}
+        extraBadge={`${entry.data.track} · ${entry.data.level}`}
+        showComplete={false}
+      />
+
+      <p class="lesson-goal">{entry.data.description}</p>
+
+      {
+        entry.data.prerequisites.length > 0 && (
+          <details class="prereq-disclosure">
+            <summary>Prerequisites ({entry.data.prerequisites.length})</summary>
+            <ul>
+              {entry.data.prerequisites.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+
+      <MobileToc headings={tocHeadings} />
+
+      {
+        entry.data.diagramIds.map((diagId) => (
+          <ArchitectureDiagrams diagramId={diagId as any} />
+        ))
+      }
+
+      <Content />
+
+      <CompletionFooter
+        lessonId={lessonId}
+        title={entry.data.title}
+        url={`/learn/${entry.id}`}
+        sectionLabel="Learn"
+        nextStep={entry.data.nextLesson}
+      />
+    </article>
+
+    <aside aria-label="Learn curriculum navigation">
+      <div class="sidebar-card">
+        {
+          tocHeadings.length >= 2 && (
+            <div class="sidebar-toc">
+              <h3>On this page</h3>
+              <ul class="sidebar-list">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <details class="sidebar-secondary">
+          <summary>Deep Learn Guides ({allLearn.length})</summary>
+          <ul class="sidebar-list">
+            <li><a href="/learn">All 7 Curriculum Tracks</a></li>
+            <li><a href="/learn/visual-guides">12 Architecture Diagrams</a></li>
+            {
+              allLearn.map((item) => (
+                <li>
+                  <a
+                    href={`/learn/${item.id}`}
+                    aria-current={item.id === entry.id ? 'page' : undefined}
+                    style={item.id === entry.id ? 'font-weight: 700; color: var(--accent);' : undefined}
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+
+        {
+          entry.data.relatedRefs.length > 0 && (
+            <div style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+              <h3>Related Guides</h3>
+              <ul class="sidebar-list">
+                {entry.data.relatedRefs.map((ref) => (
+                  <li>
+                    <a href={ref.href}>{ref.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+</HandbookLayout>

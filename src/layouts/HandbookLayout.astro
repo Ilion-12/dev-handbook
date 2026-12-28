@@ -4,7 +4,7 @@ import '../styles/global.css';
 export interface Props {
   title: string;
   description: string;
-  section?: 'home' | 'start-here' | 'projects' | 'stuck' | 'free-tools' | 'reference' | 'ai';
+  section?: 'home' | 'start-here' | 'learn' | 'projects' | 'stuck' | 'reference' | 'free-tools' | 'ai' | 'tools';
   trackLesson?: {
     id: string;
     title: string;
@@ -14,20 +14,44 @@ export interface Props {
 }
 
 const { title, description, section = 'home', trackLesson } = Astro.props;
-const fullTitle = title === 'Dev Handbook' ? 'Dev Handbook — Learn, Debug & Ship' : `${title} · Dev Handbook`;
+const fullTitle = title === 'Dev Handbook' ? 'Dev Handbook — Learn. Build. Debug. Ship.' : `${title} · Dev Handbook`;
 
 const navItems = [
-  { id: 'start-here', label: 'Start Here', href: '/start-here' },
-  { id: 'projects', label: 'Projects', href: '/projects' },
-  { id: 'stuck', label: "I'm Stuck", href: '/stuck' },
-  { id: 'free-tools', label: 'Free Tools', href: '/free-tools' },
-  { id: 'reference', label: 'Reference', href: '/reference' },
-  { id: 'ai', label: 'AI for Developers', href: '/ai' },
+  { id: 'home', label: 'Home', mobileLabel: 'Home', href: '/' },
+  { id: 'start-here', label: 'Start Here', mobileLabel: 'Start Here', href: '/start-here' },
+  { id: 'learn', label: 'Learn', mobileLabel: 'Learn Curriculum', href: '/learn' },
+  { id: 'projects', label: 'Projects', mobileLabel: 'Projects', href: '/projects' },
+  { id: 'stuck', label: "I'm Stuck", mobileLabel: "I'm Stuck", href: '/stuck' },
+  { id: 'reference', label: 'Reference', mobileLabel: 'Reference & Docs', href: '/reference' },
+  { id: 'free-tools', label: 'Free Tools', mobileLabel: 'Free Tools', href: '/free-tools' },
+  { id: 'ai', label: 'AI', mobileLabel: 'AI for Developers', href: '/ai' },
 ] as const;
+
+const searchCategories = [
+  'All',
+  'Start Here',
+  'Learn',
+  'Projects',
+  "I'm Stuck",
+  'Toolbox',
+  'Reference',
+  'Free Tools',
+  'AI for Developers',
+] as const;
+
+const searchSuggestions = [
+  'command not found',
+  'json formatter',
+  'cors',
+  'git push rejected',
+  'jwt',
+  'postgres',
+  'react',
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,16 +68,13 @@ const navItems = [
       (() => {
         try {
           const stored = localStorage.getItem('dev-handbook:theme:v1');
-          const theme =
-            stored === 'dark' || stored === 'light'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          // Dark-first theme by default; respect explicit saved preference
+          const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
         } catch {
-          // Default light theme
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.style.colorScheme = 'dark';
         }
       })();
     </script>
@@ -83,7 +104,7 @@ const navItems = [
             type="button"
             class="search-trigger"
             id="open-search-btn"
-            aria-label="Search Dev Handbook"
+            aria-label="Search Dev Handbook (Ctrl+K)"
             aria-haspopup="dialog"
           >
             <svg
@@ -100,16 +121,16 @@ const navItems = [
               <path d="m20 20-3.5-3.5" />
             </svg>
             <span>Search</span>
-            <span class="kbd" aria-hidden="true">/</span>
+            <span class="kbd" aria-hidden="true">Ctrl K</span>
           </button>
 
           <button
             type="button"
             class="theme-toggle"
             id="theme-toggle-btn"
-            aria-label="Switch to dark mode"
-            aria-pressed="false"
-            title="Toggle light and dark theme"
+            aria-label="Switch to light mode"
+            aria-pressed="true"
+            title="Toggle dark and light theme"
           >
             <svg
               class="theme-icon-sun"
@@ -155,10 +176,13 @@ const navItems = [
           {
             navItems.map((item) => (
               <a href={item.href} aria-current={section === item.id ? 'page' : undefined}>
-                {item.label}
+                {item.mobileLabel}
               </a>
             ))
           }
+          <a href="/tools" aria-current={section === 'tools' ? 'page' : undefined}>
+            Developer Toolbox (15 Utilities)
+          </a>
         </nav>
       </div>
     </header>
@@ -172,53 +196,110 @@ const navItems = [
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <strong>Dev Handbook</strong> — Practical handbook for learning, debugging, and shipping software.
+          <strong>Dev Handbook</strong> — Dark-first developer curriculum, troubleshooting KB, interactive toolbox, and verified free tools.
         </div>
         <div class="footer-links">
-          <a href="/start-here">Start Here</a>
-          <a href="/stuck">I'm Stuck</a>
+          <a href="/learn">Learn</a>
+          <a href="/tools">Dev Toolbox</a>
+          <a href="/projects">Projects</a>
+          <a href="/stuck/debugging-lab">Debugging Lab</a>
           <a href="/free-tools">Free Tools</a>
+          <a href="/ai">AI for Developers</a>
           <a href="/reference/curriculum-notes">Curriculum Notes</a>
-          <a href="https://github.com/Ilion-12/dev-handbook" target="_blank" rel="noreferrer">GitHub Repo</a>
+          <a href="https://github.com/Ilion-12/dev-handbook" target="_blank" rel="noreferrer">GitHub ↗</a>
         </div>
       </div>
     </footer>
 
-    <dialog class="search-modal" id="search-modal" aria-label="Search Dev Handbook" data-lenis-prevent>
+    <dialog class="search-modal" id="search-modal" aria-label="Command palette search" data-lenis-prevent>
       <div class="search-panel">
         <div class="search-input-row">
-          <label for="global-search-input" class="skip-link">Search lessons, free tools, reference topics, and error messages</label>
           <input
-            id="global-search-input"
             type="search"
-            placeholder="Search lessons, free tools, commands, or errors (e.g. command not found, PSGC)..."
+            id="search-input"
+            placeholder="Search lessons, errors, commands, toolbox utilities, APIs..."
             autocomplete="off"
+            aria-label="Search lessons, errors, commands, tools, and guides"
           />
           <button type="button" class="btn btn-sm" id="close-search-btn" aria-label="Close search">
-            Close
+            Esc
           </button>
         </div>
-        <div class="search-results" id="global-search-results" role="region" aria-live="polite" data-lenis-prevent>
+
+        <div class="search-filters-bar" role="group" aria-label="Filter search by category">
+          {
+            searchCategories.map((cat, idx) => (
+              <button
+                type="button"
+                class="search-chip"
+                data-search-cat={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="search-filters-bar" role="group" aria-label="Filter search by difficulty" style="padding-top: 0.35rem; padding-bottom: 0.35rem;">
+          <span style="font-size: 0.72rem; color: var(--ink-muted); font-weight: 700; text-transform: uppercase;">Level:</span>
+          {
+            ['All', 'Beginner', 'Intermediate', 'Advanced'].map((lvl, idx) => (
+              <button
+                type="button"
+                class="search-chip"
+                data-search-level={lvl}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {lvl}
+              </button>
+            ))
+          }
+        </div>
+
+        <div id="search-history-bar" class="search-history-bar" hidden></div>
+
+        <div class="search-results" id="search-results" role="region" aria-live="polite" data-lenis-prevent>
           <p style="padding: 0.75rem; color: var(--ink-muted); margin: 0;">
-            Try searching: <strong>command not found</strong>, <strong>PSGC</strong>, <strong>Supabase</strong>, <strong>git</strong>, or <strong>Vercel</strong>.
+            Type a command, error message, or topic to search.
           </p>
+        </div>
+
+        <div class="search-footer-hint">
+          <span>
+            Try:
+            {
+              searchSuggestions.slice(0, 5).map((term) => (
+                <button
+                  type="button"
+                  class="search-chip"
+                  data-search-suggest={term}
+                  style="margin-left: 0.25rem; font-size: 0.71rem;"
+                >
+                  {term}
+                </button>
+              ))
+            }
+          </span>
+          <span>↑↓ Navigate · Enter Open · Esc Close</span>
         </div>
       </div>
     </dialog>
 
     <script is:inline>
       (() => {
-        const STORAGE_KEY = 'dev-handbook:progress:v1';
+        const STORAGE_KEY = 'dev-handbook:learning:v2';
+        const LEGACY_KEY = 'dev-handbook:progress:v1';
         const THEME_KEY = 'dev-handbook:theme:v1';
+
         const themeBtn = document.getElementById('theme-toggle-btn');
-        const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
         function applyTheme(theme, animate = false) {
           if (animate) {
             document.documentElement.classList.add('theme-transitioning');
             window.setTimeout(() => {
               document.documentElement.classList.remove('theme-transitioning');
-            }, 240);
+            }, 220);
           }
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
@@ -229,12 +310,12 @@ const navItems = [
           }
         }
 
-        const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
         applyTheme(currentTheme, false);
 
         if (themeBtn) {
           themeBtn.addEventListener('click', () => {
-            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
             try {
               localStorage.setItem(THEME_KEY, next);
             } catch {
@@ -244,120 +325,241 @@ const navItems = [
           });
         }
 
-        prefersDarkQuery.addEventListener('change', (event) => {
-          let stored = null;
+        // Unified Learning Store (single source of truth, auto-migrates v1 -> v2)
+        function normalizeId(raw) {
+          return String(raw || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+        }
+
+        function readStore() {
           try {
-            stored = localStorage.getItem(THEME_KEY);
+            const rawV2 = localStorage.getItem(STORAGE_KEY);
+            if (rawV2) {
+              const p = JSON.parse(rawV2);
+              return {
+                version: 2,
+                completed: Array.isArray(p.completed)
+                  ? Array.from(new Set(p.completed.map(normalizeId).filter(Boolean)))
+                  : [],
+                bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
+                recentlyViewed: Array.isArray(p.recentlyViewed) ? p.recentlyViewed : [],
+                searchHistory: Array.isArray(p.searchHistory) ? p.searchHistory : [],
+              };
+            }
+            const rawV1 = localStorage.getItem(LEGACY_KEY);
+            if (rawV1) {
+              const old = JSON.parse(rawV1);
+              const migrated = {
+                version: 2,
+                completed: Array.isArray(old.completed)
+                  ? Array.from(new Set(old.completed.map(normalizeId).filter(Boolean)))
+                  : [],
+                bookmarks: [],
+                recentlyViewed:
+                  old.lastVisited && old.lastVisited.url && old.lastVisited.id
+                    ? [
+                        {
+                          id: normalizeId(old.lastVisited.id),
+                          title: old.lastVisited.title || 'Continue reading',
+                          url: old.lastVisited.url,
+                          sectionLabel: old.lastVisited.sectionLabel || 'Handbook',
+                          timestamp: old.lastVisited.visitedAt || new Date().toISOString(),
+                        },
+                      ]
+                    : [],
+                searchHistory: [],
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            }
           } catch {
             // ignore
           }
-          if (stored !== 'light' && stored !== 'dark') {
-            applyTheme(event.matches ? 'dark' : 'light', true);
-          }
-        });
-
-        function readProgress() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return { completed: [], lastVisited: null };
-            const parsed = JSON.parse(raw);
-            return {
-              completed: Array.isArray(parsed.completed) ? parsed.completed : [],
-              lastVisited: parsed.lastVisited || null,
-            };
-          } catch {
-            return { completed: [], lastVisited: null };
-          }
+          return { version: 2, completed: [], bookmarks: [], recentlyViewed: [], searchHistory: [] };
         }
 
-        function writeProgress(state) {
+        function writeStore(state) {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } catch {
-            // Storage disabled or full
+            // ignore
           }
         }
 
-        function syncProgressUI() {
-          const state = readProgress();
-          const completedSet = new Set(state.completed);
+        function isSpecDone(completedSet, spec) {
+          return String(spec || '')
+            .split('|')
+            .map(normalizeId)
+            .filter(Boolean)
+            .some((id) => completedSet.has(id));
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function syncLearningUI() {
+          const state = readStore();
+          const completedSet = new Set(state.completed.map(normalizeId));
+          const bookmarkSet = new Set(state.bookmarks.map((b) => normalizeId(b.id)));
 
           document.querySelectorAll('[data-complete-toggle]').forEach((btn) => {
-            const id = btn.getAttribute('data-complete-toggle');
+            const id = normalizeId(btn.getAttribute('data-complete-toggle'));
             const done = completedSet.has(id);
             btn.setAttribute('data-completed', String(done));
             btn.setAttribute('aria-pressed', String(done));
-            btn.textContent = done ? '✓ Completed' : 'Mark lesson complete';
+            btn.textContent = done ? '✓ Completed' : 'Mark complete';
+          });
+
+          document.querySelectorAll('[data-bookmark-toggle]').forEach((btn) => {
+            const id = normalizeId(btn.getAttribute('data-bookmark-toggle'));
+            const saved = bookmarkSet.has(id);
+            btn.setAttribute('data-bookmarked', String(saved));
+            btn.setAttribute('aria-pressed', String(saved));
+            btn.textContent = saved ? '★ Bookmarked' : '☆ Bookmark';
           });
 
           document.querySelectorAll('[data-lesson-card]').forEach((card) => {
-            const id = card.getAttribute('data-lesson-card');
-            card.setAttribute('data-lesson-completed', String(completedSet.has(id)));
+            const spec = card.getAttribute('data-lesson-card') || '';
+            card.setAttribute('data-lesson-completed', String(isSpecDone(completedSet, spec)));
           });
 
           document.querySelectorAll('[data-progress-summary]').forEach((wrap) => {
-            const ids = (wrap.getAttribute('data-progress-ids') || '')
+            const specs = (wrap.getAttribute('data-progress-ids') || '')
               .split(',')
               .map((s) => s.trim())
               .filter(Boolean);
-            const total = ids.length;
-            const count = ids.filter((id) => completedSet.has(id)).length;
+            const unit = wrap.getAttribute('data-progress-unit') || 'lessons';
+            const total = specs.length;
+            const count = specs.filter((spec) => isSpecDone(completedSet, spec)).length;
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             const label = wrap.querySelector('[data-progress-label]');
             const bar = wrap.querySelector('[data-progress-bar]');
-            if (label) label.textContent = `${count} of ${total} lessons completed (${pct}%)`;
+            if (label) label.textContent = `${count} of ${total} ${unit} completed (${pct}%)`;
             if (bar) bar.style.width = `${pct}%`;
           });
 
+          const lastVisited = state.recentlyViewed[0] || null;
           document.querySelectorAll('[data-continue-banner]').forEach((banner) => {
-            if (state.lastVisited && state.lastVisited.url && state.lastVisited.url !== window.location.pathname) {
+            if (lastVisited && lastVisited.url && lastVisited.url !== window.location.pathname) {
               const titleEl = banner.querySelector('[data-continue-title]');
               const sectionEl = banner.querySelector('[data-continue-section]');
               const linkEl = banner.querySelector('[data-continue-link]');
-              if (titleEl) titleEl.textContent = state.lastVisited.title;
-              if (sectionEl) sectionEl.textContent = state.lastVisited.sectionLabel || 'Continue reading';
-              if (linkEl) linkEl.setAttribute('href', state.lastVisited.url);
+              if (titleEl) titleEl.textContent = lastVisited.title;
+              if (sectionEl) sectionEl.textContent = lastVisited.sectionLabel || 'Continue learning';
+              if (linkEl) linkEl.setAttribute('href', lastVisited.url);
               banner.setAttribute('data-visible', 'true');
             }
           });
+
+          // Populate homepage Continue Learning & Bookmarks panels when present
+          document.querySelectorAll('[data-recent-list]').forEach((listEl) => {
+            if (state.recentlyViewed.length === 0) {
+              listEl.innerHTML =
+                '<li style="color: var(--ink-muted); font-size: 0.88rem;">No recently viewed lessons yet — open any lesson to start tracking automatically.</li>';
+              return;
+            }
+            listEl.innerHTML = state.recentlyViewed
+              .slice(0, 4)
+              .map(
+                (item) =>
+                  `<li><a href="${escapeHtml(item.url)}"><span>${escapeHtml(item.title)}</span><span class="badge badge-meta">${escapeHtml(item.sectionLabel)}</span></a></li>`
+              )
+              .join('');
+          });
+
+          document.querySelectorAll('[data-bookmark-list]').forEach((listEl) => {
+            if (state.bookmarks.length === 0) {
+              listEl.innerHTML =
+                '<li style="color: var(--ink-muted); font-size: 0.88rem;">Bookmark any lesson, project, or troubleshooting guide to pin it here.</li>';
+              return;
+            }
+            listEl.innerHTML = state.bookmarks
+              .slice(0, 5)
+              .map(
+                (item) =>
+                  `<li><a href="${escapeHtml(item.url)}"><span>★ ${escapeHtml(item.title)}</span><span class="badge badge-meta">${escapeHtml(item.sectionLabel)}</span></a></li>`
+              )
+              .join('');
+          });
         }
 
+        // Record recently viewed page
         const trackRaw = document.body.getAttribute('data-track-lesson');
         if (trackRaw) {
           try {
             const lesson = JSON.parse(trackRaw);
-            const state = readProgress();
-            state.lastVisited = {
-              id: lesson.id,
-              title: lesson.title,
-              url: lesson.url,
-              sectionLabel: lesson.sectionLabel,
-              visitedAt: new Date().toISOString(),
-            };
-            writeProgress(state);
+            const id = normalizeId(lesson.id);
+            const state = readStore();
+            state.recentlyViewed = [
+              {
+                id,
+                title: lesson.title,
+                url: lesson.url,
+                sectionLabel: lesson.sectionLabel,
+                timestamp: new Date().toISOString(),
+              },
+              ...state.recentlyViewed.filter((item) => normalizeId(item.id) !== id),
+            ].slice(0, 8);
+            writeStore(state);
           } catch {
             // ignore
           }
         }
 
+        // Global click listeners for completion & bookmarks
         document.addEventListener('click', (event) => {
-          const btn = event.target instanceof Element ? event.target.closest('[data-complete-toggle]') : null;
-          if (!btn) return;
-          const id = btn.getAttribute('data-complete-toggle');
-          if (!id) return;
-          const state = readProgress();
-          const idx = state.completed.indexOf(id);
-          if (idx >= 0) {
-            state.completed.splice(idx, 1);
-          } else {
-            state.completed.push(id);
+          const el = event.target instanceof Element ? event.target : null;
+          if (!el) return;
+
+          const completeBtn = el.closest('[data-complete-toggle]');
+          if (completeBtn) {
+            const id = normalizeId(completeBtn.getAttribute('data-complete-toggle'));
+            if (!id) return;
+            const state = readStore();
+            const set = new Set(state.completed.map(normalizeId));
+            if (set.has(id)) set.delete(id);
+            else set.add(id);
+            state.completed = Array.from(set);
+            writeStore(state);
+            syncLearningUI();
+            return;
           }
-          writeProgress(state);
-          syncProgressUI();
+
+          const bookmarkBtn = el.closest('[data-bookmark-toggle]');
+          if (bookmarkBtn) {
+            const id = normalizeId(bookmarkBtn.getAttribute('data-bookmark-toggle'));
+            if (!id) return;
+            const state = readStore();
+            const exists = state.bookmarks.some((b) => normalizeId(b.id) === id);
+            if (exists) {
+              state.bookmarks = state.bookmarks.filter((b) => normalizeId(b.id) !== id);
+            } else {
+              const trackFallback = trackRaw ? JSON.parse(trackRaw) : {};
+              state.bookmarks = [
+                {
+                  id,
+                  title: bookmarkBtn.getAttribute('data-bookmark-title') || trackFallback.title || document.title,
+                  url: bookmarkBtn.getAttribute('data-bookmark-url') || trackFallback.url || window.location.pathname,
+                  sectionLabel:
+                    bookmarkBtn.getAttribute('data-bookmark-section') || trackFallback.sectionLabel || 'Handbook',
+                  timestamp: new Date().toISOString(),
+                },
+                ...state.bookmarks,
+              ].slice(0, 30);
+            }
+            writeStore(state);
+            syncLearningUI();
+          }
         });
 
-        syncProgressUI();
+        window.__devHandbookStore = { readStore, writeStore, syncLearningUI };
+        syncLearningUI();
 
+        // Mobile drawer
         const menuBtn = document.getElementById('mobile-menu-btn');
         const drawer = document.getElementById('mobile-drawer');
         if (menuBtn && drawer) {
@@ -368,6 +570,7 @@ const navItems = [
           });
         }
 
+        // Auto copy buttons on prose code blocks
         document.querySelectorAll('.prose pre').forEach((pre) => {
           pre.setAttribute('data-lenis-prevent', '');
           if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
@@ -389,66 +592,122 @@ const navItems = [
               copyBtn.textContent = 'Copied!';
               setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
             } catch {
-              copyBtn.textContent = 'Copy failed';
+              copyBtn.textContent = 'Select & Copy';
               setTimeout(() => (copyBtn.textContent = 'Copy'), 1600);
             }
           });
           wrapper.appendChild(copyBtn);
         });
 
-        document.addEventListener('click', async (event) => {
-          const btn = event.target instanceof Element ? event.target.closest('[data-copy-prompt]') : null;
-          if (!btn) return;
-          const text = btn.getAttribute('data-copy-prompt') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            const prev = btn.textContent;
-            btn.textContent = 'Copied prompt!';
-            setTimeout(() => (btn.textContent = prev || 'Copy prompt'), 1600);
-          } catch {
-            btn.textContent = 'Select & copy manually';
-          }
+        // Copyable prompt/command buttons
+        document.querySelectorAll('[data-copy-prompt]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const text = btn.getAttribute('data-copy-prompt') || '';
+            const original = btn.textContent;
+            try {
+              await navigator.clipboard.writeText(text);
+              btn.textContent = 'Copied!';
+              setTimeout(() => (btn.textContent = original), 1600);
+            } catch {
+              btn.textContent = 'Copy failed';
+              setTimeout(() => (btn.textContent = original), 1600);
+            }
+          });
         });
 
+        // Command Palette Search (Ctrl+K / Cmd+K / /)
         const modal = document.getElementById('search-modal');
         const openBtn = document.getElementById('open-search-btn');
         const closeBtn = document.getElementById('close-search-btn');
-        const input = document.getElementById('global-search-input');
-        const resultsEl = document.getElementById('global-search-results');
-        let searchIndex = null;
+        const input = document.getElementById('search-input');
+        const resultsEl = document.getElementById('search-results');
+        const historyBar = document.getElementById('search-history-bar');
+        const catBtns = Array.from(document.querySelectorAll('[data-search-cat]'));
+        const levelBtns = Array.from(document.querySelectorAll('[data-search-level]'));
+        const suggestBtns = Array.from(document.querySelectorAll('[data-search-suggest]'));
+
+        let indexData = null;
+        let activeCat = 'All';
+        let activeLevel = 'All';
+        let activeResultIdx = 0;
 
         async function loadIndex() {
-          if (searchIndex) return searchIndex;
-          const res = await fetch('/search-index.json');
-          searchIndex = await res.json();
-          return searchIndex;
+          if (indexData) return indexData;
+          try {
+            const res = await fetch('/search-index.json');
+            indexData = await res.json();
+          } catch {
+            indexData = [];
+          }
+          return indexData;
         }
 
-        function escapeHtml(str) {
-          return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+        function highlightText(text, terms) {
+          let safe = escapeHtml(text);
+          if (!terms.length) return safe;
+          const escapedTerms = terms
+            .filter((t) => t.length >= 2)
+            .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          if (!escapedTerms.length) return safe;
+          const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+          return safe.replace(regex, '<mark>$1</mark>');
+        }
+
+        function renderHistory() {
+          if (!historyBar) return;
+          const state = readStore();
+          if (!state.searchHistory.length) {
+            historyBar.hidden = true;
+            return;
+          }
+          historyBar.hidden = false;
+          historyBar.innerHTML =
+            '<span>Recent:</span>' +
+            state.searchHistory
+              .slice(0, 5)
+              .map(
+                (q) =>
+                  `<button type="button" class="search-chip" data-history-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+              )
+              .join('') +
+            '<button type="button" class="search-chip" id="clear-search-history-btn" style="margin-left:auto;">Clear history</button>';
+
+          historyBar.querySelectorAll('[data-history-query]').forEach((b) => {
+            b.addEventListener('click', () => {
+              if (!input) return;
+              input.value = b.getAttribute('data-history-query') || '';
+              renderSearch(input.value);
+              input.focus();
+            });
+          });
+          const clearBtn = document.getElementById('clear-search-history-btn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              const s = readStore();
+              s.searchHistory = [];
+              writeStore(s);
+              renderHistory();
+            });
+          }
         }
 
         function scoreItem(item, queryTerms, rawQuery) {
+          let score = 0;
           const title = (item.title || '').toLowerCase();
           const desc = (item.description || '').toLowerCase();
-          const phrases = (item.errorPhrases || []).join(' ').toLowerCase();
-          const keywords = (item.keywords || []).join(' ').toLowerCase();
-          const headings = (item.headings || []).join(' ').toLowerCase();
           const section = (item.section || '').toLowerCase();
+          const headings = (item.headings || []).join(' ').toLowerCase();
+          const keywords = (item.keywords || []).join(' ').toLowerCase();
+          const phrases = (item.errorPhrases || []).join(' ').toLowerCase();
 
-          let score = 0;
-          if (phrases.includes(rawQuery)) score += 30;
-          if (title.includes(rawQuery)) score += 25;
-          if (keywords.includes(rawQuery)) score += 15;
+          if (phrases.includes(rawQuery)) score += 35;
+          if (title.includes(rawQuery)) score += 26;
+          if (keywords.includes(rawQuery)) score += 16;
           if (desc.includes(rawQuery)) score += 10;
 
           for (const term of queryTerms) {
-            if (phrases.includes(term)) score += 10;
-            if (title.includes(term)) score += 8;
+            if (phrases.includes(term)) score += 12;
+            if (title.includes(term)) score += 9;
             if (keywords.includes(term)) score += 5;
             if (headings.includes(term)) score += 4;
             if (desc.includes(term)) score += 3;
@@ -457,62 +716,84 @@ const navItems = [
           return score;
         }
 
+        function setActiveResult(nextIdx) {
+          if (!resultsEl) return;
+          const items = Array.from(resultsEl.querySelectorAll('.search-result-item'));
+          if (!items.length) return;
+          activeResultIdx = (nextIdx + items.length) % items.length;
+          items.forEach((el, i) => {
+            el.setAttribute('data-active', String(i === activeResultIdx));
+            if (i === activeResultIdx) el.scrollIntoView({ block: 'nearest' });
+          });
+        }
+
         async function renderSearch(query) {
           if (!resultsEl) return;
           const cleaned = query.trim().toLowerCase();
-          const data = await loadIndex();
+          const allData = await loadIndex();
+
+          const filtered = allData.filter((item) => {
+            const catOk = activeCat === 'All' || item.section === activeCat;
+            const lvl = (item.level || '').toLowerCase();
+            const levelOk = activeLevel === 'All' || lvl === activeLevel.toLowerCase();
+            return catOk && levelOk;
+          });
+
+          const terms = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
+          let list;
           if (!cleaned) {
-            const featured = data
-              .filter((d) => d.section === "I'm Stuck" || d.section === 'Start Here' || d.id === 'free-tools')
-              .slice(0, 6);
-            resultsEl.innerHTML = featured
-              .map(
-                (item) => `
-                  <a class="search-result-item" href="${escapeHtml(item.url)}">
-                    <div class="search-result-meta">${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}</div>
-                    <div class="search-result-title">${escapeHtml(item.title)}</div>
-                    <div class="search-result-desc">${escapeHtml(item.description)}</div>
-                  </a>
-                `
-              )
-              .join('');
-            return;
+            list = filtered.slice(0, 10);
+          } else {
+            list = filtered
+              .map((item) => ({ item, score: scoreItem(item, terms, cleaned) }))
+              .filter((x) => x.score > 0)
+              .sort((a, b) => b.score - a.score)
+              .slice(0, 14)
+              .map((x) => x.item);
           }
 
-          const terms = cleaned.split(/\s+/).filter(Boolean);
-          const ranked = data
-            .map((item) => ({ item, score: scoreItem(item, terms, cleaned) }))
-            .filter((x) => x.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 12);
-
-          if (ranked.length === 0) {
+          if (list.length === 0) {
             resultsEl.innerHTML = `
               <div style="padding: 1rem; color: var(--ink-secondary);">
-                <p style="margin: 0 0 0.5rem;">No direct matches for <strong>${escapeHtml(query)}</strong>.</p>
-                <p style="margin: 0;">Try <a href="/stuck">I'm Stuck</a> for errors, <a href="/free-tools">Free Tools</a> for services, or <a href="/reference">Reference</a> for commands.</p>
+                <p style="margin: 0 0 0.45rem;">No matches for <strong>${escapeHtml(query)}</strong> under current filters.</p>
+                <p style="margin: 0;">Try resetting category/level filters, or check <a href="/stuck">I'm Stuck</a>, <a href="/tools">Developer Toolbox</a>, or <a href="/free-tools">Free Tools</a>.</p>
               </div>
             `;
             return;
           }
 
-          resultsEl.innerHTML = ranked
+          activeResultIdx = 0;
+          resultsEl.innerHTML = list
             .map(
-              ({ item }) => `
-                <a class="search-result-item" href="${escapeHtml(item.url)}">
-                  <div class="search-result-meta">${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}</div>
-                  <div class="search-result-title">${escapeHtml(item.title)}</div>
-                  <div class="search-result-desc">${escapeHtml(item.description)}</div>
+              (item, idx) => `
+                <a class="search-result-item" href="${escapeHtml(item.url)}" data-active="${idx === 0 ? 'true' : 'false'}">
+                  <div class="search-result-meta">
+                    ${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}${item.level ? ' · ' + escapeHtml(item.level) : ''}
+                  </div>
+                  <div class="search-result-title">${highlightText(item.title, terms)}</div>
+                  <div class="search-result-desc">${highlightText(item.description, terms)}</div>
                 </a>
               `
             )
             .join('');
+
+          resultsEl.querySelectorAll('.search-result-item').forEach((link) => {
+            link.addEventListener('click', () => {
+              if (input && input.value.trim().length >= 2) {
+                const s = readStore();
+                const q = input.value.trim();
+                s.searchHistory = [q, ...s.searchHistory.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
+                writeStore(s);
+              }
+            });
+          });
         }
 
         function openSearch(prefill = '') {
           if (!modal || !input) return;
           if (!modal.open) modal.showModal();
           if (prefill) input.value = prefill;
+          renderHistory();
           input.focus();
           renderSearch(input.value);
         }
@@ -521,21 +802,63 @@ const navItems = [
 
         if (openBtn) openBtn.addEventListener('click', () => openSearch());
         if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.close());
-        if (input && modal) {
-          input.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              modal.close();
-            }
-          });
-        }
         if (modal) {
           modal.addEventListener('click', (event) => {
             if (event.target === modal) modal.close();
           });
         }
-        if (input) {
+
+        catBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.getAttribute('data-search-cat') || 'All';
+            catBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            renderSearch(input ? input.value : '');
+          });
+        });
+
+        levelBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeLevel = btn.getAttribute('data-search-level') || 'All';
+            levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            renderSearch(input ? input.value : '');
+          });
+        });
+
+        suggestBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!input) return;
+            input.value = btn.getAttribute('data-search-suggest') || '';
+            renderSearch(input.value);
+            input.focus();
+          });
+        });
+
+        if (input && modal) {
           input.addEventListener('input', () => renderSearch(input.value));
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              modal.close();
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setActiveResult(activeResultIdx + 1);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setActiveResult(activeResultIdx - 1);
+            } else if (e.key === 'Enter') {
+              const active = resultsEl ? resultsEl.querySelector('.search-result-item[data-active="true"]') : null;
+              if (active) {
+                e.preventDefault();
+                if (input.value.trim().length >= 2) {
+                  const s = readStore();
+                  const q = input.value.trim();
+                  s.searchHistory = [q, ...s.searchHistory.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
+                  writeStore(s);
+                }
+                window.location.href = active.getAttribute('href') || '/';
+              }
+            }
+          });
         }
 
         document.addEventListener('keydown', (event) => {
@@ -551,7 +874,7 @@ const navItems = [
           }
         });
 
-        // Lightweight scroll-spy for desktop "On this page" links
+        // Desktop TOC scroll-spy
         const tocLinks = Array.from(document.querySelectorAll('.sidebar-toc a[href^="#"]'));
         if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
           const pairs = tocLinks

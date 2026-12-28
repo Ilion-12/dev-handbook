@@ -28,7 +28,18 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
     />
     <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem;">
       {
-        ['command not found', 'module not found', "localhost won't open", 'page is blank', 'git push rejected', 'fails on vercel'].map((phrase) => (
+        [
+          'command not found',
+          'module not found',
+          'page is blank',
+          'cors',
+          'git push rejected',
+          '401',
+          'hydration',
+          'rls',
+          'docker',
+          'vercel',
+        ].map((phrase) => (
           <button
             type="button"
             class="badge badge-meta"

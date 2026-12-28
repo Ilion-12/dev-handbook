@@ -49,7 +49,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.
 
       <Content />
 
-      <CompletionFooter lessonId={lessonId} />
+      <CompletionFooter
+        lessonId={lessonId}
+        title={entry.data.title}
+        url={`/ai/${entry.id}`}
+        sectionLabel="AI for Developers"
+      />
     </article>
 
     <aside aria-label="AI guides">

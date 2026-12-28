@@ -86,7 +86,13 @@ const tocHeadings = [
         )
       }
 
-      <CompletionFooter lessonId={lessonId} promptText="Fixed it? Saved locally in this browser" />
+      <CompletionFooter
+        lessonId={lessonId}
+        title={entry.data.title}
+        url={`/stuck/${entry.id}`}
+        sectionLabel="I'm Stuck"
+        promptText="Fixed it? Saved locally in this browser"
+      />
     </article>
 
     <aside aria-label="Troubleshooting navigation">

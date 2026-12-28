@@ -1,0 +1,33 @@
+---
+import HandbookLayout from '../layouts/HandbookLayout.astro';
+---
+
+<HandbookLayout
+  title="Page Not Found (404)"
+  description="The page you requested could not be found in Dev Handbook. Use search or jump to a core section."
+  section="home"
+>
+  <section class="card" style="max-width: 42rem; margin: 2rem auto; padding: 2rem;">
+    <span class="badge badge-danger" style="margin-bottom: 0.75rem;">HTTP 404 · Not Found</span>
+    <h1 style="margin-top: 0;">This page does not exist.</h1>
+    <p class="lead" style="margin-bottom: 1.25rem;">
+      The URL may have moved or contain a typo. Search the entire handbook or jump directly to one of the main sections below.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.25rem;">
+      <button type="button" class="btn btn-primary" id="not-found-search-btn">Search Dev Handbook (Ctrl+K)</button>
+      <a class="btn" href="/">Back to Home</a>
+      <a class="btn" href="/learn">Browse Learn Curriculum</a>
+      <a class="btn" href="/stuck">I'm Stuck Guides</a>
+      <a class="btn" href="/tools">Developer Toolbox</a>
+    </div>
+  </section>
+
+  <script is:inline>
+    const btn = document.getElementById('not-found-search-btn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.__openHandbookSearch) window.__openHandbookSearch();
+      });
+    }
+  </script>
+</HandbookLayout>

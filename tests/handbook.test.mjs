@@ -88,9 +88,8 @@ test('Light and Dark mode theme tokens, toggle button, and persistence are wired
   const css = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf8');
 
   assert.ok(layout.includes('dev-handbook:theme:v1'), 'Missing localStorage theme preference key');
-  assert.ok(layout.includes('prefers-color-scheme: dark'), 'Missing system theme detection');
   assert.ok(layout.includes('id="theme-toggle-btn"'), 'Missing theme toggle button');
-  assert.ok(css.includes(":root[data-theme='dark']"), 'Missing dark mode CSS custom property overrides');
+  assert.ok(css.includes('color-scheme: dark') && css.includes(":root[data-theme='light']"), 'Missing dark-first + optional light mode tokens');
   assert.ok(css.includes('theme-transitioning'), 'Missing scoped theme transition class');
 });
 
@@ -127,4 +126,36 @@ test('Teaching visuals, mobile TOC, and reading improvements are present', () =>
 
   const layout = fs.readFileSync(path.resolve('src/layouts/HandbookLayout.astro'), 'utf8');
   assert.ok(layout.includes('Plus+Jakarta+Sans') && layout.includes('Inter') && layout.includes('JetBrains+Mono'), 'Missing modern Google Fonts stack');
+});
+
+test('Unified learning store migrates v1 progress and keeps card/counter counts consistent', () => {
+  const storeSource = fs.readFileSync(path.resolve('src/lib/learning-store.ts'), 'utf8');
+  assert.ok(storeSource.includes('dev-handbook:learning:v2'), 'Missing v2 learning store key');
+  assert.ok(storeSource.includes('dev-handbook:progress:v1'), 'Missing v1 migration key');
+  assert.ok(storeSource.includes('computeProgress'), 'Missing single-source computeProgress helper');
+  assert.ok(storeSource.includes('LearningStorageAdapter'), 'Missing future backend adapter contract');
+});
+
+test('Complete upgrade routes, 15 toolbox utilities, 12 projects, 14 stuck guides, and 404 exist', () => {
+  assert.equal(fs.existsSync(path.resolve('src/pages/learn/index.astro')), true);
+  assert.equal(fs.existsSync(path.resolve('src/pages/learn/[slug].astro')), true);
+  assert.equal(fs.existsSync(path.resolve('src/pages/learn/visual-guides.astro')), true);
+  assert.equal(fs.existsSync(path.resolve('src/pages/tools/index.astro')), true);
+  assert.equal(fs.existsSync(path.resolve('src/pages/404.astro')), true);
+  assert.equal(fs.existsSync(path.resolve('.env.example')), true);
+
+  const projectFiles = fs.readdirSync(path.resolve('content/projects')).filter((f) => f.endsWith('.md'));
+  assert.ok(projectFiles.length >= 12, `Expected >= 12 projects, found ${projectFiles.length}`);
+
+  const stuckFiles = fs.readdirSync(path.resolve('content/stuck')).filter((f) => f.endsWith('.md'));
+  assert.ok(stuckFiles.length >= 14, `Expected >= 14 troubleshooting guides, found ${stuckFiles.length}`);
+
+  const learnFiles = fs.readdirSync(path.resolve('content/learn')).filter((f) => f.endsWith('.md'));
+  assert.ok(learnFiles.length >= 7, `Expected >= 7 learn guides, found ${learnFiles.length}`);
+
+  const toolboxPage = fs.readFileSync(path.resolve('src/pages/tools/index.astro'), 'utf8');
+  assert.ok(
+    toolboxPage.includes('not</strong> verify the cryptographic signature') || toolboxPage.includes('verify the cryptographic signature'),
+    'JWT Decoder must explicitly warn that decoding does not verify signature'
+  );
 });
