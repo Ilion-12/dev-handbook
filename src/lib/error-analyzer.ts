@@ -23,6 +23,11 @@ export interface CopyableCommand {
   command: string;
 }
 
+export interface PracticeLabLink {
+  label: string;
+  url: string;
+}
+
 export interface ErrorSignatureRule {
   id: string;
   guideSlug: string;
@@ -32,6 +37,8 @@ export interface ErrorSignatureRule {
   firstCheck: string;
   /** Optional command builder — returns a command ONLY when backed by the guide */
   getCommand?: (cleanedText: string) => CopyableCommand | null;
+  /** Optional link to an interactive Debugging Lab matching this error */
+  getPracticeLab?: (cleanedText: string) => PracticeLabLink | null;
   /** Short hint helping beginners distinguish this guide when multiple guides overlap */
   distinguishHint: string;
   patterns: ErrorPattern[];
@@ -46,6 +53,7 @@ export interface MatchedGuideResult {
   plainMeaning: string;
   firstCheck: string;
   command: CopyableCommand | null;
+  practiceLab: PracticeLabLink | null;
   distinguishHint: string;
   score: number;
 }
@@ -320,6 +328,10 @@ export const ERROR_SIGNATURE_RULES: ErrorSignatureRule[] = [
       'A JavaScript runtime error crashed your script because a variable or DOM element was undefined or null when your code tried to read a property or call a method (such as .map()) on it.',
     firstCheck:
       'Open DevTools → Console, click the filename and line number shown in the error (for example app.js:18), and check what value the variable actually held on the line right above it.',
+    getPracticeLab: () => ({
+      label: 'Practice in the Blank Task List Lab →',
+      url: '/stuck/debugging-lab',
+    }),
     distinguishHint:
       'Pick this for runtime JavaScript crashes (Cannot read properties of undefined/null) or a blank screen in browser DevTools.',
     patterns: [
@@ -421,6 +433,13 @@ export const ERROR_SIGNATURE_RULES: ErrorSignatureRule[] = [
       label: 'Reproduce the production build locally',
       command: 'npm run build',
     }),
+    getPracticeLab: (text) =>
+      /\b(?:environment variable|env var|\.env\.local|PUBLIC_|NEXT_PUBLIC_|is not defined|is not set|missing)\b/i.test(text)
+        ? {
+            label: 'Practice in the Vercel Preview vs Production Lab →',
+            url: '/stuck/debugging-lab?lab=vercel-preview-vs-production',
+          }
+        : null,
     distinguishHint:
       'Pick this when the failure happens during a Vercel build/deploy or mentions a missing Vercel environment variable or Linux-only case mismatch.',
     patterns: [
@@ -809,6 +828,7 @@ function scoreRule(rule: ErrorSignatureRule, cleaned: string): MatchedGuideResul
 
   const totalScore = Math.min(115, bestDistinctiveWeight + Math.min(contextBonus, 18));
   const command = rule.getCommand ? rule.getCommand(cleaned) : null;
+  const practiceLab = rule.getPracticeLab ? rule.getPracticeLab(cleaned) : null;
 
   return {
     ruleId: rule.id,
@@ -819,6 +839,7 @@ function scoreRule(rule: ErrorSignatureRule, cleaned: string): MatchedGuideResul
     plainMeaning: rule.plainMeaning,
     firstCheck: rule.firstCheck,
     command,
+    practiceLab,
     distinguishHint: rule.distinguishHint,
     score: totalScore,
   };

@@ -17,6 +17,8 @@ nextLesson:
 relatedRefs:
   - title: "PostgreSQL & Supabase Quick Reference"
     href: "/reference/postgres-cheatsheet"
+  - title: "Interactive Lab: SQL LEFT JOIN Dropped Rows"
+    href: "/stuck/debugging-lab?lab=sql-left-join-dropped-rows"
   - title: "I'm Stuck: Database & SQL Errors"
     href: "/stuck/database-and-sql-errors"
   - title: "I'm Stuck: Supabase Errors"
@@ -107,6 +109,8 @@ USING ((SELECT auth.uid()) = user_id);
 ## Hands-on exercise
 
 Write a `LEFT JOIN` query that lists every user's `email` alongside their `COUNT(expenses.id)` as `expense_count`, including users who have **zero** expenses so far.
+
+> **Interactive Practice:** Also try the 8-minute [Debugging Lab — SQL: Why Did My Query Drop Rows?](/stuck/debugging-lab?lab=sql-left-join-dropped-rows) to inspect a broken `LEFT JOIN` + `WHERE` query and compare the fixed output live.
 
 <details>
 <summary>Hint</summary>

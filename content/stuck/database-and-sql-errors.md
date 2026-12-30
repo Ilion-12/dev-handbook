@@ -63,4 +63,4 @@ Run your schema migration, execute a simple `SELECT 1;` connectivity check, and 
 
 ## Related problems
 
-- [Supabase Errors (RLS, Empty Results, Paused DB)](/stuck/supabase-errors) · [Databases & SQL Guide](/learn/databases-sql-and-rls)
+- [Interactive Lab: SQL — Why Did My Query Drop Rows?](/stuck/debugging-lab?lab=sql-left-join-dropped-rows) · [Supabase Errors (RLS, Empty Results, Paused DB)](/stuck/supabase-errors) · [Databases & SQL Guide](/learn/databases-sql-and-rls)

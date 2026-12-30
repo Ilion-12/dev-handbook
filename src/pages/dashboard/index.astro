@@ -336,6 +336,7 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
       CATALOG_LESSONS,
       buildRecommendedRoadmap,
     } from '../../lib/recommendations';
+    import { getLabById } from '../../data/debugging-labs';
     import type { SkillLevel } from '../../lib/database.types';
 
     const LOCAL_PATH_KEY = 'dev-handbook:local-roadmap:v1';
@@ -650,9 +651,13 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
         head.style.gap = '0.5rem';
         head.style.marginBottom = '0.35rem';
 
-        const title = document.createElement('strong');
-        title.textContent =
-          rec.scenarioId === 'blank-task-list' ? 'Why Is the Task List Blank?' : rec.scenarioId;
+        const meta = getLabById(rec.scenarioId);
+        const title = document.createElement('a');
+        title.href = meta.url;
+        title.style.fontWeight = '700';
+        title.style.color = 'var(--ink)';
+        title.style.textDecoration = 'none';
+        title.textContent = meta.title;
 
         const badge = document.createElement('span');
         badge.className = rec.completed ? 'badge badge-now' : 'badge badge-next';
@@ -663,7 +668,7 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
         stats.style.margin = '0 0 0.45rem';
         stats.style.fontSize = '0.84rem';
         stats.style.color = 'var(--ink-secondary)';
-        stats.textContent = `Attempts: ${rec.attempts} · Clues inspected: ${rec.cluesInspected}/4 · Hints used: ${rec.hintsUsed}`;
+        stats.textContent = `Attempts: ${rec.attempts} · Clues inspected: ${rec.cluesInspected}/${meta.clueCount} · Hints used: ${rec.hintsUsed}`;
 
         box.append(head, stats);
 

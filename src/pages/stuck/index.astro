@@ -87,15 +87,19 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
 
   <section class="callout-warning" style="margin-bottom: 1.75rem; padding: 1.1rem 1.2rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-      <div style="max-width: 62ch;">
-        <span class="badge badge-next">Interactive Debugging Exercise · 10 min</span>
-        <h2 style="margin: 0.45rem 0 0.35rem; font-size: 1.28rem;">Why is this task list blank? Try the 10-minute lab.</h2>
-        <p style="margin: 0; color: var(--ink-secondary);">
-          Inspect a simulated browser Console, Network JSON response, and <code>app.js</code> to separate a red-herring
-          404 from the real <code>TypeError</code>, then verify the fix.
+      <div style="max-width: 64ch;">
+        <span class="badge badge-next">Interactive Debugging Lab · 3 Guided Scenarios</span>
+        <h2 style="margin: 0.45rem 0 0.35rem; font-size: 1.28rem;">Practice real debugging before bugs hit your project.</h2>
+        <p style="margin: 0 0 0.65rem; color: var(--ink-secondary);">
+          Inspect clues, choose a diagnosis, pick the right fix, and verify the live result across Browser JS, Vercel Deployments, and SQL Joins.
         </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; font-size: 0.86rem;">
+          <a class="text-link" href="/stuck/debugging-lab">1. Blank Task List (JS)</a>
+          <a class="text-link" href="/stuck/debugging-lab?lab=vercel-preview-vs-production">2. Vercel Preview vs Production</a>
+          <a class="text-link" href="/stuck/debugging-lab?lab=sql-left-join-dropped-rows">3. SQL LEFT JOIN Dropped Rows</a>
+        </div>
       </div>
-      <a class="btn btn-primary" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
+      <a class="btn btn-primary" href="/stuck/debugging-lab">Open Debugging Lab →</a>
     </div>
   </section>
 
@@ -379,12 +383,12 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
       link.textContent = 'Open troubleshooting guide →';
       footer.appendChild(link);
 
-      if (item.guideSlug === 'page-is-blank') {
+      if (item.practiceLab) {
         const labLink = document.createElement('a');
-        labLink.href = '/stuck/debugging-lab';
+        labLink.href = item.practiceLab.url;
         labLink.className = 'text-link';
         labLink.style.fontSize = '0.86rem';
-        labLink.textContent = 'Practice in the 10-min Debugging Lab →';
+        labLink.textContent = item.practiceLab.label;
         footer.appendChild(labLink);
       }
 
