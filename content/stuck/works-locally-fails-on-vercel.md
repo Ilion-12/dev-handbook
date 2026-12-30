@@ -40,3 +40,7 @@ Run `npm run build` on your computer — not just `npm run dev`. Local dev serve
 1. Confirm `npm run build` passes locally with zero errors.
 2. Test the **Preview URL** first in a private browser window with DevTools open.
 3. Promote or merge to production only after the preview passes.
+
+## Practice in the Interactive Lab
+
+Want to walk through a real Preview-vs-Production environment variable failure step by step? Try the [Interactive Debugging Lab — Vercel: Works in Preview, Fails in Production](/stuck/debugging-lab?lab=vercel-preview-vs-production).

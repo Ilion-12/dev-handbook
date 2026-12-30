@@ -1,5 +1,6 @@
 ---
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { DEBUGGING_LABS } from '../../data/debugging-labs';
 
 const lessonId = 'stuck/debugging-lab';
 
@@ -11,23 +12,47 @@ const initialJsonResponse = `{
   ]
 }`;
 
-const fixedSnippet = `function renderTasks(data) {
-  const listEl = document.getElementById('task-list');
-  const tasks = Array.isArray(data.items) ? data.items : [];
+const vercelBuildLogBroken = `[14:02:11] Cloning github.com/example-student/studypulse (Branch: main)
+[14:02:14] Running "npm run build"
+[14:02:17] Building static routes...
+[14:02:18] [config] Loaded PUBLIC_SITE_NAME = "StudyPulse"
+[14:02:18] [error] Missing required environment variable: PUBLIC_CATALOG_API_URL
+[14:02:18] Error: Cannot fetch catalog feed — PUBLIC_CATALOG_API_URL is undefined in production build
+[14:02:18]     at loadCatalog (src/lib/catalog.ts:12:11)
+[14:02:18] Error: Command "npm run build" exited with 1`;
 
-  listEl.innerHTML = tasks
-    .map((t) => \`<li>\${t.title}</li>\`)
-    .join('');
-}`;
+const vercelSourceCode = ` 1 | // Note: .env.local is gitignored and only loaded on your laptop.
+ 2 | export async function loadCatalog() {
+ 3 |   const siteName = import.meta.env.PUBLIC_SITE_NAME || 'StudyPulse';
+ 4 |   const apiUrl = import.meta.env.PUBLIC_CATALOG_API_URL;
+ 5 |
+ 6 |   console.log(\`[config] Loaded PUBLIC_SITE_NAME = "\${siteName}"\`);
+ 7 |
+ 8 |   if (!apiUrl) {
+ 9 |     console.error('[error] Missing required environment variable: PUBLIC_CATALOG_API_URL');
+10 |     throw new Error(
+11 |       'Cannot fetch catalog feed — PUBLIC_CATALOG_API_URL is undefined in production build'
+12 |     );
+13 |   }
+14 |
+15 |   return fetch(\`\${apiUrl}/courses.json\`).then((r) => r.json());
+16 | }`;
+
+const sqlBrokenQuery = `SELECT s.name, sub.title, sub.status
+FROM students s
+LEFT JOIN submissions sub
+  ON sub.student_id = s.id
+WHERE sub.status = 'graded'
+ORDER BY s.id;`;
 ---
 
 <HandbookLayout
-  title="Interactive Debugging Exercise"
-  description="Inspect a simulated browser console, network panel, and source file to diagnose why a page renders blank, then verify the fix."
+  title="Interactive Debugging Lab"
+  description="Practice real debugging across 3 guided scenarios: a blank JavaScript task list, a Vercel Preview vs Production env bug, and a SQL LEFT JOIN dropping rows."
   section="stuck"
   trackLesson={{
     id: lessonId,
-    title: 'Interactive Debugging Exercise',
+    title: 'Interactive Debugging Lab',
     url: '/stuck/debugging-lab',
     sectionLabel: "I'm Stuck",
   }}
@@ -37,107 +62,169 @@ const fixedSnippet = `function renderTasks(data) {
     <span aria-hidden="true">/</span>
     <a href="/stuck">I'm Stuck</a>
     <span aria-hidden="true">/</span>
-    <span aria-current="page">Interactive Debugging Exercise</span>
+    <span aria-current="page">Interactive Debugging Lab</span>
   </nav>
 
-  <h1>Interactive Debugging Exercise: Why Is the Task List Blank?</h1>
-  <div class="meta-row">
-    <span class="badge badge-now">Learn Now</span>
-    <span class="badge badge-meta">10 min</span>
-    <span class="badge badge-meta">Simulated DevTools Lab</span>
-    <span class="sync-pill" data-sync-status-pill data-sync-state="local" style="margin-left: auto;">Local only</span>
+  <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.65rem;">
+    <div>
+      <h1 style="margin-bottom: 0.3rem;">Interactive Debugging Lab</h1>
+      <p class="lead" style="margin: 0 0 0.85rem;">
+        Inspect realistic clues, diagnose the root cause, choose the right fix, and verify the live result across
+        3 guided scenarios. Progress saves locally for guests and syncs to Supabase when signed in.
+      </p>
+    </div>
+    <span class="sync-pill" data-sync-status-pill data-sync-state="local">Local only</span>
   </div>
 
-  <div class="card" id="devlab-stats-bar" style="margin: 0.75rem 0 1.15rem; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem;">
-    <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.86rem;">
-      <span><strong>Best Score:</strong> <span id="lab-best-score">—</span></span>
-      <span><strong>Attempts:</strong> <span id="lab-attempts">0</span></span>
-      <span><strong>Hints Used:</strong> <span id="lab-hints">0</span></span>
-    </div>
-    <div id="lab-achievements" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
-      <span class="badge badge-meta">Complete to unlock badges</span>
-    </div>
-  </div>
-
-  <p class="lead">
-    A student built a small Study Tasks page that fetches tasks from <code>/api/tasks.json</code>. The heading
-    loads, but the task list stays completely blank. Use the simulated DevTools below to inspect the clues,
-    diagnose the real cause, and verify the fix.
-  </p>
-
-  <section class="card" style="margin: 1.5rem 0; padding: 0; overflow: hidden;" aria-labelledby="sim-heading">
-    <div style="background: #182026; color: #f7f4ee; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-      <strong id="sim-heading" style="font-family: var(--font-mono); font-size: 0.9rem;">
-        Simulated Browser DevTools — http://localhost:4321/study-tasks
-      </strong>
-      <span id="clue-counter" style="font-size: 0.82rem; color: #94e2d5; font-family: var(--font-mono);">
-        Clues inspected: 1 / 4
+  <!-- Lab Picker (3 Guided Scenarios) -->
+  <section aria-labelledby="lab-picker-heading" style="margin: 0.4rem 0 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.55rem;">
+      <h2 id="lab-picker-heading" style="margin: 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted);">
+        Choose a Debugging Scenario ({DEBUGGING_LABS.length})
+      </h2>
+      <span id="overall-lab-progress" style="font-size: 0.82rem; color: var(--ink-muted); font-family: var(--font-mono);">
+        0 / {DEBUGGING_LABS.length} scenarios solved
       </span>
     </div>
 
-    <div
-      role="tablist"
-      aria-label="Simulated DevTools panels"
-      style="display: flex; flex-wrap: wrap; gap: 0.25rem; background: #222b33; padding: 0.5rem 0.75rem; border-bottom: 1px solid #334155;"
-    >
-      <button type="button" role="tab" id="dt-tab-preview" aria-selected="true" aria-controls="dt-panel-preview" data-dt-tab="preview" class="dt-tab dt-tab-active">
+    <div class="lab-picker-grid" role="group" aria-label="Debugging lab scenarios">
+      {
+        DEBUGGING_LABS.map((lab, idx) => (
+          <button
+            type="button"
+            class="lab-picker-card"
+            data-lab-pick={lab.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; width: 100%;">
+              <span class="badge badge-meta">{lab.category}</span>
+              <span class="badge badge-later" data-lab-status-pill={lab.id}>Not started</span>
+            </div>
+            <strong class="lab-picker-title">{lab.title}</strong>
+            <span class="lab-picker-meta">{lab.stage} · {lab.duration}</span>
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Active Scenario Header + Stats Bar + 4-Step Tracker -->
+  <section class="card" id="active-lab-header" style="margin-bottom: 1.1rem; padding: 0.95rem 1.1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.6rem;">
+      <div style="min-width: 0; flex: 1;">
+        <div class="meta-row" style="margin-bottom: 0.45rem;">
+          <span class="badge badge-now" id="active-lab-stage">Learn Now</span>
+          <span class="badge badge-meta" id="active-lab-duration">10 min</span>
+          <span class="badge badge-meta" id="active-lab-category">Browser &amp; DevTools</span>
+        </div>
+        <h2 id="active-lab-title" style="margin: 0 0 0.35rem; font-size: 1.38rem;">
+          Browser JS: Why Is the Task List Blank?
+        </h2>
+        <p id="active-lab-summary" style="margin: 0; color: var(--ink-secondary); font-size: 0.93rem;">
+          A Study Tasks page loads its heading, but the task list stays blank. Inspect the simulated Console, Network response, and app.js to find the real bug.
+        </p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+        <a id="active-lab-guide-link" href="/stuck/page-is-blank" class="btn btn-sm">Related Guide →</a>
+        <button type="button" class="btn btn-sm" id="retry-lab-btn">Retry Scenario</button>
+      </div>
+    </div>
+
+    <div class="lab-stats-strip" id="devlab-stats-bar">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.85rem;">
+        <span><strong>Best Score:</strong> <span id="lab-best-score">—</span></span>
+        <span><strong>Attempts:</strong> <span id="lab-attempts">0</span></span>
+        <span><strong>Hints Used:</strong> <span id="lab-hints">0</span></span>
+      </div>
+      <div id="lab-achievements" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+        <span class="badge badge-meta">Verify the fix to unlock badges</span>
+      </div>
+    </div>
+
+    <ol class="flow-steps" aria-label="Debugging lab steps">
+      <li class="flow-step" data-flow-step="1" data-state="active"><span>1</span> Inspect clues</li>
+      <li class="flow-step" data-flow-step="2" data-state="pending"><span>2</span> Diagnose cause</li>
+      <li class="flow-step" data-flow-step="3" data-state="pending"><span>3</span> Choose fix</li>
+      <li class="flow-step" data-flow-step="4" data-state="pending"><span>4</span> Verify result</li>
+    </ol>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       STEP 1: CLUE INSPECTORS (One per scenario; shown according to active lab)
+       ════════════════════════════════════════════════════════════════════════ -->
+
+  <!-- SCENARIO 1 CLUES: Blank Task List (Preserved original simulated DevTools) -->
+  <section
+    class="card sim-shell"
+    data-lab-clues="blank-task-list"
+    aria-labelledby="sim-heading-blank"
+  >
+    <div class="sim-topbar">
+      <strong id="sim-heading-blank" class="sim-topbar-title">
+        Simulated Browser DevTools — http://localhost:4321/study-tasks
+      </strong>
+      <span class="sim-clue-counter" data-clue-counter="blank-task-list">Clues inspected: 1 / 4</span>
+    </div>
+
+    <div role="tablist" aria-label="Simulated DevTools panels" class="sim-tablist">
+      <button type="button" role="tab" aria-selected="true" data-clue-tab="preview" data-lab="blank-task-list" class="dt-tab dt-tab-active">
         Browser Preview
       </button>
-      <button type="button" role="tab" id="dt-tab-console" aria-selected="false" aria-controls="dt-panel-console" data-dt-tab="console" class="dt-tab">
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="console" data-lab="blank-task-list" class="dt-tab">
         Console (2)
       </button>
-      <button type="button" role="tab" id="dt-tab-network" aria-selected="false" aria-controls="dt-panel-network" data-dt-tab="network" class="dt-tab">
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="network" data-lab="blank-task-list" class="dt-tab">
         Network (3)
       </button>
-      <button type="button" role="tab" id="dt-tab-source" aria-selected="false" aria-controls="dt-panel-source" data-dt-tab="source" class="dt-tab">
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="source" data-lab="blank-task-list" class="dt-tab">
         Sources: app.js
       </button>
     </div>
 
-    <div style="padding: 1.25rem; background: var(--bg-elevated);">
-      <div id="dt-panel-preview" role="tabpanel" aria-labelledby="dt-tab-preview" data-dt-panel="preview">
-        <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; background: var(--bg);">
-          <h2 style="margin: 0 0 0.35rem; font-size: 1.35rem;">Today's Study Tasks</h2>
-          <p style="margin: 0 0 0.85rem; color: var(--ink-muted); font-size: 0.9rem;">Loaded from /api/tasks.json</p>
-          <div id="sim-task-output" style="padding: 1rem; border: 1px dashed var(--border-strong); border-radius: 6px; color: var(--ink-muted); font-style: italic;">
+    <div class="sim-body">
+      <div role="tabpanel" data-clue-panel="preview" data-lab="blank-task-list">
+        <div class="sim-preview-frame">
+          <h3 style="margin: 0 0 0.3rem; font-size: 1.2rem;">Today's Study Tasks</h3>
+          <p style="margin: 0 0 0.8rem; color: var(--ink-muted); font-size: 0.88rem;">Loaded from /api/tasks.json</p>
+          <div id="sim-task-output" class="sim-empty-box">
             (Empty area — nothing rendered inside &lt;ul id="task-list"&gt;)
           </div>
         </div>
-        <p style="margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
-          <strong>Step 1 (Observe):</strong> The page shell rendered, so the server is running. Inspect the
-          <strong>Console</strong>, <strong>Network</strong>, and <strong>Sources</strong> tabs above to see what broke.
+        <p class="sim-caption">
+          <strong>Observe:</strong> The page shell rendered, so the local server is running. Inspect <strong>Console</strong>,
+          <strong>Network</strong>, and <strong>Sources</strong> to see what stopped rendering.
         </p>
       </div>
 
-      <div id="dt-panel-console" role="tabpanel" aria-labelledby="dt-tab-console" data-dt-panel="console" hidden>
-        <div style="font-family: var(--font-mono); font-size: 0.86rem; display: flex; flex-direction: column; gap: 0.65rem;">
-          <div style="background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 0.7rem 0.85rem; border-radius: 4px; color: var(--ink);">
-            <strong style="color: var(--amber);">[Warning]</strong> Failed to load resource: the server responded with a status of 404 (Not Found) — <code>/styles/extra-print.css</code>
+      <div role="tabpanel" data-clue-panel="console" data-lab="blank-task-list" hidden>
+        <div id="sim-console-output" class="sim-stack">
+          <div class="sim-log-warn">
+            <strong style="color: var(--amber);">[Warning]</strong> Failed to load resource: 404 (Not Found) — <code>/styles/extra-print.css</code>
           </div>
-          <div style="background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 0.7rem 0.85rem; border-radius: 4px; color: var(--ink);">
+          <div class="sim-log-err" id="sim-console-error-row">
             <strong style="color: var(--danger);">[Error]</strong> Uncaught (in promise) <strong>TypeError: Cannot read properties of undefined (reading 'map')</strong><br />
             <span style="color: var(--ink-muted);">&nbsp;&nbsp;&nbsp;&nbsp;at renderTasks (app.js:18:27)</span><br />
             <span style="color: var(--ink-muted);">&nbsp;&nbsp;&nbsp;&nbsp;at async loadTasks (app.js:11:3)</span>
           </div>
         </div>
-        <p style="margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
-          <strong>Clue:</strong> Notice two entries — one CSS 404 warning and one uncaught JavaScript <code>TypeError</code> at <code>app.js:18</code>.
-          Now check the <strong>Network</strong> tab to see what <code>/api/tasks.json</code> actually returned.
+        <p class="sim-caption">
+          <strong>Clue:</strong> Notice two entries — a CSS 404 warning and an uncaught JS <code>TypeError</code> at <code>app.js:18</code>.
+          Now inspect <strong>Network</strong> to see what <code>/api/tasks.json</code> actually returned.
         </p>
       </div>
 
-      <div id="dt-panel-network" role="tabpanel" aria-labelledby="dt-tab-network" data-dt-panel="network" hidden>
-        <p style="margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--ink-secondary);">
-          Click a request row to inspect its response payload:
+      <div role="tabpanel" data-clue-panel="network" data-lab="blank-task-list" hidden>
+        <p style="margin: 0 0 0.65rem; font-size: 0.88rem; color: var(--ink-secondary);">
+          Click any request row to inspect its response payload:
         </p>
-        <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem;">
+        <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.9rem;">
           <button type="button" class="net-row" data-net-item="html">
             <span><strong>GET</strong> /study-tasks</span>
             <span class="badge badge-now">200 OK</span>
           </button>
           <button type="button" class="net-row" data-net-item="css">
             <span><strong>GET</strong> /styles/extra-print.css</span>
-            <span class="badge" style="background: var(--danger-soft); color: var(--danger);">404 Not Found</span>
+            <span class="badge badge-danger">404 Not Found</span>
           </button>
           <button type="button" class="net-row net-row-active" data-net-item="json">
             <span><strong>GET</strong> /api/tasks.json</span>
@@ -145,24 +232,21 @@ const fixedSnippet = `function renderTasks(data) {
           </button>
         </div>
 
-        <div style="background: #161b22; color: #e6edf3; padding: 0.9rem 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.85rem; overflow-x: auto;">
-          <div id="net-response-title" style="color: #94e2d5; margin-bottom: 0.45rem;">Response body: GET /api/tasks.json (200 OK)</div>
+        <div class="sim-code-panel">
+          <div id="net-response-title" class="sim-code-label">Response body: GET /api/tasks.json (200 OK)</div>
           <pre id="net-response-body" style="margin: 0; white-space: pre;">{initialJsonResponse}</pre>
         </div>
       </div>
 
-      <div id="dt-panel-source" role="tabpanel" aria-labelledby="dt-tab-source" data-dt-panel="source" hidden>
-        <div style="background: #161b22; color: #e6edf3; padding: 0.9rem 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.84rem; overflow-x: auto;">
-          <pre style="margin: 0; line-height: 1.65;"> 1 | async function loadTasks() &#123;
+      <div role="tabpanel" data-clue-panel="source" data-lab="blank-task-list" hidden>
+        <div class="sim-code-panel">
+          <pre style="margin: 0; line-height: 1.6;"> 1 | async function loadTasks() &#123;
  2 |   const response = await fetch('/api/tasks.json');
- 3 |   if (!response.ok) &#123;
- 4 |     throw new Error('Request failed: ' + response.status);
- 5 |   &#125;
- 6 |   const data = await response.json();
- 7 |   renderTasks(data);
- 8 | &#125;
- 9 |
-10 | // Called when the page loads
+ 3 |   if (!response.ok) throw new Error('Request failed: ' + response.status);
+ 4 |   const data = await response.json();
+ 5 |   renderTasks(data);
+ 6 | &#125;
+ 7 |
 11 | loadTasks();
 12 |
 13 | function renderTasks(data) &#123;
@@ -170,103 +254,383 @@ const fixedSnippet = `function renderTasks(data) {
 15 |   const tasks = data.tasks;
 16 |
 17 |   // &lt;-- Stack trace points here (line 18)
-<span style="background: rgba(239, 68, 68, 0.28); display: inline-block; width: 100%;">18 |   const html = tasks.map((t) =&gt; `&lt;li&gt;$&#123;t.title&#125;&lt;/li&gt;`).join('');</span>
+<span class="sim-hl-err">18 |   const html = tasks.map((t) =&gt; `&lt;li&gt;$&#123;t.title&#125;&lt;/li&gt;`).join('');</span>
 19 |   listEl.innerHTML = html;
 20 | &#125;</pre>
         </div>
-        <p style="margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-secondary);">
-          <strong>Compare line 15 with the Network JSON:</strong> Line 15 reads <code>data.tasks</code>. Look back at
-          the Network tab to verify the exact property name in the JSON response.
+        <p class="sim-caption">
+          <strong>Compare line 15 with Network:</strong> Line 15 reads <code>data.tasks</code>. Compare that key name to the JSON returned by <code>/api/tasks.json</code>.
         </p>
       </div>
     </div>
   </section>
 
-  <section class="card" style="margin: 1.75rem 0;" aria-labelledby="diagnosis-heading">
-    <h2 id="diagnosis-heading" style="margin-top: 0;">Make Your Diagnosis</h2>
-    <p style="color: var(--ink-secondary);">
-      Based on the Console, Network, and Source clues, what is the <strong>root cause</strong> of the blank task list?
-    </p>
-
-    <form id="diagnosis-form">
-      <fieldset style="border: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
-        <legend class="skip-link">Select the root cause of the blank list</legend>
-
-        <label class="diag-option">
-          <input type="radio" name="diagnosis" value="css-404" />
-          <span>The missing <code>/styles/extra-print.css</code> file (404) stopped JavaScript from running.</span>
-        </label>
-
-        <label class="diag-option">
-          <input type="radio" name="diagnosis" value="cors-server" />
-          <span>The local server crashed and <code>fetch('/api/tasks.json')</code> failed to return JSON.</span>
-        </label>
-
-        <label class="diag-option">
-          <input type="radio" name="diagnosis" value="wrong-key" />
-          <span>The API returns <code>data.items</code>, but line 15 reads <code>data.tasks</code>, which is <code>undefined</code>, so <code>tasks.map(...)</code> throws a <code>TypeError</code>.</span>
-        </label>
-
-        <label class="diag-option">
-          <input type="radio" name="diagnosis" value="missing-await" />
-          <span><code>renderTasks</code> needs to be marked <code>async</code> before calling <code>.map()</code>.</span>
-        </label>
-      </fieldset>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
-        <button type="submit" class="btn btn-primary">Check Diagnosis</button>
-        <button type="button" class="btn" id="lab-hint-btn">Use a Hint (−10 pts)</button>
-        <button type="button" class="btn" id="reveal-explanation-btn">Reveal Full Explanation &amp; Fix</button>
-      </div>
-    </form>
-
-    <div id="lab-hint-box" class="editorial-note" hidden style="margin-top: 0.85rem; margin-bottom: 0;">
-      <strong>Hint:</strong> Open the <strong>Network</strong> tab, click <code>GET /api/tasks.json</code>, and compare the exact JSON key name with line 15 in <strong>Sources: app.js</strong>.
+  <!-- SCENARIO 2 CLUES: Vercel Preview vs Production -->
+  <section
+    class="card sim-shell"
+    data-lab-clues="vercel-preview-vs-production"
+    aria-labelledby="sim-heading-vercel"
+    hidden
+  >
+    <div class="sim-topbar">
+      <strong id="sim-heading-vercel" class="sim-topbar-title">
+        Simulated Vercel Dashboard — studypulse (Fictional Demo Project)
+      </strong>
+      <span class="sim-clue-counter" data-clue-counter="vercel-preview-vs-production">Clues inspected: 1 / 4</span>
     </div>
 
-    <div id="diagnosis-feedback" role="status" aria-live="polite" style="margin-top: 1rem;"></div>
+    <div role="tablist" aria-label="Simulated Vercel panels" class="sim-tablist">
+      <button type="button" role="tab" aria-selected="true" data-clue-tab="deployments" data-lab="vercel-preview-vs-production" class="dt-tab dt-tab-active">
+        Deployment Summary
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="build-log" data-lab="vercel-preview-vs-production" class="dt-tab">
+        Production Build Log
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="env-settings" data-lab="vercel-preview-vs-production" class="dt-tab">
+        Env Settings
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="catalog-src" data-lab="vercel-preview-vs-production" class="dt-tab">
+        Source: catalog.ts
+      </button>
+    </div>
 
-    <div id="full-explanation" hidden style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
-      <h3 style="margin-top: 0;">Verified Explanation &amp; Fix</h3>
-      <p>
-        <strong>Root cause:</strong> <code>/api/tasks.json</code> succeeded with <code>200 OK</code> and returned an
-        object with an <code>items</code> array — not <code>tasks</code>. Because <code>data.tasks</code> evaluated to
-        <code>undefined</code>, calling <code>tasks.map(...)</code> on line 18 threw
-        <code>TypeError: Cannot read properties of undefined (reading 'map')</code>.
-      </p>
-      <p>
-        <strong>Why the 404 CSS warning was a red herring:</strong> A missing optional print stylesheet only affects
-        print styling; it never prevents a JavaScript module from running or causes a <code>TypeError</code>.
-      </p>
+    <div class="sim-body">
+      <div role="tabpanel" data-clue-panel="deployments" data-lab="vercel-preview-vs-production">
+        <div class="grid-2">
+          <div class="sim-env-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.45rem;">
+              <strong>Preview Deployment</strong>
+              <span class="badge badge-now">READY · HTTP 200</span>
+            </div>
+            <p style="margin: 0 0 0.35rem; font-size: 0.85rem; color: var(--ink-secondary);">
+              Branch: <code>feat/catalog-feed</code> · <code>dpl_prev_8412</code>
+            </p>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);">
+              Fetched 3 fictional courses from <code>https://api-staging.studypulse.example</code> and built 7 static pages.
+            </p>
+          </div>
 
-      <div class="prose">
-        <pre><code>{fixedSnippet}</code></pre>
+          <div class="sim-env-card" id="vercel-prod-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.45rem;">
+              <strong>Production Deployment</strong>
+              <span class="badge badge-danger" id="vercel-prod-badge">ERROR · Exit 1</span>
+            </div>
+            <p style="margin: 0 0 0.35rem; font-size: 0.85rem; color: var(--ink-secondary);">
+              Branch: <code>main</code> · <code id="vercel-prod-dpl">dpl_prod_9104</code>
+            </p>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);" id="vercel-prod-desc">
+              Build aborted during static page generation. Open <strong>Production Build Log</strong> and <strong>Env Settings</strong> to see why.
+            </p>
+          </div>
+        </div>
+        <p class="sim-caption">
+          <strong>Observe:</strong> The exact same commit succeeded on Preview and failed on Production. Inspect the
+          <strong>Production Build Log</strong> and <strong>Env Settings</strong> tabs next.
+        </p>
       </div>
 
-      <p style="margin-bottom: 0.6rem;">
-        <strong>How to verify the fix:</strong> Reload the page, confirm the Console has zero uncaught errors, and
-        verify all 3 tasks appear in the Browser Preview.
-      </p>
-      <button type="button" class="btn btn-primary" id="apply-sim-fix-btn">Apply Fix in Simulated Preview</button>
+      <div role="tabpanel" data-clue-panel="build-log" data-lab="vercel-preview-vs-production" hidden>
+        <div class="sim-code-panel">
+          <div class="sim-code-label" id="vercel-log-label">Production Build Log — dpl_prod_9104 (Branch: main)</div>
+          <pre id="vercel-log-body" style="margin: 0; white-space: pre-wrap; word-break: break-word;">{vercelBuildLogBroken}</pre>
+        </div>
+        <p class="sim-caption">
+          <strong>Clue:</strong> Notice <code>PUBLIC_SITE_NAME</code> loaded cleanly, while <code>PUBLIC_CATALOG_API_URL</code> threw a missing environment variable error.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-clue-panel="env-settings" data-lab="vercel-preview-vs-production" hidden>
+        <p style="margin: 0 0 0.65rem; font-size: 0.88rem; color: var(--ink-secondary);">
+          Simulated <strong>Vercel Project Settings → Environment Variables</strong> (all fictional demo values):
+        </p>
+        <div class="trace-table-wrap">
+          <table class="trace-table">
+            <thead>
+              <tr>
+                <th>Variable Name</th>
+                <th>Fictional Value</th>
+                <th>Preview</th>
+                <th>Production</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PUBLIC_SITE_NAME</code></td>
+                <td><code>StudyPulse</code></td>
+                <td><span class="badge badge-now">Enabled</span></td>
+                <td><span class="badge badge-now">Enabled</span></td>
+              </tr>
+              <tr id="vercel-env-target-row">
+                <td><code>PUBLIC_CATALOG_API_URL</code></td>
+                <td><code id="vercel-env-val">https://api-staging.studypulse.example</code></td>
+                <td><span class="badge badge-now">Enabled</span></td>
+                <td id="vercel-env-prod-cell"><span class="badge badge-danger">Missing</span></td>
+              </tr>
+              <tr>
+                <td><code>INTERNAL_METRICS_SALT</code></td>
+                <td><code>demo-salt-fictional-01</code></td>
+                <td><span class="badge badge-now">Enabled</span></td>
+                <td><span class="badge badge-now">Enabled</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sim-caption">
+          <strong>Clue:</strong> Compare the <strong>Preview</strong> and <strong>Production</strong> columns for each variable.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-clue-panel="catalog-src" data-lab="vercel-preview-vs-production" hidden>
+        <div class="sim-code-panel">
+          <div class="sim-code-label">src/lib/catalog.ts</div>
+          <pre style="margin: 0; line-height: 1.55;">{vercelSourceCode}</pre>
+        </div>
+        <p class="sim-caption">
+          <strong>Notice:</strong> The code fails fast whenever <code>PUBLIC_CATALOG_API_URL</code> is missing at build time, rather than silently shipping a broken URL.
+        </p>
+      </div>
     </div>
   </section>
 
-  <section class="card" style="margin-top: 2rem;">
-    <h2 style="margin-top: 0;">The 5-Step Repeatable Debugging Process</h2>
-    <p style="color: var(--ink-secondary);">
-      Use the exact same loop on every bug — whether it is in Python, JavaScript, SQL, or a deployment:
+  <!-- SCENARIO 3 CLUES: SQL LEFT JOIN Dropped Rows -->
+  <section
+    class="card sim-shell"
+    data-lab-clues="sql-left-join-dropped-rows"
+    aria-labelledby="sim-heading-sql"
+    hidden
+  >
+    <div class="sim-topbar">
+      <strong id="sim-heading-sql" class="sim-topbar-title">
+        Simulated PostgreSQL Query Inspector — Classroom Lab Tracker
+      </strong>
+      <span class="sim-clue-counter" data-clue-counter="sql-left-join-dropped-rows">Clues inspected: 1 / 4</span>
+    </div>
+
+    <div role="tablist" aria-label="Simulated SQL panels" class="sim-tablist">
+      <button type="button" role="tab" aria-selected="true" data-clue-tab="tables" data-lab="sql-left-join-dropped-rows" class="dt-tab dt-tab-active">
+        Sample Tables
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="query" data-lab="sql-left-join-dropped-rows" class="dt-tab">
+        Broken Query
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="output" data-lab="sql-left-join-dropped-rows" class="dt-tab">
+        Actual vs Expected
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-clue-tab="execution" data-lab="sql-left-join-dropped-rows" class="dt-tab">
+        Step-by-Step Execution
+      </button>
+    </div>
+
+    <div class="sim-body">
+      <div role="tabpanel" data-clue-panel="tables" data-lab="sql-left-join-dropped-rows">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin: 0 0 0.45rem; font-size: 0.96rem;">Table: <code>students</code> (4 rows)</h3>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr><th>id</th><th>name</th><th>major</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>Maya</td><td>CS</td></tr>
+                  <tr><td>2</td><td>Kenji</td><td>IT</td></tr>
+                  <tr><td>3</td><td>Sofia</td><td>CS</td></tr>
+                  <tr><td>4</td><td>Liam</td><td>Math</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 0.45rem; font-size: 0.96rem;">Table: <code>submissions</code> (3 rows)</h3>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr><th>id</th><th>student_id</th><th>title</th><th>status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>101</td><td>1</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                  <tr><td>102</td><td>2</td><td>Lab 1</td><td><code>draft</code></td></tr>
+                  <tr><td>103</td><td>3</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="sim-caption">
+          <strong>Observe:</strong> Maya (1) and Sofia (3) have <code>graded</code> rows, Kenji (2) only has a <code>draft</code> row,
+          and Liam (4) has <strong>no submission row at all</strong>.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-clue-panel="query" data-lab="sql-left-join-dropped-rows" hidden>
+        <div class="sim-code-panel">
+          <div class="sim-code-label" id="sql-query-label">Current SQL Query (drops Kenji and Liam)</div>
+          <pre id="sql-query-body" style="margin: 0; line-height: 1.6;">{sqlBrokenQuery}</pre>
+        </div>
+        <p class="sim-caption">
+          <strong>Goal:</strong> List <strong>all 4 students</strong> alongside their <code>graded</code> Lab 1 submission, showing <code>NULL</code> when a student has no graded submission yet.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-clue-panel="output" data-lab="sql-left-join-dropped-rows" hidden>
+        <div class="grid-2">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <strong style="font-size: 0.92rem;" id="sql-actual-title">Actual Output (2 rows)</strong>
+              <span class="badge badge-danger" id="sql-actual-badge">Missing 2 students</span>
+            </div>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr><th>name</th><th>title</th><th>status</th></tr>
+                </thead>
+                <tbody id="sql-actual-tbody">
+                  <tr><td>Maya</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                  <tr><td>Sofia</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <strong style="font-size: 0.92rem;">Expected Output (4 rows)</strong>
+              <span class="badge badge-now">All 4 students kept</span>
+            </div>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr><th>name</th><th>title</th><th>status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Maya</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                  <tr><td>Kenji</td><td><em>NULL</em></td><td><em>NULL</em></td></tr>
+                  <tr><td>Sofia</td><td>Lab 1</td><td><code>graded</code></td></tr>
+                  <tr><td>Liam</td><td><em>NULL</em></td><td><em>NULL</em></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="sim-caption">
+          <strong>Clue:</strong> Even though the query says <code>LEFT JOIN</code>, both Kenji and Liam disappeared from Actual Output.
+        </p>
+      </div>
+
+      <div role="tabpanel" data-clue-panel="execution" data-lab="sql-left-join-dropped-rows" hidden>
+        <p style="margin: 0 0 0.65rem; font-size: 0.88rem; color: var(--ink-secondary);">
+          What PostgreSQL holds right <strong>after</strong> <code>LEFT JOIN</code> and <strong>before</strong> <code>WHERE sub.status = 'graded'</code> runs:
+        </p>
+        <div class="trace-table-wrap">
+          <table class="trace-table">
+            <thead>
+              <tr><th>s.name</th><th>sub.title</th><th>sub.status</th><th>Passes <code>WHERE sub.status = 'graded'</code>?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Maya</td><td>Lab 1</td><td><code>graded</code></td><td><span class="badge badge-now">Yes — kept</span></td></tr>
+              <tr><td>Kenji</td><td>Lab 1</td><td><code>draft</code></td><td><span class="badge badge-danger">No — dropped!</span></td></tr>
+              <tr><td>Sofia</td><td>Lab 1</td><td><code>graded</code></td><td><span class="badge badge-now">Yes — kept</span></td></tr>
+              <tr><td>Liam</td><td><em>NULL</em></td><td><em>NULL</em></td><td><span class="badge badge-danger">No (NULL ≠ 'graded') — dropped!</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sim-caption">
+          <strong>Aha moment:</strong> <code>WHERE</code> always executes <em>after</em> <code>LEFT JOIN</code>! Think about where the filter can run <em>during</em> the join instead.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       STEP 2: CHOOSE A DIAGNOSIS
+       ════════════════════════════════════════════════════════════════════════ -->
+  <section class="card" style="margin: 1.35rem 0;" aria-labelledby="diagnosis-heading">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.45rem;">
+      <h2 id="diagnosis-heading" style="margin: 0 0 0.35rem; font-size: 1.2rem;">Step 2: Choose Your Diagnosis</h2>
+      <span class="badge badge-meta" id="step2-status-badge">Required</span>
+    </div>
+    <p id="diagnosis-prompt" style="color: var(--ink-secondary); margin-bottom: 0.85rem;"></p>
+
+    <form id="diagnosis-form">
+      <fieldset id="diagnosis-options" style="border: none; padding: 0; margin: 0 0 0.95rem; display: flex; flex-direction: column; gap: 0.6rem;"></fieldset>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+        <button type="submit" class="btn btn-primary btn-sm">Check Diagnosis</button>
+        <button type="button" class="btn btn-sm" id="diag-hint-btn">Use a Hint (−10 pts)</button>
+      </div>
+    </form>
+
+    <div id="diag-hint-box" class="editorial-note" hidden style="margin-top: 0.85rem; margin-bottom: 0;"></div>
+    <div id="diagnosis-feedback" role="status" aria-live="polite" style="margin-top: 0.9rem;"></div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       STEP 3: CHOOSE A FIX (Unlocked after correct diagnosis)
+       ════════════════════════════════════════════════════════════════════════ -->
+  <section class="card" id="step3-fix-card" hidden style="margin: 1.35rem 0;" aria-labelledby="fix-heading">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.45rem;">
+      <h2 id="fix-heading" style="margin: 0 0 0.35rem; font-size: 1.2rem;">Step 3: Choose the Fix</h2>
+      <span class="badge badge-next" id="step3-status-badge">Next step</span>
+    </div>
+    <p id="fix-prompt" style="color: var(--ink-secondary); margin-bottom: 0.85rem;"></p>
+
+    <form id="fix-form">
+      <fieldset id="fix-options" style="border: none; padding: 0; margin: 0 0 0.95rem; display: flex; flex-direction: column; gap: 0.6rem;"></fieldset>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+        <button type="submit" class="btn btn-primary btn-sm">Check Fix</button>
+        <button type="button" class="btn btn-sm" id="fix-hint-btn">Use a Fix Hint (−10 pts)</button>
+      </div>
+    </form>
+
+    <div id="fix-hint-box" class="editorial-note" hidden style="margin-top: 0.85rem; margin-bottom: 0;"></div>
+    <div id="fix-feedback" role="status" aria-live="polite" style="margin-top: 0.9rem;"></div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       STEP 4: VERIFY THE RESULT (Unlocked after correct fix)
+       ════════════════════════════════════════════════════════════════════════ -->
+  <section class="card" id="step4-verify-card" hidden style="margin: 1.35rem 0; border-left: 3px solid var(--accent);" aria-labelledby="verify-heading">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.45rem;">
+      <h2 id="verify-heading" style="margin: 0 0 0.4rem; font-size: 1.2rem;">Step 4: Verify the Result</h2>
+      <span class="badge badge-next" id="step4-status-badge">Ready to verify</span>
+    </div>
+
+    <p style="color: var(--ink-secondary); margin-bottom: 0.7rem;">
+      Review the exact fix below, then run the simulated verification to confirm the bug is actually resolved:
     </p>
-    <ol style="margin-bottom: 0;">
-      <li><strong>Reproduce reliably:</strong> Write down the exact input or page URL that triggers the problem.</li>
-      <li><strong>Read the exact error first:</strong> Copy the error type, message, file name, and line number before guessing.</li>
-      <li><strong>Inspect real data at the boundary:</strong> Check the Network response, print the variable, or inspect the file — never assume what shape the data has.</li>
-      <li><strong>Rule out red herrings:</strong> Separate unrelated warnings (like a missing favicon or print stylesheet) from the line where execution actually stops.</li>
-      <li><strong>Change one thing and verify:</strong> Apply the smallest fix, re-run the failing case, and add a quick guard or test so the bug cannot return silently.</li>
+
+    <div class="sim-code-panel" style="margin-bottom: 0.95rem;">
+      <div class="sim-code-label" id="fixed-snippet-label">Verified Fix</div>
+      <pre id="fixed-snippet-body" style="margin: 0; white-space: pre-wrap; word-break: break-word;"></pre>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+      <button type="button" class="btn btn-primary" id="verify-sim-btn">Apply Fix &amp; Verify</button>
+      <button type="button" class="btn btn-sm" id="next-lab-btn" hidden>Try Next Scenario →</button>
+    </div>
+
+    <div id="verify-feedback" role="status" aria-live="polite" style="margin-top: 0.9rem;"></div>
+  </section>
+
+  <!-- Repeatable 5-Step Process -->
+  <section class="card" style="margin-top: 1.6rem;">
+    <h2 style="margin-top: 0; font-size: 1.18rem;">The 5-Step Repeatable Debugging Process</h2>
+    <p style="color: var(--ink-secondary); font-size: 0.92rem;">
+      Notice that all three labs — Browser JavaScript, Vercel Deployments, and PostgreSQL Queries — follow the exact same discipline:
+    </p>
+    <ol style="margin-bottom: 0; font-size: 0.93rem;">
+      <li><strong>Reproduce reliably:</strong> Identify the exact URL, branch/environment, or SQL input that triggers the bug.</li>
+      <li><strong>Read the exact error first:</strong> Copy the error message, variable name, or row diff before guessing.</li>
+      <li><strong>Inspect real state at the boundary:</strong> Check the Network JSON, Vercel Env Scopes, or intermediate JOIN rows — never assume.</li>
+      <li><strong>Rule out red herrings:</strong> Ignore unrelated 404 CSS warnings or already-configured variables.</li>
+      <li><strong>Apply the smallest fix &amp; verify:</strong> Re-run the preview, redeploy, or query and compare actual vs expected output.</li>
     </ol>
   </section>
 
   <div class="completion-footer">
-    <span class="progress-note">Finished the lab? Progress is saved locally in this browser.</span>
+    <span class="progress-note">Completed a scenario? Progress saves locally for guests and syncs to Supabase when signed in.</span>
     <button
       type="button"
       class="btn btn-sm btn-complete"
@@ -279,14 +643,221 @@ const fixedSnippet = `function renderTasks(data) {
   </div>
 
   <style>
+    .lab-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    @media (max-width: 820px) {
+      .lab-picker-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .lab-picker-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      text-align: left;
+      padding: 0.85rem 0.95rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .lab-picker-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated-hover);
+    }
+    .lab-picker-card[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .lab-picker-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      line-height: 1.3;
+    }
+    .lab-picker-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .lab-stats-strip {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .flow-steps {
+      list-style: none;
+      margin: 0.85rem 0 0;
+      padding: 0.75rem 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .flow-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .flow-step span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .flow-step[data-state='active'] {
+      color: var(--ink);
+    }
+    .flow-step[data-state='active'] span {
+      background: var(--amber);
+      color: #111622;
+    }
+    .flow-step[data-state='done'] {
+      color: var(--accent);
+    }
+    .flow-step[data-state='done'] span {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+    }
+    .sim-shell {
+      margin: 1rem 0 1.25rem;
+      padding: 0;
+      overflow: hidden;
+    }
+    .sim-topbar {
+      background: #141b26;
+      color: #f1f5f9;
+      padding: 0.7rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .sim-topbar-title {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+    }
+    .sim-clue-counter {
+      font-size: 0.8rem;
+      color: #6ee7b7;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .sim-tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      background: #1d2636;
+      padding: 0.48rem 0.75rem;
+      border-bottom: 1px solid #334155;
+    }
+    .sim-body {
+      padding: 1.15rem;
+      background: var(--bg-elevated);
+    }
+    @media (max-width: 480px) {
+      .sim-body {
+        padding: 0.85rem;
+      }
+    }
+    .sim-preview-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      background: var(--bg);
+    }
+    .sim-empty-box {
+      padding: 0.9rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+    .sim-caption {
+      margin: 0.8rem 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+    .sim-stack {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .sim-log-warn {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 0.68rem 0.85rem;
+      border-radius: 4px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .sim-log-err {
+      background: var(--danger-soft);
+      border-left: 4px solid var(--danger);
+      padding: 0.68rem 0.85rem;
+      border-radius: 4px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .sim-code-panel {
+      background: #0d131c;
+      color: #e6edf3;
+      padding: 0.85rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+    .sim-code-label {
+      color: #6ee7b7;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .sim-hl-err {
+      background: rgba(239, 68, 68, 0.28);
+      display: inline-block;
+      width: 100%;
+    }
+    .sim-env-card {
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
     .dt-tab {
       background: transparent;
       color: #cbd5e1;
       border: 1px solid transparent;
       border-radius: 5px;
-      padding: 0.42rem 0.78rem;
+      padding: 0.4rem 0.72rem;
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.81rem;
       cursor: pointer;
     }
     .dt-tab:hover {
@@ -302,15 +873,16 @@ const fixedSnippet = `function renderTasks(data) {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       width: 100%;
       text-align: left;
-      padding: 0.6rem 0.85rem;
+      padding: 0.58rem 0.8rem;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 6px;
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       cursor: pointer;
       color: var(--ink);
     }
@@ -323,270 +895,691 @@ const fixedSnippet = `function renderTasks(data) {
       display: flex;
       align-items: flex-start;
       gap: 0.6rem;
-      padding: 0.75rem 0.9rem;
+      padding: 0.72rem 0.85rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--bg);
       cursor: pointer;
+      font-size: 0.92rem;
     }
     .diag-option:hover {
       border-color: var(--accent);
     }
     .diag-option input {
-      margin-top: 0.28rem;
+      margin-top: 0.25rem;
+      flex-shrink: 0;
     }
   </style>
 
-  <script is:inline>
-    (() => {
-      const tabs = Array.from(document.querySelectorAll('[data-dt-tab]'));
-      const panels = Array.from(document.querySelectorAll('[data-dt-panel]'));
-      const counterEl = document.getElementById('clue-counter');
-      const inspected = new Set(['preview']);
+  <script>
+    import {
+      DEBUGGING_LABS,
+      DEFAULT_LAB_ID,
+      evaluateLabScore,
+      getLabById,
+      type LabScenarioId,
+      type LabScenarioMeta,
+    } from '../../data/debugging-labs';
+    import {
+      loadLocalDevLabMap,
+      saveLocalDevLabMap,
+      type LocalDevLabRecord,
+    } from '../../lib/cloud-sync';
 
-      function selectDtTab(name) {
-        inspected.add(name);
-        if (counterEl) {
-          counterEl.textContent = `Clues inspected: ${inspected.size} / 4`;
-        }
-        tabs.forEach((tab) => {
-          const active = tab.getAttribute('data-dt-tab') === name;
-          tab.setAttribute('aria-selected', String(active));
-          tab.classList.toggle('dt-tab-active', active);
-        });
-        panels.forEach((panel) => {
-          panel.hidden = panel.getAttribute('data-dt-panel') !== name;
-        });
+    interface SessionRunState {
+      inspected: Set<string>;
+      wrongAttempts: number;
+      hintsUsed: number;
+      diagSolved: boolean;
+      fixSolved: boolean;
+      verified: boolean;
+    }
+
+    const initialTabByLab: Record<LabScenarioId, string> = {
+      'blank-task-list': 'preview',
+      'vercel-preview-vs-production': 'deployments',
+      'sql-left-join-dropped-rows': 'tables',
+    };
+
+    const runStateMap = new Map<LabScenarioId, SessionRunState>();
+    function getRunState(id: LabScenarioId): SessionRunState {
+      let st = runStateMap.get(id);
+      if (!st) {
+        st = {
+          inspected: new Set([initialTabByLab[id]]),
+          wrongAttempts: 0,
+          hintsUsed: 0,
+          diagSolved: false,
+          fixSolved: false,
+          verified: false,
+        };
+        runStateMap.set(id, st);
       }
+      return st;
+    }
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const name = tab.getAttribute('data-dt-tab');
-          if (name) selectDtTab(name);
-        });
+    function resolveInitialLabId(): LabScenarioId {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('lab');
+      const hash = window.location.hash.replace(/^#/, '');
+      return getLabById(q || hash || DEFAULT_LAB_ID).id;
+    }
+
+    let activeLab: LabScenarioMeta = getLabById(resolveInitialLabId());
+
+    // Network payload inspector for Scenario 1 (blank-task-list)
+    const networkPayloads: Record<string, { title: string; body: string }> = {
+      html: {
+        title: 'Response body: GET /study-tasks (200 OK)',
+        body: '<!doctype html>\n<html>\n  <body>\n    <h1>Today\'s Study Tasks</h1>\n    <ul id="task-list"></ul>\n    <script src="/app.js"></' + 'script>\n  </body>\n</html>',
+      },
+      css: {
+        title: 'Response body: GET /styles/extra-print.css (404 Not Found)',
+        body: '404 Not Found — Optional print stylesheet missing.\nNote: Missing CSS does not stop app.js from running.',
+      },
+      json: {
+        title: 'Response body: GET /api/tasks.json (200 OK)',
+        body: '{\n  "items": [\n    { "id": 1, "title": "Read Git branching guide", "done": true },\n    { "id": 2, "title": "Write Python expense parser", "done": false },\n    { "id": 3, "title": "Test mobile layout", "done": false }\n  ]\n}',
+      },
+    };
+
+    const netRows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-net-item]'));
+    const netTitle = document.getElementById('net-response-title');
+    const netBody = document.getElementById('net-response-body');
+    netRows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.netItem || '';
+        const data = networkPayloads[key];
+        if (!data) return;
+        netRows.forEach((r) => r.classList.toggle('net-row-active', r === row));
+        if (netTitle) netTitle.textContent = data.title;
+        if (netBody) netBody.textContent = data.body;
       });
+    });
 
-      const payloads = {
-        html: {
-          title: 'Response body: GET /study-tasks (200 OK)',
-          body: '<!doctype html>\n<html>\n  <body>\n    <h1>Today\'s Study Tasks</h1>\n    <ul id="task-list"></ul>\n    <script src="/app.js"><' + '/script>\n  </body>\n</html>',
-        },
-        css: {
-          title: 'Response body: GET /styles/extra-print.css (404 Not Found)',
-          body: '404 Not Found — Optional print stylesheet missing.\nNote: Missing CSS does not stop app.js from running.',
-        },
-        json: {
-          title: 'Response body: GET /api/tasks.json (200 OK)',
-          body: '{\n  "items": [\n    { "id": 1, "title": "Read Git branching guide", "done": true },\n    { "id": 2, "title": "Write Python expense parser", "done": false },\n    { "id": 3, "title": "Test mobile layout", "done": false }\n  ]\n}',
-        },
+    function setFlowSteps(run: SessionRunState) {
+      const states: Record<number, 'done' | 'active' | 'pending'> = {
+        1: run.diagSolved ? 'done' : 'active',
+        2: run.diagSolved ? 'done' : 'active',
+        3: run.fixSolved ? 'done' : run.diagSolved ? 'active' : 'pending',
+        4: run.verified ? 'done' : run.fixSolved ? 'active' : 'pending',
       };
-
-      const netRows = Array.from(document.querySelectorAll('[data-net-item]'));
-      const netTitle = document.getElementById('net-response-title');
-      const netBody = document.getElementById('net-response-body');
-
-      netRows.forEach((row) => {
-        row.addEventListener('click', () => {
-          const key = row.getAttribute('data-net-item');
-          const data = key && payloads[key];
-          if (!data) return;
-          netRows.forEach((r) => r.classList.toggle('net-row-active', r === row));
-          if (netTitle) netTitle.textContent = data.title;
-          if (netBody) netBody.textContent = data.body;
-        });
+      if (run.inspected.size >= 2 && !run.diagSolved) {
+        states[1] = 'done';
+        states[2] = 'active';
+      }
+      document.querySelectorAll<HTMLElement>('[data-flow-step]').forEach((el) => {
+        const stepNum = Number(el.dataset.flowStep);
+        el.dataset.state = states[stepNum] || 'pending';
       });
+    }
 
-      const form = document.getElementById('diagnosis-form');
-      const feedback = document.getElementById('diagnosis-feedback');
-      const explanation = document.getElementById('full-explanation');
-      const revealBtn = document.getElementById('reveal-explanation-btn');
-      const hintBtn = document.getElementById('lab-hint-btn');
-      const hintBox = document.getElementById('lab-hint-box');
-      const applyBtn = document.getElementById('apply-sim-fix-btn');
-      const previewOutput = document.getElementById('sim-task-output');
+    function updatePickerBadges() {
+      const savedMap = loadLocalDevLabMap();
+      let solvedCount = 0;
+      for (const lab of DEBUGGING_LABS) {
+        const rec = savedMap[lab.id];
+        if (rec?.completed) solvedCount += 1;
 
-      const SCENARIO_ID = 'blank-task-list';
-      let sessionAttempts = 0;
-      let sessionWrongAttempts = 0;
-      let sessionHintsUsed = 0;
-      let savedRecord = null;
-
-      function readSavedLab() {
-        try {
-          const raw = localStorage.getItem('dev-handbook:devlab:v1');
-          if (!raw) return null;
-          const map = JSON.parse(raw);
-          return map && map[SCENARIO_ID] ? map[SCENARIO_ID] : null;
-        } catch {
-          return null;
+        const pill = document.querySelector<HTMLElement>(`[data-lab-status-pill="${lab.id}"]`);
+        if (pill) {
+          if (rec?.completed) {
+            pill.className = 'badge badge-now';
+            pill.textContent = `✓ Solved · ${rec.bestScore}/100`;
+          } else if (rec && rec.attempts > 0) {
+            pill.className = 'badge badge-next';
+            pill.textContent = `In progress (${rec.attempts})`;
+          } else {
+            pill.className = 'badge badge-later';
+            pill.textContent = 'Not started';
+          }
         }
+
+        const btn = document.querySelector<HTMLButtonElement>(`[data-lab-pick="${lab.id}"]`);
+        if (btn) btn.setAttribute('aria-pressed', String(lab.id === activeLab.id));
       }
 
-      function renderLabStats(rec) {
-        const scoreEl = document.getElementById('lab-best-score');
-        const attEl = document.getElementById('lab-attempts');
-        const hintsEl = document.getElementById('lab-hints');
-        const achEl = document.getElementById('lab-achievements');
-        if (!rec) return;
-        if (scoreEl) scoreEl.textContent = rec.completed ? `${rec.bestScore}/100` : 'In progress';
-        if (attEl) attEl.textContent = String(rec.attempts);
-        if (hintsEl) hintsEl.textContent = String(rec.hintsUsed);
-        if (achEl) {
-          achEl.innerHTML = '';
-          if (rec.achievements && rec.achievements.length > 0) {
-            rec.achievements.forEach((name) => {
-              const span = document.createElement('span');
-              span.className = 'badge badge-now';
-              span.textContent = `★ ${name}`;
-              achEl.appendChild(span);
-            });
-          } else {
+      const overallEl = document.getElementById('overall-lab-progress');
+      if (overallEl) {
+        overallEl.textContent = `${solvedCount} / ${DEBUGGING_LABS.length} scenarios solved`;
+      }
+    }
+
+    function renderActiveStats(rec: LocalDevLabRecord | undefined, run: SessionRunState) {
+      const scoreEl = document.getElementById('lab-best-score');
+      const attEl = document.getElementById('lab-attempts');
+      const hintsEl = document.getElementById('lab-hints');
+      const achEl = document.getElementById('lab-achievements');
+
+      if (scoreEl) scoreEl.textContent = rec?.completed ? `${rec.bestScore}/100` : rec ? 'In progress' : '—';
+      if (attEl) attEl.textContent = String(rec ? rec.attempts : 0);
+      if (hintsEl) hintsEl.textContent = String(Math.max(run.hintsUsed, rec ? rec.hintsUsed : 0));
+
+      if (achEl) {
+        achEl.innerHTML = '';
+        if (rec?.achievements && rec.achievements.length > 0) {
+          for (const badge of rec.achievements) {
             const span = document.createElement('span');
-            span.className = 'badge badge-meta';
-            span.textContent = 'Complete to unlock badges';
+            span.className = 'badge badge-now';
+            span.textContent = `★ ${badge}`;
             achEl.appendChild(span);
           }
-        }
-      }
-
-      function persistLabAttempt(solved) {
-        const prev = readSavedLab();
-        const attempts = (prev ? prev.attempts : 0) + 1;
-        const cluesInspected = Math.max(prev ? prev.cluesInspected : 1, inspected.size);
-        const computedScore = solved ? Math.max(40, 100 - sessionWrongAttempts * 15 - sessionHintsUsed * 10) : 0;
-        const bestScore = Math.max(prev ? prev.bestScore : 0, computedScore);
-        const achievements = new Set(prev && Array.isArray(prev.achievements) ? prev.achievements : []);
-        if (solved) {
-          achievements.add('First Root Cause');
-          if (sessionHintsUsed === 0) achievements.add('Zero-Hint Detective');
-          if (inspected.size >= 4) achievements.add('Full DevTools Inspector');
-          if (sessionWrongAttempts === 0) achievements.add('First-Try Fixer');
-        }
-
-        const record = {
-          scenarioId: SCENARIO_ID,
-          completed: Boolean(solved || (prev && prev.completed)),
-          bestScore,
-          attempts,
-          hintsUsed: solved ? sessionHintsUsed : (prev ? prev.hintsUsed : sessionHintsUsed),
-          cluesInspected,
-          achievements: Array.from(achievements),
-          lastAttemptAt: new Date().toISOString(),
-          completedAt: solved ? new Date().toISOString() : (prev ? prev.completedAt : null),
-        };
-
-        savedRecord = record;
-        renderLabStats(record);
-
-        if (window.__devHandbookCloud && window.__devHandbookCloud.adapter) {
-          void window.__devHandbookCloud.adapter.saveDevLabProgress(record);
-          if (solved) {
-            void window.__devHandbookCloud.adapter.recordActivity({
-              id: 'stuck/debugging-lab',
-              title: 'Interactive Debugging Exercise',
-              url: '/stuck/debugging-lab',
-              sectionLabel: "I'm Stuck",
-              activityType: 'devlab_completed',
-            });
-          }
         } else {
-          try {
-            const raw = localStorage.getItem('dev-handbook:devlab:v1');
-            const map = raw ? JSON.parse(raw) : {};
-            map[SCENARIO_ID] = record;
-            localStorage.setItem('dev-handbook:devlab:v1', JSON.stringify(map));
-          } catch {
-            // ignore
-          }
+          const span = document.createElement('span');
+          span.className = 'badge badge-meta';
+          span.textContent = 'Verify the fix to unlock badges';
+          achEl.appendChild(span);
         }
       }
+    }
 
-      savedRecord = readSavedLab();
-      if (savedRecord) renderLabStats(savedRecord);
+    function selectClueTab(labId: LabScenarioId, tabName: string) {
+      const run = getRunState(labId);
+      run.inspected.add(tabName);
 
-      window.addEventListener('dev-handbook:learning-updated', () => {
-        const refreshed = readSavedLab();
-        if (refreshed) renderLabStats(refreshed);
+      const counterEl = document.querySelector<HTMLElement>(`[data-clue-counter="${labId}"]`);
+      const meta = getLabById(labId);
+      if (counterEl) {
+        counterEl.textContent = `Clues inspected: ${run.inspected.size} / ${meta.clueCount}`;
+      }
+
+      document
+        .querySelectorAll<HTMLButtonElement>(`[data-clue-tab][data-lab="${labId}"]`)
+        .forEach((tab) => {
+          const isActive = tab.dataset.clueTab === tabName;
+          tab.setAttribute('aria-selected', String(isActive));
+          tab.classList.toggle('dt-tab-active', isActive);
+        });
+
+      document
+        .querySelectorAll<HTMLElement>(`[data-clue-panel][data-lab="${labId}"]`)
+        .forEach((panel) => {
+          panel.hidden = panel.dataset.cluePanel !== tabName;
+        });
+
+      if (labId === activeLab.id) setFlowSteps(run);
+    }
+
+    // Wire clue tab clicks + keyboard left/right arrow navigation
+    document.querySelectorAll<HTMLButtonElement>('[data-clue-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const labId = tab.dataset.lab as LabScenarioId;
+        const tabName = tab.dataset.clueTab;
+        if (labId && tabName) selectClueTab(labId, tabName);
       });
 
-      if (hintBtn && hintBox) {
-        hintBtn.addEventListener('click', () => {
-          if (hintBox.hidden) {
-            hintBox.hidden = false;
-            sessionHintsUsed += 1;
-            const hintsEl = document.getElementById('lab-hints');
-            if (hintsEl) hintsEl.textContent = String(sessionHintsUsed);
-          }
-        });
-      }
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const labId = tab.dataset.lab as LabScenarioId;
+        const siblings = Array.from(
+          document.querySelectorAll<HTMLButtonElement>(`[data-clue-tab][data-lab="${labId}"]`)
+        );
+        const idx = siblings.indexOf(tab);
+        if (idx === -1) return;
+        e.preventDefault();
+        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + siblings.length) % siblings.length;
+        const nextTab = siblings[nextIdx];
+        nextTab.focus();
+        if (nextTab.dataset.clueTab) selectClueTab(labId, nextTab.dataset.clueTab);
+      });
+    });
 
-      const messages = {
-        'css-404': {
-          ok: false,
-          html: '<div class="callout-warning"><strong>Not quite — that 404 is a red herring.</strong> A missing print CSS file will not throw <code>TypeError: Cannot read properties of undefined (reading \'map\')</code> in <code>app.js</code>. Check the <strong>Network</strong> response for <code>/api/tasks.json</code> and compare it to <code>app.js</code> line 15.</div>',
-        },
-        'cors-server': {
-          ok: false,
-          html: '<div class="callout-warning"><strong>Check the Network tab again.</strong> <code>GET /api/tasks.json</code> returned <code>200 OK</code> with valid JSON! Look closely at the top-level property name inside that JSON object.</div>',
-        },
-        'missing-await': {
-          ok: false,
-          html: '<div class="callout-warning"><strong>Not the issue here.</strong> <code>loadTasks()</code> already awaited <code>response.json()</code> before calling <code>renderTasks(data)</code>. Check why <code>tasks</code> itself is <code>undefined</code> on line 15.</div>',
-        },
-        'wrong-key': {
-          ok: true,
-          html: '<div style="background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 0.9rem 1rem; border-radius: 0 6px 6px 0; color: var(--ink);"><strong>Correct diagnosis!</strong> You matched the Console line number (<code>app.js:18</code>) with the actual Network payload (<code>data.items</code> instead of <code>data.tasks</code>) and ignored the 404 red herring. Your score &amp; achievements have been saved.</div>',
-        },
+    function resetVisualSimulation(labId: LabScenarioId) {
+      if (labId === 'blank-task-list') {
+        const out = document.getElementById('sim-task-output');
+        if (out) {
+          out.className = 'sim-empty-box';
+          out.removeAttribute('style');
+          out.textContent = '(Empty area — nothing rendered inside <ul id="task-list">)';
+        }
+        const errRow = document.getElementById('sim-console-error-row');
+        if (errRow) errRow.hidden = false;
+      } else if (labId === 'vercel-preview-vs-production') {
+        const badge = document.getElementById('vercel-prod-badge');
+        const dpl = document.getElementById('vercel-prod-dpl');
+        const desc = document.getElementById('vercel-prod-desc');
+        const logLabel = document.getElementById('vercel-log-label');
+        const logBody = document.getElementById('vercel-log-body');
+        const envVal = document.getElementById('vercel-env-val');
+        const prodCell = document.getElementById('vercel-env-prod-cell');
+        if (badge) {
+          badge.className = 'badge badge-danger';
+          badge.textContent = 'ERROR · Exit 1';
+        }
+        if (dpl) dpl.textContent = 'dpl_prod_9104';
+        if (desc) {
+          desc.textContent =
+            'Build aborted during static page generation. Open Production Build Log and Env Settings to see why.';
+        }
+        if (logLabel) logLabel.textContent = 'Production Build Log — dpl_prod_9104 (Branch: main)';
+        if (logBody) {
+          logBody.textContent = `[14:02:11] Cloning github.com/example-student/studypulse (Branch: main)\n[14:02:14] Running "npm run build"\n[14:02:17] Building static routes...\n[14:02:18] [config] Loaded PUBLIC_SITE_NAME = "StudyPulse"\n[14:02:18] [error] Missing required environment variable: PUBLIC_CATALOG_API_URL\n[14:02:18] Error: Cannot fetch catalog feed — PUBLIC_CATALOG_API_URL is undefined in production build\n[14:02:18]     at loadCatalog (src/lib/catalog.ts:12:11)\n[14:02:18] Error: Command "npm run build" exited with 1`;
+        }
+        if (envVal) envVal.textContent = 'https://api-staging.studypulse.example';
+        if (prodCell) prodCell.innerHTML = '<span class="badge badge-danger">Missing</span>';
+      } else if (labId === 'sql-left-join-dropped-rows') {
+        const qLabel = document.getElementById('sql-query-label');
+        const qBody = document.getElementById('sql-query-body');
+        const aTitle = document.getElementById('sql-actual-title');
+        const aBadge = document.getElementById('sql-actual-badge');
+        const aBody = document.getElementById('sql-actual-tbody');
+        if (qLabel) qLabel.textContent = 'Current SQL Query (drops Kenji and Liam)';
+        if (qBody) {
+          qBody.textContent = `SELECT s.name, sub.title, sub.status\nFROM students s\nLEFT JOIN submissions sub\n  ON sub.student_id = s.id\nWHERE sub.status = 'graded'\nORDER BY s.id;`;
+        }
+        if (aTitle) aTitle.textContent = 'Actual Output (2 rows)';
+        if (aBadge) {
+          aBadge.className = 'badge badge-danger';
+          aBadge.textContent = 'Missing 2 students';
+        }
+        if (aBody) {
+          aBody.innerHTML =
+            '<tr><td>Maya</td><td>Lab 1</td><td><code>graded</code></td></tr><tr><td>Sofia</td><td>Lab 1</td><td><code>graded</code></td></tr>';
+        }
+      }
+    }
+
+    function applyVerifiedVisualSimulation(labId: LabScenarioId) {
+      if (labId === 'blank-task-list') {
+        const out = document.getElementById('sim-task-output');
+        if (out) {
+          out.style.fontStyle = 'normal';
+          out.style.color = 'var(--ink)';
+          out.style.borderStyle = 'solid';
+          out.style.borderColor = 'var(--accent)';
+          out.style.background = 'var(--bg-elevated)';
+          out.innerHTML =
+            '<ul style="margin: 0; padding-left: 1.25rem;"><li>✓ Read Git branching guide</li><li>○ Write Python expense parser</li><li>○ Test mobile layout</li></ul>';
+        }
+        const errRow = document.getElementById('sim-console-error-row');
+        if (errRow) errRow.hidden = true;
+        selectClueTab('blank-task-list', 'preview');
+      } else if (labId === 'vercel-preview-vs-production') {
+        const badge = document.getElementById('vercel-prod-badge');
+        const dpl = document.getElementById('vercel-prod-dpl');
+        const desc = document.getElementById('vercel-prod-desc');
+        const logLabel = document.getElementById('vercel-log-label');
+        const logBody = document.getElementById('vercel-log-body');
+        const envVal = document.getElementById('vercel-env-val');
+        const prodCell = document.getElementById('vercel-env-prod-cell');
+        if (badge) {
+          badge.className = 'badge badge-now';
+          badge.textContent = 'READY · HTTP 200';
+        }
+        if (dpl) dpl.textContent = 'dpl_prod_9105 (redeploy)';
+        if (desc) {
+          desc.textContent =
+            'Loaded PUBLIC_CATALOG_API_URL = https://api.studypulse.example, fetched 3 production courses, and built 7 static pages.';
+        }
+        if (logLabel) logLabel.textContent = 'Production Redeploy Log — dpl_prod_9105 (Branch: main)';
+        if (logBody) {
+          logBody.textContent = `[14:06:02] Cloning github.com/example-student/studypulse (Branch: main)\n[14:06:05] Running "npm run build"\n[14:06:07] [config] Loaded PUBLIC_SITE_NAME = "StudyPulse"\n[14:06:07] [config] Loaded PUBLIC_CATALOG_API_URL = "https://api.studypulse.example"\n[14:06:09] Fetched 3 catalog items (HTTP 200)\n[14:06:10] ✓ 7 static routes built in 2.4s\n[14:06:11] Deployment READY — https://studypulse.example.app`;
+        }
+        if (envVal) envVal.textContent = 'Preview: staging · Production: https://api.studypulse.example';
+        if (prodCell) prodCell.innerHTML = '<span class="badge badge-now">Enabled</span>';
+        selectClueTab('vercel-preview-vs-production', 'deployments');
+      } else if (labId === 'sql-left-join-dropped-rows') {
+        const qLabel = document.getElementById('sql-query-label');
+        const qBody = document.getElementById('sql-query-body');
+        const aTitle = document.getElementById('sql-actual-title');
+        const aBadge = document.getElementById('sql-actual-badge');
+        const aBody = document.getElementById('sql-actual-tbody');
+        if (qLabel) qLabel.textContent = 'Corrected SQL Query (all 4 students preserved)';
+        if (qBody) {
+          qBody.textContent = `SELECT s.name, sub.title, sub.status\nFROM students s\nLEFT JOIN submissions sub\n  ON sub.student_id = s.id\n  AND sub.status = 'graded'\nORDER BY s.id;`;
+        }
+        if (aTitle) aTitle.textContent = 'Actual Output (4 rows — Exact Match!)';
+        if (aBadge) {
+          aBadge.className = 'badge badge-now';
+          aBadge.textContent = '4 / 4 rows match';
+        }
+        if (aBody) {
+          aBody.innerHTML =
+            '<tr><td>Maya</td><td>Lab 1</td><td><code>graded</code></td></tr><tr><td>Kenji</td><td><em>NULL</em></td><td><em>NULL</em></td></tr><tr><td>Sofia</td><td>Lab 1</td><td><code>graded</code></td></tr><tr><td>Liam</td><td><em>NULL</em></td><td><em>NULL</em></td></tr>';
+        }
+        selectClueTab('sql-left-join-dropped-rows', 'output');
+      }
+    }
+
+    function persistLabProgress(lab: LabScenarioMeta, solved: boolean) {
+      const run = getRunState(lab.id);
+      const savedMap = loadLocalDevLabMap();
+      const prev = savedMap[lab.id];
+      const attempts = (prev ? prev.attempts : 0) + 1;
+      const cluesInspected = Math.max(prev ? prev.cluesInspected : 1, run.inspected.size);
+
+      const evaluated = solved
+        ? evaluateLabScore({
+            wrongAttempts: run.wrongAttempts,
+            hintsUsed: run.hintsUsed,
+            cluesInspected: run.inspected.size,
+            totalClues: lab.clueCount,
+          })
+        : { score: 0, achievements: [] };
+
+      const achievements = Array.from(
+        new Set([...(prev?.achievements || []), ...evaluated.achievements])
+      );
+
+      const record: LocalDevLabRecord = {
+        scenarioId: lab.id,
+        completed: Boolean(solved || prev?.completed),
+        bestScore: Math.max(prev ? prev.bestScore : 0, evaluated.score),
+        attempts,
+        hintsUsed: solved
+          ? prev?.completed
+            ? Math.min(prev.hintsUsed, run.hintsUsed)
+            : run.hintsUsed
+          : Math.max(prev ? prev.hintsUsed : 0, run.hintsUsed),
+        cluesInspected,
+        achievements,
+        lastAttemptAt: new Date().toISOString(),
+        completedAt: solved ? new Date().toISOString() : prev?.completedAt || null,
       };
 
-      if (form && feedback) {
-        form.addEventListener('submit', (event) => {
-          event.preventDefault();
-          const chosen = form.querySelector('input[name="diagnosis"]:checked');
-          if (!chosen) {
-            feedback.innerHTML = '<div class="callout-warning">Pick one hypothesis above before checking your diagnosis.</div>';
-            return;
-          }
-          sessionAttempts += 1;
-          const result = messages[chosen.value];
-          if (result) {
-            feedback.innerHTML = result.html;
-            if (result.ok) {
-              if (explanation) explanation.hidden = false;
-              persistLabAttempt(true);
-            } else {
-              sessionWrongAttempts += 1;
-              persistLabAttempt(false);
-            }
-          }
-        });
+      savedMap[lab.id] = record;
+      saveLocalDevLabMap(savedMap);
+      renderActiveStats(record, run);
+      updatePickerBadges();
+
+      if (window.__devHandbookCloud?.adapter) {
+        void window.__devHandbookCloud.adapter.saveDevLabProgress(record);
+        if (solved) {
+          void window.__devHandbookCloud.adapter.recordActivity({
+            id: `stuck/debugging-lab/${lab.id}`,
+            title: lab.title,
+            url: lab.url,
+            sectionLabel: 'Debugging Lab',
+            activityType: 'devlab_completed',
+          });
+        }
+      }
+    }
+
+    function renderFeedbackBox(targetId: string, ok: boolean, message: string) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const box = document.createElement('div');
+      if (ok) {
+        box.className = 'editorial-note';
+        box.style.margin = '0';
+      } else {
+        box.className = 'callout-warning';
+        box.style.margin = '0';
+      }
+      box.textContent = message;
+      target.innerHTML = '';
+      target.appendChild(box);
+    }
+
+    function renderOptions(containerId: string, name: string, options: LabScenarioMeta['diagnosisOptions']) {
+      const fieldset = document.getElementById(containerId);
+      if (!fieldset) return;
+      fieldset.innerHTML = '';
+      for (const opt of options) {
+        const label = document.createElement('label');
+        label.className = 'diag-option';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = name;
+        input.value = opt.id;
+        const span = document.createElement('span');
+        span.textContent = opt.label;
+        label.append(input, span);
+        fieldset.appendChild(label);
+      }
+    }
+
+    function mountLab(labId: LabScenarioId, updateUrl = true) {
+      activeLab = getLabById(labId);
+      const run = getRunState(activeLab.id);
+
+      if (updateUrl) {
+        const nextUrl =
+          activeLab.id === DEFAULT_LAB_ID
+            ? '/stuck/debugging-lab'
+            : `/stuck/debugging-lab?lab=${encodeURIComponent(activeLab.id)}`;
+        window.history.replaceState(null, '', nextUrl);
       }
 
-      if (revealBtn && explanation) {
-        revealBtn.addEventListener('click', () => {
-          explanation.hidden = false;
-          explanation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+      // Header metadata
+      const stageEl = document.getElementById('active-lab-stage');
+      const durEl = document.getElementById('active-lab-duration');
+      const catEl = document.getElementById('active-lab-category');
+      const titleEl = document.getElementById('active-lab-title');
+      const sumEl = document.getElementById('active-lab-summary');
+      const guideEl = document.getElementById('active-lab-guide-link') as HTMLAnchorElement | null;
+
+      if (stageEl) {
+        stageEl.className = activeLab.stage === 'Learn Now' ? 'badge badge-now' : 'badge badge-next';
+        stageEl.textContent = activeLab.stage;
+      }
+      if (durEl) durEl.textContent = activeLab.duration;
+      if (catEl) catEl.textContent = activeLab.category;
+      if (titleEl) titleEl.textContent = activeLab.title;
+      if (sumEl) sumEl.textContent = activeLab.summary;
+      if (guideEl) {
+        guideEl.href = activeLab.relatedGuideUrl;
+        guideEl.textContent = `Guide: ${activeLab.relatedGuideTitle} →`;
       }
 
-      if (applyBtn && previewOutput) {
-        applyBtn.addEventListener('click', () => {
-          previewOutput.style.fontStyle = 'normal';
-          previewOutput.style.color = 'var(--ink)';
-          previewOutput.style.borderStyle = 'solid';
-          previewOutput.style.borderColor = 'var(--accent)';
-          previewOutput.style.background = 'var(--bg-elevated)';
-          previewOutput.innerHTML = `
-            <ul style="margin: 0; padding-left: 1.25rem;">
-              <li>✓ Read Git branching guide</li>
-              <li>○ Write Python expense parser</li>
-              <li>○ Test mobile layout</li>
-            </ul>
-          `;
-          selectDtTab('preview');
-          applyBtn.textContent = '✓ Fix verified in Browser Preview';
-        });
+      // Toggle visible clue container
+      document.querySelectorAll<HTMLElement>('[data-lab-clues]').forEach((sec) => {
+        sec.hidden = sec.dataset.labClues !== activeLab.id;
+      });
+      selectClueTab(activeLab.id, initialTabByLab[activeLab.id]);
+      if (run.verified) applyVerifiedVisualSimulation(activeLab.id);
+      else resetVisualSimulation(activeLab.id);
+
+      // Step 2: Diagnosis
+      const diagPrompt = document.getElementById('diagnosis-prompt');
+      if (diagPrompt) diagPrompt.textContent = activeLab.diagnosisPrompt;
+      renderOptions('diagnosis-options', 'diagnosis', activeLab.diagnosisOptions);
+      const diagHintBox = document.getElementById('diag-hint-box');
+      if (diagHintBox) {
+        diagHintBox.hidden = true;
+        diagHintBox.textContent = `Hint: ${activeLab.diagnosisHint}`;
       }
-    })();
+      const diagFb = document.getElementById('diagnosis-feedback');
+      if (diagFb) diagFb.innerHTML = '';
+
+      // Step 3: Fix
+      const step3 = document.getElementById('step3-fix-card');
+      const fixPrompt = document.getElementById('fix-prompt');
+      if (fixPrompt) fixPrompt.textContent = activeLab.fixPrompt;
+      renderOptions('fix-options', 'fix', activeLab.fixOptions);
+      const fixHintBox = document.getElementById('fix-hint-box');
+      if (fixHintBox) {
+        fixHintBox.hidden = true;
+        fixHintBox.textContent = `Hint: ${activeLab.fixHint}`;
+      }
+      const fixFb = document.getElementById('fix-feedback');
+      if (fixFb) fixFb.innerHTML = '';
+      if (step3) step3.hidden = !run.diagSolved;
+
+      // Step 4: Verify
+      const step4 = document.getElementById('step4-verify-card');
+      const snipLabel = document.getElementById('fixed-snippet-label');
+      const snipBody = document.getElementById('fixed-snippet-body');
+      const verifyBtn = document.getElementById('verify-sim-btn') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('next-lab-btn') as HTMLButtonElement | null;
+      const verifyFb = document.getElementById('verify-feedback');
+      if (snipLabel) snipLabel.textContent = activeLab.fixedSnippetLabel;
+      if (snipBody) snipBody.textContent = activeLab.fixedSnippet;
+      if (verifyBtn) {
+        verifyBtn.textContent = run.verified ? '✓ Result Verified' : activeLab.verifyButtonLabel;
+      }
+      if (nextBtn) nextBtn.hidden = !run.verified;
+      if (verifyFb) {
+        verifyFb.innerHTML = '';
+        if (run.verified) renderFeedbackBox('verify-feedback', true, activeLab.verifiedSummary);
+      }
+      if (step4) step4.hidden = !run.fixSolved;
+
+      const s2Badge = document.getElementById('step2-status-badge');
+      if (s2Badge) {
+        s2Badge.className = run.diagSolved ? 'badge badge-now' : 'badge badge-meta';
+        s2Badge.textContent = run.diagSolved ? '✓ Diagnosed' : 'Required';
+      }
+      const s3Badge = document.getElementById('step3-status-badge');
+      if (s3Badge) {
+        s3Badge.className = run.fixSolved ? 'badge badge-now' : 'badge badge-next';
+        s3Badge.textContent = run.fixSolved ? '✓ Fix Selected' : 'Next step';
+      }
+      const s4Badge = document.getElementById('step4-status-badge');
+      if (s4Badge) {
+        s4Badge.className = run.verified ? 'badge badge-now' : 'badge badge-next';
+        s4Badge.textContent = run.verified ? '✓ Verified' : 'Ready to verify';
+      }
+
+      const savedMap = loadLocalDevLabMap();
+      renderActiveStats(savedMap[activeLab.id], run);
+      updatePickerBadges();
+      setFlowSteps(run);
+    }
+
+    // Lab picker click handlers
+    document.querySelectorAll<HTMLButtonElement>('[data-lab-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.labPick as LabScenarioId;
+        if (id) mountLab(id, true);
+      });
+    });
+
+    // Retry scenario resets current run (preserves recorded best score & unlocked badges)
+    document.getElementById('retry-lab-btn')?.addEventListener('click', () => {
+      runStateMap.set(activeLab.id, {
+        inspected: new Set([initialTabByLab[activeLab.id]]),
+        wrongAttempts: 0,
+        hintsUsed: 0,
+        diagSolved: false,
+        fixSolved: false,
+        verified: false,
+      });
+      resetVisualSimulation(activeLab.id);
+      mountLab(activeLab.id, false);
+    });
+
+    // Optional Hints (Step 2 and Step 3)
+    document.getElementById('diag-hint-btn')?.addEventListener('click', () => {
+      const box = document.getElementById('diag-hint-box');
+      if (box && box.hidden) {
+        box.hidden = false;
+        const run = getRunState(activeLab.id);
+        run.hintsUsed += 1;
+        renderActiveStats(loadLocalDevLabMap()[activeLab.id], run);
+      }
+    });
+
+    document.getElementById('fix-hint-btn')?.addEventListener('click', () => {
+      const box = document.getElementById('fix-hint-box');
+      if (box && box.hidden) {
+        box.hidden = false;
+        const run = getRunState(activeLab.id);
+        run.hintsUsed += 1;
+        renderActiveStats(loadLocalDevLabMap()[activeLab.id], run);
+      }
+    });
+
+    // Step 2: Check Diagnosis
+    document.getElementById('diagnosis-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const chosen = document.querySelector<HTMLInputElement>('input[name="diagnosis"]:checked');
+      if (!chosen) {
+        renderFeedbackBox('diagnosis-feedback', false, 'Pick one diagnosis option above before checking.');
+        return;
+      }
+      const opt = activeLab.diagnosisOptions.find((o) => o.id === chosen.value);
+      if (!opt) return;
+
+      const run = getRunState(activeLab.id);
+      renderFeedbackBox('diagnosis-feedback', opt.correct, opt.explanation);
+
+      if (opt.correct) {
+        run.diagSolved = true;
+        const step3 = document.getElementById('step3-fix-card');
+        if (step3) {
+          step3.hidden = false;
+          step3.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        const s2Badge = document.getElementById('step2-status-badge');
+        if (s2Badge) {
+          s2Badge.className = 'badge badge-now';
+          s2Badge.textContent = '✓ Diagnosed';
+        }
+        setFlowSteps(run);
+      } else {
+        run.wrongAttempts += 1;
+        persistLabProgress(activeLab, false);
+      }
+    });
+
+    // Step 3: Check Fix
+    document.getElementById('fix-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const chosen = document.querySelector<HTMLInputElement>('input[name="fix"]:checked');
+      if (!chosen) {
+        renderFeedbackBox('fix-feedback', false, 'Pick one fix option above before checking.');
+        return;
+      }
+      const opt = activeLab.fixOptions.find((o) => o.id === chosen.value);
+      if (!opt) return;
+
+      const run = getRunState(activeLab.id);
+      renderFeedbackBox('fix-feedback', opt.correct, opt.explanation);
+
+      if (opt.correct) {
+        run.fixSolved = true;
+        const step4 = document.getElementById('step4-verify-card');
+        if (step4) {
+          step4.hidden = false;
+          step4.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        const s3Badge = document.getElementById('step3-status-badge');
+        if (s3Badge) {
+          s3Badge.className = 'badge badge-now';
+          s3Badge.textContent = '✓ Fix Selected';
+        }
+        setFlowSteps(run);
+      } else {
+        run.wrongAttempts += 1;
+        persistLabProgress(activeLab, false);
+      }
+    });
+
+    // Step 4: Verify Simulation & Save Progress (local + Supabase sync)
+    document.getElementById('verify-sim-btn')?.addEventListener('click', () => {
+      const run = getRunState(activeLab.id);
+      run.verified = true;
+      applyVerifiedVisualSimulation(activeLab.id);
+      renderFeedbackBox('verify-feedback', true, activeLab.verifiedSummary);
+
+      const verifyBtn = document.getElementById('verify-sim-btn');
+      if (verifyBtn) verifyBtn.textContent = '✓ Result Verified';
+      const s4Badge = document.getElementById('step4-status-badge');
+      if (s4Badge) {
+        s4Badge.className = 'badge badge-now';
+        s4Badge.textContent = '✓ Verified';
+      }
+      const nextBtn = document.getElementById('next-lab-btn');
+      if (nextBtn) nextBtn.hidden = false;
+
+      persistLabProgress(activeLab, true);
+      setFlowSteps(run);
+    });
+
+    document.getElementById('next-lab-btn')?.addEventListener('click', () => {
+      const idx = DEBUGGING_LABS.findIndex((l) => l.id === activeLab.id);
+      const next = DEBUGGING_LABS[(idx + 1) % DEBUGGING_LABS.length];
+      mountLab(next.id, true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    window.addEventListener('dev-handbook:learning-updated', () => {
+      updatePickerBadges();
+      renderActiveStats(loadLocalDevLabMap()[activeLab.id], getRunState(activeLab.id));
+    });
+
+    mountLab(activeLab.id, false);
   </script>
 </HandbookLayout>
