@@ -100,6 +100,26 @@ export const GET: APIRoute = async () => {
       errorPhrases: entry.data.errorPhrases,
     })),
     {
+      id: 'stuck/paste-error',
+      title: 'Paste Your Error — Instant Local Error Matcher',
+      description:
+        'Paste a terminal or browser error message to see what it means in plain English, get one first check, and jump straight to the right troubleshooting guide.',
+      section: "I'm Stuck",
+      stage: 'Interactive Triage',
+      level: 'Beginner',
+      url: '/stuck#paste-error',
+      headings: ['Paste your error', 'Common Roadblocks'],
+      keywords: ['paste error', 'analyze error', 'stack trace', 'triage', 'troubleshoot', 'error matcher'],
+      errorPhrases: [
+        'paste your error',
+        'what does this error mean',
+        'is not recognized',
+        'ERR_MODULE_NOT_FOUND',
+        'EADDRINUSE',
+        'non-fast-forward',
+      ],
+    },
+    {
       id: 'stuck/debugging-lab',
       title: 'Interactive Debugging Exercise: Blank List in the Browser',
       description:
