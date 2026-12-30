@@ -7,16 +7,48 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
 
 <HandbookLayout
   title="I'm Stuck"
-  description="Searchable troubleshooting guides using the words beginners actually type, plus an interactive browser Console and Network debugging exercise."
+  description="Paste your terminal or browser error for an instant first check, or browse searchable troubleshooting guides and the interactive Debugging Lab."
   section="stuck"
 >
   <h1>I'm Stuck</h1>
   <p class="lead">
-    Search using the exact words on your screen or describe what went wrong in plain English. Every guide gives you
-    the first check, likely causes, how to tell them apart, and how to verify the fix.
+    Paste an error from your terminal or browser for an immediate first check, or filter the guides below using the
+    exact words on your screen.
   </p>
 
-  <div style="margin: 1.25rem 0 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border);">
+  <!-- Paste Your Error Panel (100% local in-memory analysis) -->
+  <section id="paste-error" class="card paste-error-panel" aria-labelledby="paste-error-heading">
+    <div class="paste-error-head">
+      <div>
+        <h2 id="paste-error-heading" style="margin: 0; font-size: 1.28rem;">Paste your error</h2>
+        <p class="paste-privacy-note">
+          Your error text stays in this browser. Remove any secrets before pasting.
+        </p>
+      </div>
+      <span class="badge badge-now">Local Only</span>
+    </div>
+
+    <form id="paste-error-form" class="paste-error-form">
+      <label for="paste-error-input" class="skip-link">Paste your terminal or browser error message</label>
+      <textarea
+        id="paste-error-input"
+        rows="4"
+        spellcheck="false"
+        placeholder="Paste the error line or terminal output here (for example: command not found, Cannot find module, EADDRINUSE, TypeError: Cannot read properties of undefined, non-fast-forward)..."
+      ></textarea>
+
+      <div class="paste-error-actions">
+        <button type="submit" class="btn btn-primary btn-sm" id="analyze-error-btn">Analyze error</button>
+        <button type="button" class="btn btn-sm" id="try-example-btn">Try an example</button>
+        <button type="button" class="btn btn-sm" id="clear-error-btn">Clear</button>
+        <span id="example-indicator" class="paste-example-label" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <div id="paste-error-result" class="paste-error-result" role="region" aria-live="polite" hidden></div>
+  </section>
+
+  <div style="margin: 1.25rem 0 1.65rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border);">
     <label for="stuck-filter-input" style="display: block; font-weight: 700; margin-bottom: 0.45rem;">
       Filter troubleshooting guides by error or symptom
     </label>
@@ -53,11 +85,11 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
     </div>
   </div>
 
-  <section class="callout-warning" style="margin-bottom: 1.85rem; padding: 1.15rem 1.25rem;">
+  <section class="callout-warning" style="margin-bottom: 1.75rem; padding: 1.1rem 1.2rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div style="max-width: 62ch;">
         <span class="badge badge-next">Interactive Debugging Exercise · 10 min</span>
-        <h2 style="margin: 0.45rem 0 0.35rem; font-size: 1.32rem;">Why is this task list blank? Try the 10-minute lab.</h2>
+        <h2 style="margin: 0.45rem 0 0.35rem; font-size: 1.28rem;">Why is this task list blank? Try the 10-minute lab.</h2>
         <p style="margin: 0; color: var(--ink-secondary);">
           Inspect a simulated browser Console, Network JSON response, and <code>app.js</code> to separate a red-herring
           404 from the real <code>TypeError</code>, then verify the fix.
@@ -67,7 +99,7 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
     </div>
   </section>
 
-  <h2>Common Roadblocks</h2>
+  <h2 id="common-roadblocks">Common Roadblocks</h2>
   <div class="grid-2" id="stuck-cards-grid" style="margin-top: 1rem;">
     {
       guides.map((guide) => {
@@ -105,6 +137,369 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
   <p id="stuck-empty-msg" hidden style="margin-top: 1rem; color: var(--ink-secondary);">
     No troubleshooting card matched that phrase. Try the <button type="button" class="btn" id="stuck-open-global-search">full handbook search</button> or read <a href="/stuck/asking-for-help">How to Ask for Help Effectively</a>.
   </p>
+
+  <style>
+    .paste-error-panel {
+      margin: 1rem 0 1.4rem;
+      border-top: 3px solid var(--accent);
+    }
+    .paste-error-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .paste-privacy-note {
+      margin: 0.2rem 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+    .paste-error-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .paste-error-form textarea {
+      width: 100%;
+      padding: 0.68rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 5.5rem;
+    }
+    .paste-error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .paste-example-label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-left: auto;
+    }
+    @media (max-width: 560px) {
+      .paste-example-label {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+    .paste-error-result {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .match-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+    .match-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+    .match-phrase-code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .match-cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: var(--bg-code);
+      color: #e6edf3;
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+    .match-cmd-box code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .match-cmd-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+    .match-distinguish {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+    }
+  </style>
+
+  <script>
+    import {
+      analyzePastedError,
+      FICTIONAL_ERROR_EXAMPLES,
+      type MatchedGuideResult,
+    } from '../../lib/error-analyzer';
+
+    const form = document.getElementById('paste-error-form') as HTMLFormElement | null;
+    const textarea = document.getElementById('paste-error-input') as HTMLTextAreaElement | null;
+    const tryBtn = document.getElementById('try-example-btn') as HTMLButtonElement | null;
+    const clearBtn = document.getElementById('clear-error-btn') as HTMLButtonElement | null;
+    const exampleLabel = document.getElementById('example-indicator');
+    const resultEl = document.getElementById('paste-error-result');
+
+    let exampleIndex = 0;
+
+    function buildMatchCard(item: MatchedGuideResult, showDistinguish: boolean): HTMLElement {
+      const card = document.createElement('article');
+      card.className = 'match-card';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'match-meta-row';
+
+      const matchedLabel = document.createElement('span');
+      matchedLabel.textContent = 'Matched phrase:';
+
+      const phraseCode = document.createElement('code');
+      phraseCode.className = 'match-phrase-code';
+      phraseCode.textContent = item.matchedPhrase;
+
+      metaRow.append(matchedLabel, phraseCode);
+
+      const title = document.createElement('h3');
+      title.style.margin = '0';
+      title.style.fontSize = '1.04rem';
+      title.textContent = item.guideTitle;
+
+      const meaning = document.createElement('p');
+      meaning.style.margin = '0';
+      meaning.style.fontSize = '0.92rem';
+      meaning.style.color = 'var(--ink-secondary)';
+      const meaningLead = document.createElement('strong');
+      meaningLead.style.color = 'var(--ink)';
+      meaningLead.textContent = 'What this likely means: ';
+      meaning.append(meaningLead, document.createTextNode(item.plainMeaning));
+
+      const firstCheck = document.createElement('p');
+      firstCheck.style.margin = '0';
+      firstCheck.style.fontSize = '0.92rem';
+      firstCheck.style.color = 'var(--ink-secondary)';
+      const checkLead = document.createElement('strong');
+      checkLead.style.color = 'var(--ink)';
+      checkLead.textContent = 'First thing to check: ';
+      firstCheck.append(checkLead, document.createTextNode(item.firstCheck));
+
+      card.append(metaRow, title, meaning, firstCheck);
+
+      if (item.command) {
+        const cmdWrap = document.createElement('div');
+        const cmdLabel = document.createElement('span');
+        cmdLabel.className = 'match-cmd-label';
+        cmdLabel.textContent = `Copyable check (${item.command.label})`;
+
+        const cmdBox = document.createElement('div');
+        cmdBox.className = 'match-cmd-box';
+
+        const code = document.createElement('code');
+        code.textContent = item.command.command;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-sm';
+        copyBtn.style.flexShrink = '0';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', `Copy command: ${item.command.command}`);
+        const commandText = item.command.command;
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(commandText);
+            copyBtn.textContent = 'Copied!';
+            window.setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+            }, 1500);
+          } catch {
+            copyBtn.textContent = 'Select & copy';
+            window.setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+            }, 1500);
+          }
+        });
+
+        cmdBox.append(code, copyBtn);
+        cmdWrap.append(cmdLabel, cmdBox);
+        card.appendChild(cmdWrap);
+      }
+
+      if (showDistinguish) {
+        const diff = document.createElement('div');
+        diff.className = 'match-distinguish';
+        const diffLead = document.createElement('strong');
+        diffLead.textContent = 'How to tell if this is yours: ';
+        diff.append(diffLead, document.createTextNode(item.distinguishHint));
+        card.appendChild(diff);
+      }
+
+      const footer = document.createElement('div');
+      footer.style.display = 'flex';
+      footer.style.flexWrap = 'wrap';
+      footer.style.alignItems = 'center';
+      footer.style.gap = '0.75rem';
+      footer.style.marginTop = '0.15rem';
+
+      const link = document.createElement('a');
+      link.href = item.guideUrl;
+      link.className = 'btn btn-primary btn-sm';
+      link.textContent = 'Open troubleshooting guide →';
+      footer.appendChild(link);
+
+      if (item.guideSlug === 'page-is-blank') {
+        const labLink = document.createElement('a');
+        labLink.href = '/stuck/debugging-lab';
+        labLink.className = 'text-link';
+        labLink.style.fontSize = '0.86rem';
+        labLink.textContent = 'Practice in the 10-min Debugging Lab →';
+        footer.appendChild(labLink);
+      }
+
+      card.appendChild(footer);
+      return card;
+    }
+
+    function runAnalysis() {
+      if (!textarea || !resultEl) return;
+      const analysis = analyzePastedError(textarea.value);
+      resultEl.innerHTML = '';
+      resultEl.hidden = false;
+
+      if (analysis.kind === 'empty' || analysis.kind === 'vague') {
+        const box = document.createElement('div');
+        box.className = analysis.kind === 'empty' ? 'editorial-note' : 'callout-warning';
+        box.style.margin = '0';
+
+        const heading = document.createElement('strong');
+        heading.style.display = 'block';
+        heading.style.marginBottom = '0.3rem';
+        heading.textContent = analysis.guidance?.title || 'Need a more specific error line';
+
+        const msg = document.createElement('p');
+        msg.style.margin = '0 0 0.45rem';
+        msg.style.fontSize = '0.92rem';
+        msg.textContent = analysis.guidance?.message || '';
+
+        const tip = document.createElement('p');
+        tip.style.margin = '0 0 0.7rem';
+        tip.style.fontSize = '0.88rem';
+        tip.style.color = 'var(--ink-secondary)';
+        tip.textContent = analysis.guidance?.nextLineTip || '';
+
+        const links = document.createElement('div');
+        links.style.display = 'flex';
+        links.style.flexWrap = 'wrap';
+        links.style.gap = '0.85rem';
+        links.style.fontSize = '0.88rem';
+
+        const idxLink = document.createElement('a');
+        idxLink.href = '#common-roadblocks';
+        idxLink.className = 'text-link';
+        idxLink.textContent = 'Browse all troubleshooting guides ↓';
+
+        const helpLink = document.createElement('a');
+        helpLink.href = '/stuck/asking-for-help';
+        helpLink.className = 'text-link';
+        helpLink.textContent = 'How to copy a useful error report →';
+
+        links.append(idxLink, helpLink);
+        box.append(heading, msg, tip, links);
+        resultEl.appendChild(box);
+        return;
+      }
+
+      if (analysis.kind === 'multiple') {
+        const intro = document.createElement('div');
+        intro.style.fontSize = '0.9rem';
+        intro.style.color = 'var(--ink-secondary)';
+        const strong = document.createElement('strong');
+        strong.style.color = 'var(--ink)';
+        strong.textContent = `${analysis.matches.length} likely guides match this error. `;
+        intro.append(
+          strong,
+          document.createTextNode('Compare the "How to tell if this is yours" cues below to pick the right first check:')
+        );
+        resultEl.appendChild(intro);
+
+        for (const item of analysis.matches) {
+          resultEl.appendChild(buildMatchCard(item, true));
+        }
+        return;
+      }
+
+      resultEl.appendChild(buildMatchCard(analysis.matches[0], false));
+    }
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runAnalysis();
+    });
+
+    // Ctrl+Enter / Cmd+Enter submits quickly from the textarea
+    textarea?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runAnalysis();
+      }
+    });
+
+    tryBtn?.addEventListener('click', () => {
+      if (!textarea) return;
+      const ex = FICTIONAL_ERROR_EXAMPLES[exampleIndex % FICTIONAL_ERROR_EXAMPLES.length];
+      exampleIndex += 1;
+      textarea.value = ex.sample;
+      if (exampleLabel) {
+        exampleLabel.textContent = `Fictional example (${exampleIndex > FICTIONAL_ERROR_EXAMPLES.length ? ((exampleIndex - 1) % FICTIONAL_ERROR_EXAMPLES.length) + 1 : exampleIndex}/${FICTIONAL_ERROR_EXAMPLES.length}): ${ex.label}`;
+      }
+      runAnalysis();
+      textarea.focus();
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      if (textarea) {
+        textarea.value = '';
+        textarea.focus();
+      }
+      if (exampleLabel) exampleLabel.textContent = '';
+      if (resultEl) {
+        resultEl.innerHTML = '';
+        resultEl.hidden = true;
+      }
+    });
+  </script>
 
   <script is:inline>
     (() => {
