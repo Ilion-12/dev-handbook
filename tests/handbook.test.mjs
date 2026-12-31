@@ -125,7 +125,7 @@ test('Teaching visuals, mobile TOC, and reading improvements are present', () =>
   assert.ok(freeToolsPage.includes('https://github.com/ripienaar/free-for-dev'), 'Missing free-for-dev repo link on /free-tools');
 
   const layout = fs.readFileSync(path.resolve('src/layouts/HandbookLayout.astro'), 'utf8');
-  assert.ok(layout.includes('Plus+Jakarta+Sans') && layout.includes('Inter') && layout.includes('JetBrains+Mono'), 'Missing modern Google Fonts stack');
+  assert.ok(layout.includes('Newsreader') && layout.includes('IBM+Plex+Sans') && layout.includes('IBM+Plex+Mono'), 'Missing editorial Google Fonts stack');
 });
 
 test('Unified learning store migrates v1 progress and keeps card/counter counts consistent', () => {

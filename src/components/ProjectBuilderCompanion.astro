@@ -230,7 +230,6 @@ const firstStep = config.milestones[0];
     padding: 1.25rem;
     background: var(--bg-elevated);
     border: 1px solid var(--border-strong);
-    border-top: 3px solid var(--accent);
     border-radius: var(--radius);
     display: flex;
     flex-direction: column;
@@ -315,8 +314,7 @@ const firstStep = config.milestones[0];
     margin-bottom: 0.95rem;
     background: var(--accent-soft);
     border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--accent);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-radius: var(--radius-sm);
   }
 
   #builder-companion .companion-next-banner[data-all-done='true'] {
@@ -351,15 +349,13 @@ const firstStep = config.milestones[0];
     margin: 0 !important;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
-    border-left: 3px solid transparent;
     border-radius: var(--radius-sm);
     transition: border-color 0.15s ease, background-color 0.15s ease;
     min-width: 0;
   }
 
   #builder-companion .companion-step[data-step-state='next'] {
-    border-color: var(--border-strong);
-    border-left-color: var(--accent);
+    border-color: var(--accent);
   }
 
   #builder-companion .companion-step[data-step-state='done'] {
@@ -533,8 +529,7 @@ const firstStep = config.milestones[0];
   #builder-companion .companion-preview-card {
     background: var(--bg-elevated);
     border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--accent);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-radius: var(--radius-sm);
     padding: 0.95rem 1rem;
     min-width: 0;
     max-width: 100%;

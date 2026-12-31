@@ -17,8 +17,8 @@
   --accent: #34d399;
   --accent-hover: #6ee7b7;
   --accent-soft: rgba(16, 185, 129, 0.13);
-  --btn-primary-bg: #15803d;
-  --btn-primary-hover: #16a34a;
+  --btn-primary-bg: #047857;
+  --btn-primary-hover: #065f46;
   --btn-primary-ink: #ffffff;
   --amber: #fbbf24;
   --amber-soft: rgba(245, 158, 11, 0.11);
@@ -29,11 +29,11 @@
   --kbd-bg: rgba(241, 245, 249, 0.12);
   --backdrop: rgba(4, 6, 12, 0.78);
   --focus-ring: #34d399;
-  --hero-glow: radial-gradient(65% 110% at 15% 0%, rgba(16, 185, 129, 0.13), transparent 72%);
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hero-glow: radial-gradient(65% 110% at 15% 0%, rgba(16, 185, 129, 0.11), transparent 72%);
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-serif: var(--font-display);
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
   --radius: 10px;
   --radius-sm: 7px;
   --max-width: 1220px;
@@ -148,6 +148,11 @@ a:hover {
   border-radius: 3px;
 }
 
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -158,6 +163,11 @@ a:hover {
   font-weight: 600;
   z-index: 1000;
   text-decoration: none;
+}
+
+.skip-link:hover,
+.skip-link:focus {
+  color: var(--bg);
 }
 
 .skip-link:focus {
@@ -454,39 +464,43 @@ a:hover {
   padding: 1.85rem 0 4rem;
 }
 
-/* Typography — Modern Geometric Display + Inter + JetBrains Mono */
+/* Typography — Editorial Newsreader Display + IBM Plex Sans + IBM Plex Mono */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
   color: var(--ink);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.026em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 3.8vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.032em;
-  margin: 0 0 0.65rem;
+  font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  margin: 0 0 0.6rem;
 }
 
 h2 {
-  font-size: clamp(1.25rem, 2.2vw, 1.52rem);
-  letter-spacing: -0.022em;
+  font-size: clamp(1.42rem, 2.4vw, 1.72rem);
+  letter-spacing: -0.02em;
   margin: 2rem 0 0.65rem;
 }
 
 h3 {
-  font-size: 1.06rem;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 1.25rem 0 0.4rem;
 }
 
 p {
   margin: 0 0 0.95rem;
+  text-wrap: pretty;
 }
 
 .lead {
@@ -637,11 +651,10 @@ select:focus {
 }
 
 .editorial-note {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
   padding: 0.9rem 1.1rem;
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
   margin-bottom: 1.35rem;
 }
 
@@ -823,10 +836,10 @@ select:focus {
 
 .prose blockquote {
   margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 3px solid var(--accent);
+  padding: 0.8rem 1.05rem;
+  border: 1px solid var(--border-strong);
   background: var(--accent-soft);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
   color: var(--ink);
 }
 
@@ -859,8 +872,8 @@ select:focus {
   margin: 0.9rem 0;
   padding: 0.75rem 0.95rem;
   background: var(--bg-elevated);
-  border-left: 3px solid var(--border-strong);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .prose details summary {
@@ -877,16 +890,16 @@ select:focus {
 
 .callout-danger {
   background: var(--danger-soft);
-  border-left: 3px solid var(--danger);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
   margin: 0.9rem 0 1.15rem;
 }
 
 .callout-warning {
   background: var(--amber-soft);
-  border-left: 3px solid var(--amber);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
   margin: 0.9rem 0 1.15rem;
 }
@@ -1030,10 +1043,10 @@ select:focus {
 
 .prose details.prereq-disclosure {
   margin: 0 0 0.95rem;
-  padding: 0.48rem 0.8rem;
+  padding: 0.55rem 0.85rem;
   background: var(--bg-elevated);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 0.88rem;
 }
 
@@ -1260,7 +1273,7 @@ select:focus {
 }
 
 .trace-table tr[data-active='true'] td:first-child {
-  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--accent);
 }
 
 /* Meta bar & Breadcrumbs */
@@ -1550,19 +1563,21 @@ select:focus {
   justify-content: center;
   padding: 0.36rem 0.68rem;
   border-radius: var(--radius-sm);
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .header-signin-link:hover {
-  background: var(--btn-primary-hover);
-  color: var(--btn-primary-ink);
+  background: var(--bg-muted);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .header-account-wrap {
@@ -1749,9 +1764,8 @@ select:focus {
   padding: 0.75rem 0.95rem;
   margin: 0.9rem 0 1.25rem;
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
 .shell-switch-info {
