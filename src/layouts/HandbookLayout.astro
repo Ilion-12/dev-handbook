@@ -646,10 +646,10 @@ const searchSuggestions = [
           });
         }
 
-        // Auto copy buttons on prose code blocks (skip shell-block which manages its own active-variant copy)
+        // Auto copy buttons on prose code blocks (skip shell-block & custom preview blocks with their own copy controls)
         document.querySelectorAll('.prose pre').forEach((pre) => {
           pre.setAttribute('data-lenis-prevent', '');
-          if (pre.closest('[data-shell-block]')) return;
+          if (pre.hasAttribute('data-no-auto-copy') || pre.closest('[data-shell-block]')) return;
           if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
           const wrapper = document.createElement('div');
           wrapper.className = 'code-wrapper';

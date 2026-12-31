@@ -6,6 +6,8 @@ import MobileToc from '../../components/MobileToc.astro';
 import CompletionFooter from '../../components/CompletionFooter.astro';
 import ProjectPreviewVisual from '../../components/visuals/ProjectPreviewVisual.astro';
 import ArchitectureDiagrams from '../../components/visuals/ArchitectureDiagrams.astro';
+import ProjectBuilderCompanion from '../../components/ProjectBuilderCompanion.astro';
+import { getProjectCompanion } from '../../lib/project-companion';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -19,7 +21,16 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const lessonId = `projects/${entry.id}`;
-const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const companionConfig = getProjectCompanion(entry.id);
+const tocHeadings = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(companionConfig
+    ? [
+        { slug: 'builder-companion', text: 'Project Builder Companion' },
+        { slug: 'readme-generator', text: 'README.md Generator' },
+      ]
+    : []),
+];
 const currentIdx = allProjects.findIndex((p) => p.id === entry.id);
 const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? allProjects[currentIdx + 1] : null;
 ---
@@ -71,12 +82,25 @@ const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? all
         )
       }
 
+      {
+        companionConfig && (
+          <div class="editorial-note" style="margin: 0.9rem 0 1.1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 0.9rem;">
+            <span>
+              <strong>Interactive Project Builder Companion:</strong> Check off milestones as you verify them and export a ready-to-use <code>README.md</code>.
+            </span>
+            <a href="#builder-companion" class="btn btn-primary btn-sm">Open Checklist &amp; README →</a>
+          </div>
+        )
+      }
+
       <MobileToc headings={tocHeadings} />
 
       <ProjectPreviewVisual projectId={entry.id} />
       {entry.data.diagramId && <ArchitectureDiagrams diagramId={entry.data.diagramId as any} />}
 
       <Content />
+
+      {companionConfig && <ProjectBuilderCompanion config={companionConfig} />}
 
       <CompletionFooter
         lessonId={lessonId}

@@ -84,9 +84,27 @@ export const GET: APIRoute = async () => {
       level: entry.data.level,
       url: `/projects/${entry.id}`,
       headings: extractHeadings(entry.body),
-      keywords: [...entry.data.keywords, entry.data.stack, entry.data.level],
+      keywords: [
+        ...entry.data.keywords,
+        entry.data.stack,
+        entry.data.level,
+        ...(entry.id === 'expense-summary' ? ['project builder companion', 'checklist', 'readme generator'] : []),
+      ],
       errorPhrases: [],
     })),
+    {
+      id: 'projects/expense-summary-companion',
+      title: 'Project Builder Companion — Python Expense Summary Checklist & README Generator',
+      description:
+        'Track the 6 Python Expense Summary milestones locally with verification steps and generate a copyable, downloadable README.md.',
+      section: 'Projects',
+      stage: 'Interactive Companion',
+      level: 'Beginner',
+      url: '/projects/expense-summary#builder-companion',
+      headings: ['Project Builder Companion', '1. Milestone Checklist', '2. README.md Generator'],
+      keywords: ['project builder companion', 'readme generator', 'checklist', 'expense summary', 'python', 'milestones'],
+      errorPhrases: [],
+    },
     ...stuck.map((entry) => ({
       id: `stuck/${entry.id}`,
       title: entry.data.title,

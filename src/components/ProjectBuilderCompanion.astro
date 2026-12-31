@@ -1,0 +1,900 @@
+---
+import type { ProjectCompanionConfig } from '../lib/project-companion';
+
+export interface Props {
+  config: ProjectCompanionConfig;
+}
+
+const { config } = Astro.props;
+const totalSteps = config.milestones.length;
+const firstStep = config.milestones[0];
+---
+
+<section
+  id="builder-companion"
+  class="builder-companion"
+  data-companion-project={config.projectId}
+  aria-labelledby="builder-companion-heading"
+>
+  <header class="companion-header">
+    <div class="companion-header-top">
+      <h2 id="builder-companion-heading">Project Builder Companion</h2>
+      <span class="badge badge-now">100% Local · Saved in Browser</span>
+    </div>
+    <p class="companion-lead">
+      Track your build step by step with concrete verification checks, then generate a ready-to-use
+      <code>README.md</code> using this project's real setup commands, CSV format, and sample output.
+    </p>
+  </header>
+
+  <!-- 1. Ordered Project Checklist -->
+  <section id="project-checklist" class="companion-panel" aria-labelledby="companion-checklist-heading">
+    <div class="companion-panel-head">
+      <div>
+        <h3 id="companion-checklist-heading">1. Milestone Checklist</h3>
+        <p class="companion-subnote">
+          Saved locally per milestone — separate from the whole-project <strong>Mark complete</strong> button at the bottom.
+        </p>
+      </div>
+      <div class="companion-progress-meta">
+        <strong id="companion-progress-label" class="companion-progress-count" aria-live="polite">
+          0 of {totalSteps} steps complete
+        </strong>
+        <button type="button" class="btn btn-sm" id="companion-reset-checklist-btn">
+          Reset checklist
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap" aria-hidden="true" style="margin-bottom: 0.9rem;">
+      <div class="progress-bar-fill" id="companion-progress-bar" style="width: 0%;"></div>
+    </div>
+
+    <div class="companion-next-banner" id="companion-next-banner" aria-live="polite">
+      <div class="companion-next-copy">
+        <span class="companion-next-eyebrow" id="companion-next-eyebrow">Next unfinished step</span>
+        <strong id="companion-next-title">
+          {firstStep ? `Step ${firstStep.stepNumber}: ${firstStep.title}` : 'All steps complete'}
+        </strong>
+      </div>
+      <button type="button" class="btn btn-sm" id="companion-jump-next-btn">
+        Focus step ↓
+      </button>
+    </div>
+
+    <ol class="companion-checklist" id="companion-checklist-list">
+      {
+        config.milestones.map((step, idx) => (
+          <li
+            class="companion-step"
+            id={`companion-step-${step.id}`}
+            data-companion-row={step.id}
+            data-step-state={idx === 0 ? 'next' : 'pending'}
+          >
+            <label class="companion-step-label" for={`companion-cb-${step.id}`}>
+              <input
+                type="checkbox"
+                class="companion-checkbox"
+                id={`companion-cb-${step.id}`}
+                data-companion-step={step.id}
+              />
+              <div class="companion-step-body">
+                <div class="companion-step-top">
+                  <span class="companion-step-num">Step {step.stepNumber}</span>
+                  <span class="badge badge-meta">{step.group}</span>
+                  <span class="companion-next-pill" data-next-pill hidden={idx !== 0}>
+                    Next up
+                  </span>
+                </div>
+                <strong class="companion-step-title">{step.title}</strong>
+                <p class="companion-step-action">{step.action}</p>
+                <p class="companion-step-verify">
+                  <strong>Confirms it works:</strong> {step.verify}
+                </p>
+                {step.command && (
+                  <div class="companion-step-cmd">
+                    <code>{step.command}</code>
+                  </div>
+                )}
+              </div>
+            </label>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- 2. Local README.md Generator -->
+  <section id="readme-generator" class="companion-panel" aria-labelledby="companion-readme-heading">
+    <div class="companion-panel-head">
+      <div>
+        <h3 id="companion-readme-heading">2. README.md Generator</h3>
+        <p class="companion-subnote">
+          Prefilled with verified commands and sample output from <code>{config.examplePath}</code>. Optional sections
+          are only added when you write something for them.
+        </p>
+      </div>
+      <div class="companion-form-reset-actions">
+        <button type="button" class="btn btn-sm" id="companion-readme-defaults-btn">
+          Reset defaults
+        </button>
+        <button type="button" class="btn btn-sm" id="companion-readme-clear-opt-btn">
+          Clear optional
+        </button>
+      </div>
+    </div>
+
+    <form id="companion-readme-form" class="companion-readme-form">
+      <div class="companion-field-grid">
+        <div class="companion-field">
+          <label for="readme-project-name">Project name</label>
+          <input
+            id="readme-project-name"
+            type="text"
+            value={config.readmeDefaults.projectName}
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="companion-field companion-toggles">
+          <span class="companion-field-label">Included capabilities</span>
+          <label class="companion-inline-check" for="readme-include-filter">
+            <input
+              id="readme-include-filter"
+              type="checkbox"
+              checked={config.readmeDefaults.includeCategoryFilter}
+            />
+            <span>Include <code>--category</code> filter usage</span>
+          </label>
+          <label class="companion-inline-check" for="readme-include-tests">
+            <input
+              id="readme-include-tests"
+              type="checkbox"
+              checked={config.readmeDefaults.includeUnitTests}
+            />
+            <span>Include <code>unittest</code> test instructions</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="companion-field">
+        <label for="readme-description">Short project description</label>
+        <textarea id="readme-description" rows="3">{config.readmeDefaults.description}</textarea>
+      </div>
+
+      <div class="companion-optional-grid">
+        <div class="companion-field">
+          <label for="readme-what-changed">What you changed or added <span class="companion-opt-tag">(optional)</span></label>
+          <textarea
+            id="readme-what-changed"
+            rows="2"
+            placeholder="Example: Added a --monthly flag to group spending by YYYY-MM."
+          ></textarea>
+        </div>
+
+        <div class="companion-field">
+          <label for="readme-what-learned">Design decisions or what you learned <span class="companion-opt-tag">(optional)</span></label>
+          <textarea
+            id="readme-what-learned"
+            rows="2"
+            placeholder="Example: Used Decimal instead of float so $0.10 + $0.20 equals $0.30 exactly."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="companion-field">
+        <label for="readme-next-improvements">Next improvements <span class="companion-opt-tag">(optional)</span></label>
+        <textarea
+          id="readme-next-improvements"
+          rows="2"
+          placeholder="Example: Export monthly summaries to JSON for charting."
+        ></textarea>
+      </div>
+    </form>
+
+    <div class="companion-preview-card" aria-labelledby="companion-preview-heading">
+      <div class="companion-preview-head">
+        <div class="companion-preview-title-group">
+          <h4 id="companion-preview-heading">README.md preview</h4>
+          <span class="badge badge-meta" id="companion-edited-badge" hidden>Custom edits</span>
+        </div>
+        <div class="companion-preview-actions">
+          <button type="button" class="btn btn-sm" id="companion-readme-sync-btn" hidden>
+            Sync from form
+          </button>
+          <button type="button" class="btn btn-sm" id="companion-readme-edit-btn">
+            Edit
+          </button>
+          <button type="button" class="btn btn-sm" id="companion-readme-copy-btn">
+            Copy README
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="companion-readme-download-btn">
+            Download README.md
+          </button>
+        </div>
+      </div>
+
+      <pre id="companion-readme-preview" class="companion-readme-block" data-no-auto-copy></pre>
+
+      <div id="companion-readme-editor-wrap" class="companion-readme-editor-wrap" hidden>
+        <label for="companion-readme-editor" class="skip-link">Edit generated README.md</label>
+        <textarea id="companion-readme-editor" class="companion-readme-editor"></textarea>
+      </div>
+    </div>
+  </section>
+</section>
+
+<style is:global>
+  #builder-companion {
+    margin: 2rem 0 1.75rem;
+    padding: 1.25rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #builder-companion .companion-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  #builder-companion h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.35rem;
+  }
+
+  #builder-companion .companion-lead {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+  }
+
+  #builder-companion .companion-panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.05rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #builder-companion .companion-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  #builder-companion .companion-panel-head h3 {
+    margin: 0 !important;
+    font-size: 1.08rem;
+  }
+
+  #builder-companion .companion-subnote {
+    margin: 0.25rem 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  #builder-companion .companion-progress-meta,
+  #builder-companion .companion-form-reset-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #builder-companion .companion-progress-count {
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  #builder-companion .companion-next-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    padding: 0.72rem 0.9rem;
+    margin-bottom: 0.95rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  #builder-companion .companion-next-banner[data-all-done='true'] {
+    background: var(--bg-elevated);
+  }
+
+  #builder-companion .companion-next-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  #builder-companion .companion-next-eyebrow {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  #builder-companion .companion-checklist {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  #builder-companion .companion-step {
+    margin: 0 !important;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    min-width: 0;
+  }
+
+  #builder-companion .companion-step[data-step-state='next'] {
+    border-color: var(--border-strong);
+    border-left-color: var(--accent);
+  }
+
+  #builder-companion .companion-step[data-step-state='done'] {
+    opacity: 0.86;
+    background: var(--bg-muted);
+  }
+
+  #builder-companion .companion-step-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #builder-companion .companion-checkbox {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.18rem 0 0;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  #builder-companion .companion-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  #builder-companion .companion-step-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #builder-companion .companion-step-num {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  #builder-companion .companion-next-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  #builder-companion .companion-next-pill[hidden] {
+    display: none;
+  }
+
+  #builder-companion .companion-step-title {
+    font-size: 0.98rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  #builder-companion .companion-step[data-step-state='done'] .companion-step-title {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  #builder-companion .companion-step-action,
+  #builder-companion .companion-step-verify {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  #builder-companion .companion-step-verify strong {
+    color: var(--ink);
+  }
+
+  #builder-companion .companion-step-cmd {
+    margin-top: 0.15rem;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  #builder-companion .companion-step-cmd code {
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  /* README Generator Form */
+  #builder-companion .companion-readme-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-bottom: 1.05rem;
+  }
+
+  #builder-companion .companion-field-grid,
+  #builder-companion .companion-optional-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  #builder-companion .companion-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    min-width: 0;
+  }
+
+  #builder-companion .companion-field label,
+  #builder-companion .companion-field-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  #builder-companion .companion-opt-tag {
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  #builder-companion .companion-field input[type='text'],
+  #builder-companion .companion-field textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.91rem;
+    line-height: 1.5;
+  }
+
+  #builder-companion .companion-field textarea {
+    resize: vertical;
+  }
+
+  #builder-companion .companion-toggles {
+    justify-content: center;
+  }
+
+  #builder-companion .companion-inline-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    color: var(--ink-secondary) !important;
+    cursor: pointer;
+  }
+
+  #builder-companion .companion-inline-check input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Full-width README Preview + Auto-growing Editor */
+  #builder-companion .companion-preview-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.95rem 1rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #builder-companion .companion-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.55rem 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  #builder-companion .companion-preview-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  #builder-companion .companion-preview-title-group h4 {
+    margin: 0 !important;
+    font-size: 1rem;
+  }
+
+  #builder-companion .companion-preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  #builder-companion pre.companion-readme-block {
+    margin: 0 !important;
+    padding: 0.9rem 1rem !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--bg) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm);
+    color: var(--ink) !important;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.58;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overflow-x: visible;
+    user-select: text;
+  }
+
+  #builder-companion .companion-readme-editor-wrap {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #builder-companion .companion-readme-editor-wrap[hidden],
+  #builder-companion pre.companion-readme-block[hidden] {
+    display: none;
+  }
+
+  #builder-companion textarea.companion-readme-editor {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.9rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.58;
+    resize: none;
+    overflow: hidden;
+    min-height: 16rem;
+  }
+
+  @media (max-width: 720px) {
+    #builder-companion {
+      padding: 0.95rem 0.85rem;
+    }
+    #builder-companion .companion-panel {
+      padding: 0.85rem 0.8rem;
+    }
+    #builder-companion .companion-field-grid,
+    #builder-companion .companion-optional-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #builder-companion .companion-step-label {
+      padding: 0.72rem 0.75rem;
+      gap: 0.6rem;
+    }
+    #builder-companion .companion-preview-card {
+      padding: 0.85rem 0.8rem;
+    }
+    #builder-companion pre.companion-readme-block,
+    #builder-companion textarea.companion-readme-editor {
+      padding: 0.78rem 0.8rem !important;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  import {
+    computeCompanionProgress,
+    generateProjectReadme,
+    getCompletedStepsForProject,
+    getProjectCompanion,
+    loadCompanionState,
+    resetProjectSteps,
+    saveCompanionState,
+    setProjectStepCompleted,
+  } from '../lib/project-companion';
+
+  const root = document.getElementById('builder-companion');
+  const projectId = root?.getAttribute('data-companion-project') || '';
+  const config = projectId ? getProjectCompanion(projectId) : null;
+
+  if (root && config) {
+    const companionRoot = root;
+    const companionConfig = config;
+    // --- 1. Checklist elements ---
+    const progressLabel = document.getElementById('companion-progress-label');
+    const progressBar = document.getElementById('companion-progress-bar') as HTMLElement | null;
+    const nextBanner = document.getElementById('companion-next-banner');
+    const nextEyebrow = document.getElementById('companion-next-eyebrow');
+    const nextTitle = document.getElementById('companion-next-title');
+    const jumpNextBtn = document.getElementById('companion-jump-next-btn') as HTMLButtonElement | null;
+    const resetChecklistBtn = document.getElementById('companion-reset-checklist-btn') as HTMLButtonElement | null;
+    const checkboxes = Array.from(companionRoot.querySelectorAll<HTMLInputElement>('[data-companion-step]'));
+
+    let state = loadCompanionState();
+    let currentNextStepId: string | null = null;
+
+    function renderChecklist() {
+      const completedSet = new Set(getCompletedStepsForProject(state, companionConfig));
+      const summary = computeCompanionProgress(state, companionConfig);
+      currentNextStepId = summary.nextStep ? summary.nextStep.id : null;
+
+      if (progressLabel) progressLabel.textContent = summary.label;
+      if (progressBar) progressBar.style.width = `${summary.percent}%`;
+
+      if (nextBanner) {
+        nextBanner.setAttribute('data-all-done', String(summary.isAllDone));
+      }
+      if (nextEyebrow) {
+        nextEyebrow.textContent = summary.isAllDone ? 'Checklist complete' : 'Next unfinished step';
+      }
+      if (nextTitle) {
+        nextTitle.textContent = summary.nextStep
+          ? `Step ${summary.nextStep.stepNumber}: ${summary.nextStep.title}`
+          : `All ${summary.totalCount} steps complete — export your README.md below!`;
+      }
+      if (jumpNextBtn) {
+        jumpNextBtn.textContent = summary.isAllDone ? 'Go to README ↓' : 'Focus step ↓';
+      }
+
+      checkboxes.forEach((cb) => {
+        const stepId = cb.getAttribute('data-companion-step') || '';
+        const isDone = completedSet.has(stepId);
+        const isNext = !isDone && stepId === currentNextStepId;
+        cb.checked = isDone;
+
+        const row = companionRoot.querySelector<HTMLElement>(`[data-companion-row="${stepId}"]`);
+        if (row) {
+          row.setAttribute('data-step-state', isDone ? 'done' : isNext ? 'next' : 'pending');
+          const pill = row.querySelector<HTMLElement>('[data-next-pill]');
+          if (pill) pill.hidden = !isNext;
+        }
+      });
+    }
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const stepId = cb.getAttribute('data-companion-step') || '';
+        if (!stepId) return;
+        state = setProjectStepCompleted(state, config, stepId, cb.checked);
+        saveCompanionState(state);
+        renderChecklist();
+      });
+    });
+
+    jumpNextBtn?.addEventListener('click', () => {
+      if (currentNextStepId) {
+        const cb = document.getElementById(`companion-cb-${currentNextStepId}`) as HTMLInputElement | null;
+        const row = document.getElementById(`companion-step-${currentNextStepId}`);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (cb) cb.focus({ preventScroll: true });
+      } else {
+        const readmeHeading = document.getElementById('readme-generator');
+        if (readmeHeading) readmeHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    resetChecklistBtn?.addEventListener('click', () => {
+      state = resetProjectSteps(state, config.projectId);
+      saveCompanionState(state);
+      renderChecklist();
+    });
+
+    renderChecklist();
+
+    // --- 2. README Generator elements ---
+    const nameInput = document.getElementById('readme-project-name') as HTMLInputElement | null;
+    const descInput = document.getElementById('readme-description') as HTMLTextAreaElement | null;
+    const filterCheck = document.getElementById('readme-include-filter') as HTMLInputElement | null;
+    const testsCheck = document.getElementById('readme-include-tests') as HTMLInputElement | null;
+    const changedInput = document.getElementById('readme-what-changed') as HTMLTextAreaElement | null;
+    const learnedInput = document.getElementById('readme-what-learned') as HTMLTextAreaElement | null;
+    const nextInput = document.getElementById('readme-next-improvements') as HTMLTextAreaElement | null;
+
+    const resetDefaultsBtn = document.getElementById('companion-readme-defaults-btn') as HTMLButtonElement | null;
+    const clearOptionalBtn = document.getElementById('companion-readme-clear-opt-btn') as HTMLButtonElement | null;
+
+    const previewPre = document.getElementById('companion-readme-preview') as HTMLPreElement | null;
+    const editorWrap = document.getElementById('companion-readme-editor-wrap') as HTMLElement | null;
+    const editorArea = document.getElementById('companion-readme-editor') as HTMLTextAreaElement | null;
+    const editedBadge = document.getElementById('companion-edited-badge') as HTMLElement | null;
+    const syncBtn = document.getElementById('companion-readme-sync-btn') as HTMLButtonElement | null;
+    const editBtn = document.getElementById('companion-readme-edit-btn') as HTMLButtonElement | null;
+    const copyBtn = document.getElementById('companion-readme-copy-btn') as HTMLButtonElement | null;
+    const downloadBtn = document.getElementById('companion-readme-download-btn') as HTMLButtonElement | null;
+
+    let activeReadme = '';
+    let isEditing = false;
+    let isManuallyEdited = false;
+
+    function autoGrow(el: HTMLTextAreaElement) {
+      el.style.height = 'auto';
+      el.style.height = `${Math.max(el.scrollHeight + 6, 256)}px`;
+    }
+
+    function readFormReadme(): string {
+      if (!config) return '';
+      return generateProjectReadme(config, {
+        projectName: nameInput?.value ?? config.readmeDefaults.projectName,
+        description: descInput?.value ?? config.readmeDefaults.description,
+        includeCategoryFilter: filterCheck ? filterCheck.checked : config.readmeDefaults.includeCategoryFilter,
+        includeUnitTests: testsCheck ? testsCheck.checked : config.readmeDefaults.includeUnitTests,
+        whatChanged: changedInput?.value ?? '',
+        whatLearned: learnedInput?.value ?? '',
+        nextImprovements: nextInput?.value ?? '',
+      });
+    }
+
+    function syncManualBadges() {
+      if (editedBadge) editedBadge.hidden = !isManuallyEdited;
+      if (syncBtn) syncBtn.hidden = !isManuallyEdited;
+    }
+
+    function updatePreviewFromForm(force = false) {
+      if (isManuallyEdited && !force) return;
+      activeReadme = readFormReadme();
+      isManuallyEdited = false;
+      if (previewPre) previewPre.textContent = activeReadme;
+      if (editorArea) {
+        editorArea.value = activeReadme;
+        if (isEditing) autoGrow(editorArea);
+      }
+      syncManualBadges();
+    }
+
+    [nameInput, descInput, changedInput, learnedInput, nextInput].forEach((el) => {
+      el?.addEventListener('input', () => updatePreviewFromForm(false));
+    });
+    [filterCheck, testsCheck].forEach((el) => {
+      el?.addEventListener('change', () => updatePreviewFromForm(false));
+    });
+
+    resetDefaultsBtn?.addEventListener('click', () => {
+      if (nameInput) nameInput.value = config.readmeDefaults.projectName;
+      if (descInput) descInput.value = config.readmeDefaults.description;
+      if (filterCheck) filterCheck.checked = config.readmeDefaults.includeCategoryFilter;
+      if (testsCheck) testsCheck.checked = config.readmeDefaults.includeUnitTests;
+      if (changedInput) changedInput.value = '';
+      if (learnedInput) learnedInput.value = '';
+      if (nextInput) nextInput.value = '';
+      updatePreviewFromForm(true);
+    });
+
+    clearOptionalBtn?.addEventListener('click', () => {
+      if (changedInput) changedInput.value = '';
+      if (learnedInput) learnedInput.value = '';
+      if (nextInput) nextInput.value = '';
+      updatePreviewFromForm(true);
+    });
+
+    syncBtn?.addEventListener('click', () => {
+      updatePreviewFromForm(true);
+    });
+
+    editorArea?.addEventListener('input', () => {
+      activeReadme = editorArea.value;
+      isManuallyEdited = true;
+      if (previewPre) previewPre.textContent = activeReadme;
+      autoGrow(editorArea);
+      syncManualBadges();
+    });
+
+    editBtn?.addEventListener('click', () => {
+      if (!previewPre || !editorWrap || !editorArea) return;
+      isEditing = !isEditing;
+      if (isEditing) {
+        editorArea.value = activeReadme;
+        previewPre.hidden = true;
+        editorWrap.hidden = false;
+        editBtn.textContent = 'Done editing';
+        autoGrow(editorArea);
+        editorArea.focus();
+      } else {
+        activeReadme = editorArea.value;
+        previewPre.textContent = activeReadme;
+        editorWrap.hidden = true;
+        previewPre.hidden = false;
+        editBtn.textContent = 'Edit';
+      }
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const textToCopy = isEditing && editorArea ? editorArea.value : activeReadme;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyBtn.textContent = 'Copied!';
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copy README';
+        }, 1500);
+      } catch {
+        copyBtn.textContent = 'Select & copy';
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copy README';
+        }, 1500);
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      const textToDownload = isEditing && editorArea ? editorArea.value : activeReadme;
+      const blob = new Blob([textToDownload], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'README.md';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      downloadBtn.textContent = 'Downloaded!';
+      window.setTimeout(() => {
+        downloadBtn.textContent = 'Download README.md';
+      }, 1500);
+    });
+
+    // Initial render
+    updatePreviewFromForm(true);
+  }
+</script>

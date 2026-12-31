@@ -35,6 +35,32 @@ const counts = {
     </div>
   </section>
 
+  <section
+    class="card"
+    style="margin: 0 0 1.4rem; border-left: 3px solid var(--accent); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.25rem;"
+    aria-labelledby="featured-companion-heading"
+  >
+    <div style="flex: 1 1 320px; min-width: 0;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem;">
+        <span class="badge badge-now">Pilot · Project Builder Companion</span>
+        <span class="badge badge-meta">Python 3 · Local Only</span>
+      </div>
+      <h2 id="featured-companion-heading" style="margin: 0 0 0.3rem; font-size: 1.12rem;">
+        Start with Project 1: Python Expense-Summary Script
+      </h2>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--ink-secondary);">
+        Includes an interactive 6-step milestone checklist with verification checks and a local <code>README.md</code>
+        generator with Copy and Download actions.
+      </p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+      <a href="/projects/expense-summary" class="btn btn-sm">Open Project Guide</a>
+      <a href="/projects/expense-summary#builder-companion" class="btn btn-primary btn-sm">
+        Open Builder Companion →
+      </a>
+    </div>
+  </section>
+
   <div role="group" aria-label="Filter projects by difficulty" style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.4rem;">
     {
       levels.map((lvl, idx) => (
@@ -65,6 +91,7 @@ const counts = {
               {project.data.level}
             </span>
             <span class="badge badge-meta">{project.data.duration}</span>
+            {project.id === 'expense-summary' && <span class="badge badge-now">Checklist + README</span>}
             <span class="lesson-done-pill" style="margin-left: auto;">✓ Done</span>
           </div>
           <h3>{project.data.title}</h3>
