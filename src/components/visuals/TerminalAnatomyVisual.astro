@@ -177,6 +177,12 @@
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.getAttribute('data-term-shell');
+        const nextShell = mode === 'bash' ? 'bash' : 'powershell';
+        const globalBtn = document.querySelector(`[data-shell-choice="${nextShell}"]`);
+        if (globalBtn instanceof HTMLButtonElement) {
+          globalBtn.click();
+          return;
+        }
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         if (mode === 'bash') {
           promptEl.textContent = 'you@laptop:~/dev-practice$';

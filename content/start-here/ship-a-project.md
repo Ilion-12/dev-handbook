@@ -17,6 +17,8 @@ relatedRefs:
     href: "/free-tools?category=Hosting"
   - title: "I'm Stuck: Works locally but fails on Vercel"
     href: "/stuck/works-locally-fails-on-vercel"
+  - title: "Debugging Lab: Vercel Preview vs Production"
+    href: "/stuck/debugging-lab?lab=vercel-preview-vs-production"
   - title: "GitHub Actions CI/CD Patterns"
     href: "/reference/github-actions-ci"
   - title: "Web Security & HTTP Headers Checklist"
@@ -35,24 +37,37 @@ keywords:
 
 ## Build locally and test a preview first
 
-Never discover a broken build for the first time on your live URL. Run the exact production build locally, test a **preview deployment** (a private/branch URL), and promote to production only after it passes:
+Never discover a broken build for the first time on your live URL. Run the exact production build locally, deploy a **preview URL** only if the build succeeds, and promote to production after verifying the preview:
+
+<div class="shell-block" data-shell-block>
+  <div class="shell-block-head">
+    <div class="shell-block-meta">
+      <strong data-shell-active-label>Windows PowerShell</strong>
+      <span>Run local production build, then deploy preview if exit code is 0</span>
+    </div>
+    <button type="button" class="shell-copy-btn" data-shell-copy aria-label="Copy shell command">Copy</button>
+  </div>
+  <pre data-shell-pane="powershell"><code>npm run build; if ($LASTEXITCODE -eq 0) { vercel }</code></pre>
+  <pre data-shell-pane="bash" hidden><code>npm run build && vercel</code></pre>
+</div>
+
+**Expected terminal output:**
+
+```text
+✓ built in 2.4s
+✓ 7 page(s) built
+Preview: https://my-project-preview.vercel.app
+```
+
+Once the preview URL passes your browser checks, promote to production (shared command — works in both PowerShell and Bash):
 
 ```bash
-# 1. Run the exact production build locally first
-npm run build
-
-# 2. Deploy a preview URL and test it in a real browser
-vercel
-
-# 3. Deploy to production once the preview passes
 vercel --prod
 ```
 
-**Expected result:** `npm run build` exits with 0 errors, and your preview URL loads cleanly in a private browser window.
-
 ## Protect environment variables before pushing
 
-**Environment variables** store secrets (API keys, database URLs) outside your source code so they never enter Git history. Commit a placeholder `.env.example`, and add `.env` / `.env.local` to `.gitignore`:
+**Environment variables** store secrets (API keys, database URLs) outside your source code so they never enter Git history. Commit a placeholder `.env.example`, and confirm `.env` / `.env.local` are ignored by `.gitignore`:
 
 ```text
 # .env.example (SAFE to commit)
@@ -60,7 +75,33 @@ PUBLIC_SITE_URL=http://localhost:4321
 API_KEY=replace-with-your-key
 ```
 
-Check `git status` before pushing. On Vercel, add real values under **Project Settings → Environment Variables** (or `vercel env add`) for Preview and Production separately.
+Create `.env.example` and verify `.gitignore` protects `.env.local` using your chosen shell:
+
+<div class="shell-block" data-shell-block>
+  <div class="shell-block-head">
+    <div class="shell-block-meta">
+      <strong data-shell-active-label>Windows PowerShell</strong>
+      <span>Create .env.example and verify .gitignore rules</span>
+    </div>
+    <button type="button" class="shell-copy-btn" data-shell-copy aria-label="Copy shell command">Copy</button>
+  </div>
+  <pre data-shell-pane="powershell"><code>@"
+PUBLIC_SITE_URL=http://localhost:4321
+API_KEY=replace-with-your-key
+"@ | Set-Content -Path .env.example
+Select-String -Path .gitignore -Pattern "\.env"
+git check-ignore -v .env.local</code></pre>
+  <pre data-shell-pane="bash" hidden><code>cat << 'EOF' > .env.example
+PUBLIC_SITE_URL=http://localhost:4321
+API_KEY=replace-with-your-key
+EOF
+grep "\.env" .gitignore
+git check-ignore -v .env.local</code></pre>
+</div>
+
+**Expected output:** `git check-ignore -v .env.local` prints `.gitignore:<line>:.env.local` — proving Git will refuse to commit your local secrets.
+
+> **Common mistake:** Adding an environment variable to **Preview** on Vercel while forgetting **Production** (or forgetting to redeploy after saving it). Practice diagnosing that exact bug in the [Vercel Preview vs Production Debugging Lab](/stuck/debugging-lab?lab=vercel-preview-vs-production).
 
 ## Write a README anyone can run in 60 seconds
 

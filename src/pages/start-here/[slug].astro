@@ -8,6 +8,7 @@ import TerminalAnatomyVisual from '../../components/visuals/TerminalAnatomyVisua
 import PythonTraceVisual from '../../components/visuals/PythonTraceVisual.astro';
 import GitBranchVisual from '../../components/visuals/GitBranchVisual.astro';
 import HttpFetchVisual from '../../components/visuals/HttpFetchVisual.astro';
+import ShellSwitchBar from '../../components/ShellSwitchBar.astro';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('startHere');
@@ -26,6 +27,8 @@ const extraTopHeadings =
   entry.id === 'programming-basics-python'
     ? [{ slug: 'run-first-python', text: 'Run your first Python file' }]
     : [];
+
+const hasShellSwitch = ['setup-and-terminal', 'git-and-github', 'ship-a-project'].includes(entry.id);
 
 const tocHeadings = [
   ...extraTopHeadings,
@@ -88,6 +91,7 @@ const tocHeadings = [
       {entry.id === 'programming-basics-python' && <PythonTraceVisual />}
       {entry.id === 'git-and-github' && <GitBranchVisual />}
       {entry.id === 'web-fundamentals' && <HttpFetchVisual />}
+      {hasShellSwitch && <ShellSwitchBar />}
 
       <Content />
 

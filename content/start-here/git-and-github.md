@@ -32,7 +32,7 @@ keywords:
 
 ## Branch, commit, and push your change
 
-Run these commands inside a cloned repository to safely edit `README.md` without risking `main`:
+Run these shared Git commands inside a cloned repository to safely edit `README.md` without risking `main`:
 
 ```bash
 # 1. Start from the latest main (Local + GitHub)
@@ -51,7 +51,72 @@ git commit -m "docs: add local setup instructions"
 git push -u origin docs/add-setup-note
 ```
 
-**Expected result:** Git prints `* [new branch] docs/add-setup-note -> docs/add-setup-note` and gives you a direct link to open a pull request.
+**What `git status -sb` looks like before and after staging:**
+
+```text
+# Before git add README.md (red M = modified, not staged yet)
+## docs/add-setup-note
+ M README.md
+
+# After git add README.md (green M = staged for your next commit)
+## docs/add-setup-note
+M  README.md
+```
+
+**Expected push output:** Git prints `* [new branch] docs/add-setup-note -> docs/add-setup-note` and gives you a direct link to open a pull request.
+
+## Practice creating and editing a repo in your chosen shell
+
+Use the **Terminal shell** switch above to copy the right folder-creation and file-writing commands for your OS:
+
+<div class="shell-block" data-shell-block>
+  <div class="shell-block-head">
+    <div class="shell-block-meta">
+      <strong data-shell-active-label>Windows PowerShell</strong>
+      <span>Initialize a local practice repo and write README.md</span>
+    </div>
+    <button type="button" class="shell-copy-btn" data-shell-copy aria-label="Copy shell command">Copy</button>
+  </div>
+  <pre data-shell-pane="powershell"><code>mkdir git-practice; Set-Location git-practice
+git init -b main
+Set-Content -Path README.md -Value "# My Practice Repo"
+git add README.md
+git commit -m "chore: initialize practice repository"</code></pre>
+  <pre data-shell-pane="bash" hidden><code>mkdir -p git-practice && cd git-practice
+git init -b main
+printf "# My Practice Repo\n" > README.md
+git add README.md
+git commit -m "chore: initialize practice repository"</code></pre>
+</div>
+
+Now create a feature branch, append one line to `README.md`, commit it, and view your commit graph:
+
+<div class="shell-block" data-shell-block>
+  <div class="shell-block-head">
+    <div class="shell-block-meta">
+      <strong data-shell-active-label>Windows PowerShell</strong>
+      <span>Edit on a feature branch and check git log</span>
+    </div>
+    <button type="button" class="shell-copy-btn" data-shell-copy aria-label="Copy shell command">Copy</button>
+  </div>
+  <pre data-shell-pane="powershell"><code>git switch -c docs/add-goals
+Add-Content -Path README.md -Value "Goal: Practice branches and pull requests."
+git add README.md
+git commit -m "docs: add learning goals to README"
+git log --oneline --decorate -n 2</code></pre>
+  <pre data-shell-pane="bash" hidden><code>git switch -c docs/add-goals
+printf "Goal: Practice branches and pull requests.\n" >> README.md
+git add README.md
+git commit -m "docs: add learning goals to README"
+git log --oneline --decorate -n 2</code></pre>
+</div>
+
+**Expected `git log` output:**
+
+```text
+a4f91c2 (HEAD -> docs/add-goals) docs: add learning goals to README
+9e210b8 (main) chore: initialize practice repository
+```
 
 ## Push your branch to GitHub and open a pull request
 
@@ -81,44 +146,45 @@ git config --global user.email "you@example.com"
 
 </details>
 
+## Common mistake: forgetting to stage edits before committing
+
+If you edit `README.md` and run `git commit -m "..."` without `git add README.md`, Git prints `nothing added to commit` and saves nothing. Always check `git status -sb` right before committing.
+
 > Hit `rejected — non-fast-forward` when pushing? Never force-push `main` — follow [I'm Stuck: Git push rejected](/stuck/git-push-rejected).
 
 ## Try a small variation
 
-In a fresh practice folder (not an important project), initialize Git on `main`, record one commit, create a branch `docs/add-goals`, edit `README.md`, commit it, and verify both commits appear in `git log`.
+Inside your `git-practice` repo, switch back to `main` (`git switch main`), confirm `README.md` only has one line on `main`, then switch back to `docs/add-goals` and watch your second line return cleanly.
 
 <details>
 <summary>Hint (try before peeking at the solution)</summary>
 
-Run `git init -b main` to initialize the repo with `main`. Remember that `git add README.md` only **stages** the file — you still need `git commit -m "..."` to save the snapshot. Check history with `git log --oneline --decorate`.
+Run `git switch main`, check the file contents (`Get-Content README.md` in PowerShell or `cat README.md` in Bash), then run `git switch docs/add-goals` and inspect it again.
 
 </details>
 
 <details>
 <summary>Solution</summary>
 
-```bash
-# PowerShell or Bash
-mkdir git-practice
-cd git-practice
-git init -b main
-```
+<div class="shell-block" data-shell-block>
+  <div class="shell-block-head">
+    <div class="shell-block-meta">
+      <strong data-shell-active-label>Windows PowerShell</strong>
+      <span>Compare README.md across branches</span>
+    </div>
+    <button type="button" class="shell-copy-btn" data-shell-copy aria-label="Copy shell command">Copy</button>
+  </div>
+  <pre data-shell-pane="powershell"><code>git switch main
+Get-Content README.md
+git switch docs/add-goals
+Get-Content README.md</code></pre>
+  <pre data-shell-pane="bash" hidden><code>git switch main
+cat README.md
+git switch docs/add-goals
+cat README.md</code></pre>
+</div>
 
-Create `README.md` with `# My Practice Repo`, save it, then run:
-
-```bash
-git add README.md
-git commit -m "chore: initialize practice repository"
-
-git switch -c docs/add-goals
-# Add a second line to README.md and save it
-git add README.md
-git commit -m "docs: add learning goals to README"
-
-git log --oneline --decorate
-```
-
-**Expected output:** `git log --oneline --decorate` shows two commits with `HEAD -> docs/add-goals` one commit ahead of `main`, and `git status -sb` shows a clean working tree.
+**Expected output:** `main` prints only `# My Practice Repo`; `docs/add-goals` prints both lines.
 
 </details>
 

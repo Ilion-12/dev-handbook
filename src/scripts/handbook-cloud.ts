@@ -11,6 +11,13 @@ import {
   type SyncStatusEventDetail,
 } from '../lib/cloud-sync';
 import type { LearningState } from '../lib/learning-store';
+import {
+  applyTerminalShellToDocument,
+  initShellSwitchers,
+  normalizeShell,
+  saveLocalTerminal,
+  type TerminalShell,
+} from '../lib/terminal-pref';
 
 declare global {
   interface Window {
@@ -101,6 +108,24 @@ async function initCloudBridge(): Promise<void> {
 
   let currentUser: User | null = null;
   let syncedUserId: string | null = null;
+
+  async function savePreferredTerminalCloud(shell: TerminalShell): Promise<void> {
+    const client = getSupabaseClient();
+    if (!client || !currentUser) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    try {
+      await client
+        .from('user_preferences')
+        .upsert({ user_id: currentUser.id, preferred_terminal: shell }, { onConflict: 'user_id' });
+    } catch {
+      // Non-blocking preference sync
+    }
+  }
+
+  // Initialize PowerShell / Bash switchers on every page (guest localStorage + cloud sync when signed in)
+  initShellSwitchers((nextShell) => {
+    void savePreferredTerminalCloud(nextShell);
+  });
 
   function renderAuthHeader(user: User | null): void {
     currentUser = user;
@@ -197,6 +222,24 @@ async function initCloudBridge(): Promise<void> {
       syncedUserId = user.id;
       await cloudLearningAdapter.syncOnSignIn(user);
       window.__devHandbookStore?.syncLearningUI();
+
+      // Load user's saved preferred_terminal from Supabase user_preferences
+      if (supabase) {
+        try {
+          const { data: prefRow } = await supabase
+            .from('user_preferences')
+            .select('preferred_terminal')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          if (prefRow?.preferred_terminal) {
+            const shell = normalizeShell(prefRow.preferred_terminal);
+            saveLocalTerminal(shell);
+            applyTerminalShellToDocument(shell);
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
 
       // Log current page view if tracked
       const trackRaw = document.body.getAttribute('data-track-lesson');

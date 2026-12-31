@@ -212,6 +212,11 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
   <script>
     import { getSupabaseClient } from '../../lib/supabase';
     import { cloudLearningAdapter } from '../../lib/cloud-sync';
+    import {
+      applyTerminalShellToDocument,
+      normalizeShell,
+      saveLocalTerminal,
+    } from '../../lib/terminal-pref';
 
     const gateEl = document.getElementById('account-auth-gate');
     const loadingEl = document.getElementById('account-loading');
@@ -429,6 +434,9 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         if (error) {
           setBox('prefs-msg', 'callout-danger', error.message);
         } else {
+          const chosenShell = normalizeShell((document.getElementById('pref-terminal') as HTMLSelectElement).value);
+          saveLocalTerminal(chosenShell);
+          applyTerminalShellToDocument(chosenShell);
           setBox('prefs-msg', 'editorial-note', 'Preferences saved to your account.');
         }
       });

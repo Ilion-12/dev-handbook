@@ -1738,3 +1738,136 @@ select:focus {
     font-size: 0.7rem;
   }
 }
+
+/* PowerShell / Bash Switcher Bar & Command Blocks */
+.shell-switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 0.95rem;
+  margin: 0.9rem 0 1.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.shell-switch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.shell-switch-title {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.shell-switch-desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.shell-switch-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.shell-switch-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.36rem 0.68rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.shell-switch-btn:hover {
+  background: var(--bg-muted-hover);
+  color: var(--ink);
+}
+
+.shell-switch-btn[aria-pressed='true'] {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+.shell-block {
+  margin: 0.85rem 0 1.25rem;
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-code);
+  box-shadow: var(--shadow-sm);
+}
+
+.shell-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  padding: 0.45rem 0.75rem;
+  background: #141b26;
+  border-bottom: 1px solid var(--code-border);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.shell-block-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.shell-only-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shell-copy-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+  border: none;
+  border-radius: 4px;
+  padding: 0.22rem 0.58rem;
+  font-size: 0.74rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shell-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.prose .shell-block pre {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0.9rem 1rem !important;
+}

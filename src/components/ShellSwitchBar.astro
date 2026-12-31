@@ -1,0 +1,34 @@
+---
+export interface Props {
+  contextNote?: string;
+}
+
+const {
+  contextNote = 'Updates all shell-specific commands on this page. Shared commands and code snippets stay as-is.',
+} = Astro.props;
+---
+
+<div class="shell-switch-bar" role="region" aria-label="Terminal shell selector">
+  <div class="shell-switch-info">
+    <strong class="shell-switch-title">Terminal shell</strong>
+    <span class="shell-switch-desc">{contextNote}</span>
+  </div>
+  <div class="shell-switch-controls" role="group" aria-label="Choose PowerShell or Bash commands">
+    <button
+      type="button"
+      class="shell-switch-btn"
+      data-shell-choice="powershell"
+      aria-pressed="true"
+    >
+      PowerShell (Windows)
+    </button>
+    <button
+      type="button"
+      class="shell-switch-btn"
+      data-shell-choice="bash"
+      aria-pressed="false"
+    >
+      Bash / Zsh (macOS / Linux)
+    </button>
+  </div>
+</div>
