@@ -4,7 +4,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
 
 <HandbookLayout
   title="Prompt Coach — AI for Developers"
-  description="Paste a rough prompt to see what already works, what is missing, and get an editable, copyable suggested draft — 100% locally in your browser."
+  description="Paste a rough prompt to get a ready-to-use improved prompt, see what was unclear, and understand what changed — 100% locally in your browser."
   section="ai"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -21,28 +21,27 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       <span class="badge badge-now">100% Local · No API Call</span>
     </div>
     <p class="lead" style="margin: 0;">
-      Paste a rough prompt before sending it to an AI assistant. See what already works, spot up to three specific gaps,
-      and edit a clearer suggested draft while keeping your intent and constraints intact.
+      Paste a rough prompt before sending it to an AI assistant. Get a complete, ready-to-use rewrite tailored to your
+      intent — plus a clear explanation of what was unclear and what improved.
     </p>
   </header>
 
   <section class="card coach-input-card" aria-labelledby="coach-form-heading">
     <div class="coach-head">
-      <div>
-        <h2 id="coach-form-heading" style="margin: 0; font-size: 1.22rem;">Paste your prompt</h2>
-        <p class="coach-privacy-note">
-          Remove passwords, API keys, and private data before pasting. Your prompt stays in this browser.
-        </p>
-      </div>
+      <h2 id="coach-form-heading" style="margin: 0; font-size: 1.2rem;">Paste your prompt</h2>
+      <p class="coach-privacy-note">
+        Remove passwords, API keys, and private data before pasting. Your prompt stays in this browser.
+      </p>
     </div>
 
     <form id="prompt-coach-form" class="coach-form">
       <div class="coach-goals" role="group" aria-label="Optional prompt goal">
         <span class="coach-goals-label">Optional goal:</span>
         <button type="button" class="search-chip" data-coach-goal="auto" aria-pressed="true">Auto-detect</button>
-        <button type="button" class="search-chip" data-coach-goal="learn" aria-pressed="false">Learn a concept</button>
+        <button type="button" class="search-chip" data-coach-goal="create" aria-pressed="false">Create a project</button>
+        <button type="button" class="search-chip" data-coach-goal="edit" aria-pressed="false">Edit existing code</button>
         <button type="button" class="search-chip" data-coach-goal="debug" aria-pressed="false">Debug an issue</button>
-        <button type="button" class="search-chip" data-coach-goal="build" aria-pressed="false">Build a feature</button>
+        <button type="button" class="search-chip" data-coach-goal="learn" aria-pressed="false">Learn a concept</button>
         <button type="button" class="search-chip" data-coach-goal="review" aria-pressed="false">Review code</button>
       </div>
 
@@ -50,11 +49,11 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       <textarea
         id="coach-prompt-input"
         rows="4"
-        placeholder='Paste any prompt on its own (for example: "fix my login", "add checkout", or a debugging question with your constraints)...'
+        placeholder='Paste any prompt on its own (for example: "create a ecommerce website about arts", "fix my login", or "add checkout")...'
       ></textarea>
 
       <div class="coach-actions">
-        <button type="submit" class="btn btn-primary btn-sm" id="coach-analyze-btn">Coach my prompt</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="coach-analyze-btn">Improve prompt</button>
         <button type="button" class="btn btn-sm" id="coach-example-btn">Try an example</button>
         <button type="button" class="btn btn-sm" id="coach-clear-btn">Clear</button>
         <span id="coach-example-status" class="coach-example-status" aria-live="polite"></span>
@@ -113,7 +112,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       font-size: 0.93rem;
       line-height: 1.55;
       resize: vertical;
-      min-height: 5.5rem;
+      min-height: 5.25rem;
     }
     .coach-actions {
       display: flex;
@@ -133,64 +132,167 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       }
     }
     .coach-output {
-      margin-top: 1.1rem;
-      padding-top: 1.1rem;
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      min-width: 0;
     }
-    .coach-section {
+    .coach-output[hidden] {
+      display: none;
+    }
+  </style>
+
+  <style is:global>
+    #coach-output .improved-card {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 1rem 1.05rem;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #coach-output .improved-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    #coach-output .improved-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    #coach-output .improved-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    #coach-output pre.improved-prompt-block {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow-x: visible;
+      user-select: text;
+    }
+    #coach-output .improved-editor-wrap {
+      width: 100%;
+      max-width: 100%;
+    }
+    #coach-output .improved-editor-wrap[hidden],
+    #coach-output pre.improved-prompt-block[hidden] {
+      display: none;
+    }
+    #coach-output textarea.improved-prompt-editor {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 0.9rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.62;
+      resize: none;
+      overflow: hidden;
+      min-height: 10rem;
+    }
+    #coach-output .coach-feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    @media (max-width: 760px) {
+      #coach-output .coach-feedback-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #coach-output .improved-card {
+        padding: 0.85rem 0.9rem;
+      }
+      #coach-output pre.improved-prompt-block,
+      #coach-output textarea.improved-prompt-editor {
+        padding: 0.78rem 0.85rem;
+        font-size: 0.92rem;
+      }
+    }
+    #coach-output .coach-section {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 0.9rem 1rem;
+      min-width: 0;
     }
-    .coach-section h3 {
-      margin: 0 0 0.5rem;
+    #coach-output .coach-section h3 {
+      margin: 0 0 0.55rem;
       font-size: 1rem;
     }
-    .coach-list {
+    #coach-output .coach-list {
       margin: 0;
       padding-left: 1.2rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.5rem;
       font-size: 0.91rem;
       color: var(--ink-secondary);
+      overflow-wrap: anywhere;
     }
-    .coach-list strong {
+    #coach-output .coach-list strong {
       color: var(--ink);
     }
-    .coach-compare-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: 0.85rem;
-    }
-    @media (max-width: 780px) {
-      .coach-compare-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-    .coach-original-box {
-      background: var(--bg-muted);
+    #coach-output .coach-original-details {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.7rem 0.8rem;
+      padding: 0.65rem 0.9rem;
+      min-width: 0;
+    }
+    #coach-output .coach-original-details summary {
+      cursor: pointer;
+      font-weight: 600;
       font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+    #coach-output pre.coach-original-pre {
+      margin: 0.65rem 0 0;
+      padding: 0.7rem 0.85rem;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: var(--ink-secondary);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      margin: 0;
-    }
-    .coach-draft-textarea {
-      width: 100%;
-      padding: 0.72rem 0.82rem;
-      font-family: var(--font-mono);
-      font-size: 0.83rem;
-      line-height: 1.55;
-      min-height: 11rem;
-      resize: vertical;
+      word-break: break-word;
+      overflow-x: visible;
     }
   </style>
 
@@ -225,6 +327,11 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       });
     });
 
+    function autoGrowTextarea(el: HTMLTextAreaElement) {
+      el.style.height = 'auto';
+      el.style.height = `${Math.max(el.scrollHeight + 4, 160)}px`;
+    }
+
     function runCoach() {
       if (!input || !outputEl) return;
       const result = coachPrompt(input.value, selectedGoal);
@@ -236,176 +343,186 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         note.className = 'editorial-note';
         note.style.margin = '0';
         note.textContent =
-          'Paste a prompt above (even a short one like "fix my login" or "add checkout"), or click "Try an example" to see how Prompt Coach improves it.';
+          'Paste a prompt above (for example "create a ecommerce website about arts" or "fix my login"), or click "Try an example".';
         outputEl.appendChild(note);
         return;
       }
 
-      // Header summary badge
-      const metaBar = document.createElement('div');
-      metaBar.style.display = 'flex';
-      metaBar.style.flexWrap = 'wrap';
-      metaBar.style.alignItems = 'center';
-      metaBar.style.gap = '0.45rem';
+      let currentImprovedText = result.improvedPrompt;
+      let isEditing = false;
+
+      // 1. TOP OF RESULTS: Full-width, readable "Improved prompt" block
+      const improvedCard = document.createElement('section');
+      improvedCard.className = 'improved-card';
+      improvedCard.setAttribute('aria-labelledby', 'improved-prompt-heading');
+
+      const head = document.createElement('div');
+      head.className = 'improved-card-head';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'improved-title-group';
+
+      const heading = document.createElement('h3');
+      heading.id = 'improved-prompt-heading';
+      heading.style.margin = '0';
+      heading.style.fontSize = '1.12rem';
+      heading.textContent = 'Improved prompt';
 
       const goalBadge = document.createElement('span');
       goalBadge.className = 'badge badge-meta';
-      goalBadge.textContent = `Goal: ${result.goalLabel}`;
-      metaBar.appendChild(goalBadge);
+      goalBadge.textContent = result.goalLabel;
 
-      const clarityBadge = document.createElement('span');
-      clarityBadge.className = result.isAlreadyClear ? 'badge badge-now' : 'badge badge-next';
-      clarityBadge.textContent = result.isAlreadyClear
-        ? 'Already clear — minor optional polish'
-        : `${result.whatToImprove.length} gap${result.whatToImprove.length === 1 ? '' : 's'} to tighten`;
-      metaBar.appendChild(clarityBadge);
-      outputEl.appendChild(metaBar);
-
-      // 1. What already works
-      const worksSec = document.createElement('section');
-      worksSec.className = 'coach-section';
-      const worksH = document.createElement('h3');
-      worksH.textContent = '1. What already works';
-      const worksUl = document.createElement('ul');
-      worksUl.className = 'coach-list';
-      for (const item of result.whatAlreadyWorks) {
-        const li = document.createElement('li');
-        li.textContent = item;
-        worksUl.appendChild(li);
-      }
-      worksSec.append(worksH, worksUl);
-      outputEl.appendChild(worksSec);
-
-      // 2. What to improve
-      const improveSec = document.createElement('section');
-      improveSec.className = 'coach-section';
-      const improveH = document.createElement('h3');
-      improveH.textContent = '2. What to improve';
-      improveSec.appendChild(improveH);
+      titleGroup.append(heading, goalBadge);
 
       if (result.isAlreadyClear) {
-        const clearP = document.createElement('p');
-        clearP.style.margin = '0';
-        clearP.style.fontSize = '0.92rem';
-        clearP.style.color = 'var(--ink-secondary)';
-        clearP.textContent =
-          'This prompt is already clear and actionable — it covers your goal, context, constraints, and how to verify the result. You can send it as-is or use the minor verification reminder in the suggested draft below.';
-        improveSec.appendChild(clearP);
-      } else {
-        const impUl = document.createElement('ul');
-        impUl.className = 'coach-list';
-        for (const gap of result.whatToImprove) {
-          const li = document.createElement('li');
-          const strong = document.createElement('strong');
-          strong.textContent = `${gap.title}: `;
-          li.append(strong, document.createTextNode(gap.whyItMatters));
-          impUl.appendChild(li);
-        }
-        improveSec.appendChild(impUl);
+        const clearBadge = document.createElement('span');
+        clearBadge.className = 'badge badge-now';
+        clearBadge.textContent = 'Already clear';
+        titleGroup.appendChild(clearBadge);
       }
-      outputEl.appendChild(improveSec);
 
-      // 3. A better prompt (editable suggested draft alongside original)
-      const draftSec = document.createElement('section');
-      draftSec.className = 'coach-section';
-      draftSec.style.borderLeft = '3px solid var(--accent)';
+      const actions = document.createElement('div');
+      actions.className = 'improved-actions';
 
-      const draftHead = document.createElement('div');
-      draftHead.style.display = 'flex';
-      draftHead.style.justifyContent = 'space-between';
-      draftHead.style.alignItems = 'center';
-      draftHead.style.flexWrap = 'wrap';
-      draftHead.style.gap = '0.5rem';
-      draftHead.style.marginBottom = '0.65rem';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-sm';
+      editBtn.id = 'coach-edit-prompt-btn';
+      editBtn.textContent = 'Edit';
 
-      const draftTitleWrap = document.createElement('div');
-      draftTitleWrap.style.display = 'flex';
-      draftTitleWrap.style.alignItems = 'center';
-      draftTitleWrap.style.flexWrap = 'wrap';
-      draftTitleWrap.style.gap = '0.45rem';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-primary btn-sm';
+      copyBtn.id = 'coach-copy-prompt-btn';
+      copyBtn.textContent = 'Copy prompt';
 
-      const draftH = document.createElement('h3');
-      draftH.style.margin = '0';
-      draftH.textContent = '3. A better prompt';
+      actions.append(editBtn, copyBtn);
+      head.append(titleGroup, actions);
 
-      const draftTag = document.createElement('span');
-      draftTag.className = 'badge badge-now';
-      draftTag.textContent = 'Suggested draft (editable)';
-      draftTitleWrap.append(draftH, draftTag);
+      // Selectable full-width text block (grows naturally with content — no internal scroll trap)
+      const promptBlock = document.createElement('pre');
+      promptBlock.id = 'coach-improved-text';
+      promptBlock.className = 'improved-prompt-block';
+      promptBlock.textContent = currentImprovedText;
 
-      const copyDraftBtn = document.createElement('button');
-      copyDraftBtn.type = 'button';
-      copyDraftBtn.className = 'btn btn-primary btn-sm';
-      copyDraftBtn.id = 'coach-copy-draft-btn';
-      copyDraftBtn.textContent = 'Copy suggested draft';
+      // Full-width auto-expanding editor (hidden until Edit is clicked)
+      const editorWrap = document.createElement('div');
+      editorWrap.className = 'improved-editor-wrap';
+      editorWrap.hidden = true;
 
-      draftHead.append(draftTitleWrap, copyDraftBtn);
+      const editorLabel = document.createElement('label');
+      editorLabel.htmlFor = 'coach-improved-editor';
+      editorLabel.className = 'skip-link';
+      editorLabel.textContent = 'Edit improved prompt';
 
-      const compareGrid = document.createElement('div');
-      compareGrid.className = 'coach-compare-grid';
+      const editorArea = document.createElement('textarea');
+      editorArea.id = 'coach-improved-editor';
+      editorArea.className = 'improved-prompt-editor';
+      editorArea.value = currentImprovedText;
+      editorArea.addEventListener('input', () => {
+        currentImprovedText = editorArea.value;
+        promptBlock.textContent = currentImprovedText;
+        autoGrowTextarea(editorArea);
+      });
 
-      const origCol = document.createElement('div');
-      const origLabel = document.createElement('div');
-      origLabel.style.fontSize = '0.78rem';
-      origLabel.style.fontWeight = '700';
-      origLabel.style.color = 'var(--ink-muted)';
-      origLabel.style.marginBottom = '0.35rem';
-      origLabel.textContent = 'Your original prompt';
+      editorWrap.append(editorLabel, editorArea);
 
-      const origBox = document.createElement('pre');
-      origBox.className = 'coach-original-box';
-      origBox.textContent = result.originalPrompt;
-      origCol.append(origLabel, origBox);
+      editBtn.addEventListener('click', () => {
+        isEditing = !isEditing;
+        if (isEditing) {
+          editorArea.value = currentImprovedText;
+          promptBlock.hidden = true;
+          editorWrap.hidden = false;
+          editBtn.textContent = 'Done editing';
+          autoGrowTextarea(editorArea);
+          editorArea.focus();
+        } else {
+          currentImprovedText = editorArea.value;
+          promptBlock.textContent = currentImprovedText;
+          editorWrap.hidden = true;
+          promptBlock.hidden = false;
+          editBtn.textContent = 'Edit';
+        }
+      });
 
-      const draftCol = document.createElement('div');
-      const draftLabel = document.createElement('label');
-      draftLabel.htmlFor = 'coach-draft-textarea';
-      draftLabel.style.display = 'block';
-      draftLabel.style.fontSize = '0.78rem';
-      draftLabel.style.fontWeight = '700';
-      draftLabel.style.color = 'var(--accent)';
-      draftLabel.style.marginBottom = '0.35rem';
-      draftLabel.textContent = 'Suggested draft — replace any [placeholders] before sending';
-
-      const draftArea = document.createElement('textarea');
-      draftArea.id = 'coach-draft-textarea';
-      draftArea.className = 'coach-draft-textarea';
-      draftArea.value = result.suggestedDraft;
-      draftCol.append(draftLabel, draftArea);
-
-      copyDraftBtn.addEventListener('click', async () => {
+      copyBtn.addEventListener('click', async () => {
+        const textToCopy = isEditing ? editorArea.value : currentImprovedText;
         try {
-          await navigator.clipboard.writeText(draftArea.value);
-          copyDraftBtn.textContent = 'Copied draft!';
+          await navigator.clipboard.writeText(textToCopy);
+          copyBtn.textContent = 'Copied!';
           window.setTimeout(() => {
-            copyDraftBtn.textContent = 'Copy suggested draft';
+            copyBtn.textContent = 'Copy prompt';
           }, 1500);
         } catch {
-          copyDraftBtn.textContent = 'Select & copy';
+          copyBtn.textContent = 'Select & copy';
           window.setTimeout(() => {
-            copyDraftBtn.textContent = 'Copy suggested draft';
+            copyBtn.textContent = 'Copy prompt';
           }, 1500);
         }
       });
 
-      compareGrid.append(origCol, draftCol);
-      draftSec.append(draftHead, compareGrid);
-      outputEl.appendChild(draftSec);
+      improvedCard.append(head, promptBlock, editorWrap);
+      outputEl.appendChild(improvedCard);
 
-      // 4. Optional follow-up question (only when an important detail is missing)
-      if (result.followUpQuestion) {
-        const followSec = document.createElement('section');
-        followSec.className = 'coach-section';
-        const followH = document.createElement('h3');
-        followH.textContent = '4. Optional follow-up question';
-        const followP = document.createElement('p');
-        followP.style.margin = '0';
-        followP.style.fontSize = '0.92rem';
-        followP.style.color = 'var(--ink-secondary)';
-        followP.textContent = result.followUpQuestion;
-        followSec.append(followH, followP);
-        outputEl.appendChild(followSec);
+      // 2. BELOW THE IMPROVED PROMPT: "What was unclear" + "What improved"
+      const feedbackGrid = document.createElement('div');
+      feedbackGrid.className = 'coach-feedback-grid';
+
+      const unclearSec = document.createElement('section');
+      unclearSec.className = 'coach-section';
+      const unclearH = document.createElement('h3');
+      unclearH.textContent = 'What was unclear';
+      unclearSec.appendChild(unclearH);
+
+      if (result.isAlreadyClear || result.whatWasUnclear.length === 0) {
+        const clearP = document.createElement('p');
+        clearP.style.margin = '0';
+        clearP.style.fontSize = '0.91rem';
+        clearP.style.color = 'var(--ink-secondary)';
+        clearP.textContent =
+          'Your original prompt was already clear and specific — it gave your goal, context, constraints, and how to verify the result.';
+        unclearSec.appendChild(clearP);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'coach-list';
+        for (const item of result.whatWasUnclear) {
+          const li = document.createElement('li');
+          const strong = document.createElement('strong');
+          strong.textContent = `${item.title}: `;
+          li.append(strong, document.createTextNode(item.detail));
+          ul.appendChild(li);
+        }
+        unclearSec.appendChild(ul);
       }
+
+      const improvedSec = document.createElement('section');
+      improvedSec.className = 'coach-section';
+      const improvedH = document.createElement('h3');
+      improvedH.textContent = 'What improved';
+      const impUl = document.createElement('ul');
+      impUl.className = 'coach-list';
+      for (const item of result.whatImproved) {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = `${item.title}: `;
+        li.append(strong, document.createTextNode(item.detail));
+        impUl.appendChild(li);
+      }
+      improvedSec.append(improvedH, impUl);
+
+      feedbackGrid.append(unclearSec, improvedSec);
+      outputEl.appendChild(feedbackGrid);
+
+      // 3. Collapsible "View original" below the feedback
+      const origDetails = document.createElement('details');
+      origDetails.className = 'coach-original-details';
+      const origSummary = document.createElement('summary');
+      origSummary.textContent = 'View original';
+      const origPre = document.createElement('pre');
+      origPre.className = 'coach-original-pre';
+      origPre.textContent = result.originalPrompt;
+      origDetails.append(origSummary, origPre);
+      outputEl.appendChild(origDetails);
     }
 
     form?.addEventListener('submit', (e) => {
@@ -428,7 +545,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       setGoal(ex.goal);
       input.value = ex.prompt;
       if (exampleStatus) {
-        exampleStatus.textContent = `Fictional example (${idx + 1}/${FICTIONAL_PROMPT_EXAMPLES.length}): ${ex.label}`;
+        exampleStatus.textContent = `Example (${idx + 1}/${FICTIONAL_PROMPT_EXAMPLES.length}): ${ex.label}`;
       }
       runCoach();
       input.focus();

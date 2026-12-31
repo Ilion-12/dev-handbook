@@ -33,73 +33,91 @@ test('Terminal shell preference normalizes safely and powers Setup, Git, and Dep
   );
 });
 
-test('Prompt Coach gives goal-specific feedback for vague debug ("fix my login") and build ("add checkout") prompts', () => {
+test('Prompt Coach produces a ready-to-use art-store rewrite with zero bracketed placeholders', () => {
   assert.equal(coachPrompt('').kind, 'empty');
   assert.equal(coachPrompt('   \n\t ').kind, 'empty');
 
-  const loginRes = coachPrompt('fix my login');
-  assert.equal(loginRes.kind, 'coached');
-  assert.equal(loginRes.resolvedGoal, 'debug');
-  assert.equal(loginRes.isAlreadyClear, false);
-  assert.ok(loginRes.whatAlreadyWorks.length >= 1);
-  assert.equal(loginRes.whatToImprove.length, 3);
-  const loginTitles = loginRes.whatToImprove.map((g) => g.title.toLowerCase()).join(' | ');
-  assert.ok(loginTitles.includes('expected'), 'Debug coach should ask for expected behavior');
-  assert.ok(loginTitles.includes('error') || loginTitles.includes('observed'), 'Debug coach should ask for observed error');
-  assert.ok(loginTitles.includes('code') || loginTitles.includes('file'), 'Debug coach should ask for relevant code');
-  assert.ok(loginRes.suggestedDraft.includes('fix my login'), 'Draft must preserve original intent');
-  assert.ok(loginRes.suggestedDraft.includes('['), 'Draft must use labeled placeholders for unknown facts');
-  assert.ok(loginRes.followUpQuestion && loginRes.followUpQuestion.length > 10);
+  const art = coachPrompt('create a ecommerce website about arts');
+  assert.equal(art.kind, 'coached');
+  assert.equal(art.resolvedGoal, 'create');
+  assert.equal(art.isAlreadyClear, false);
 
-  const checkoutRes = coachPrompt('add checkout');
-  assert.equal(checkoutRes.kind, 'coached');
-  assert.equal(checkoutRes.resolvedGoal, 'build');
-  assert.equal(checkoutRes.isAlreadyClear, false);
-  assert.equal(checkoutRes.whatToImprove.length, 3);
-  const checkoutTitles = checkoutRes.whatToImprove.map((g) => g.title.toLowerCase()).join(' | ');
-  assert.ok(checkoutTitles.includes('currently exists'), 'Build coach should ask what currently exists');
-  assert.ok(checkoutTitles.includes('scope'), 'Build coach should ask what is in scope');
-  assert.ok(checkoutTitles.includes('know it works'), 'Build coach should ask how user will know it works');
-  assert.ok(checkoutRes.followUpQuestion && checkoutRes.followUpQuestion.length > 10);
+  // Ready-to-use rewrite with NO bracketed placeholders to fill in
+  assert.equal(/\[[^\]]+\]/.test(art.improvedPrompt), false, 'Improved prompt must not contain bracketed placeholders');
+  assert.ok(/art/i.test(art.improvedPrompt), 'Rewrite must keep the online art store idea');
+  assert.ok(/cart/i.test(art.improvedPrompt) && /checkout/i.test(art.improvedPrompt), 'Rewrite must cover shopping cart and checkout');
+  assert.ok(/flexible/i.test(art.improvedPrompt), 'Rewrite must keep unspecified stack/payments flexible');
+  assert.ok(/ask me/i.test(art.improvedPrompt), 'Rewrite should include an actionable clarification instruction');
+
+  // Specific feedback tailored to the art store prompt
+  const unclearText = art.whatWasUnclear.map((i) => `${i.title} ${i.detail}`).join(' ').toLowerCase();
+  const improvedText = art.whatImproved.map((i) => `${i.title} ${i.detail}`).join(' ').toLowerCase();
+  assert.ok(unclearText.includes('shopping flow') || unclearText.includes('scope'), 'What was unclear must mention scope/shopping flow');
+  assert.ok(improvedText.includes('shopping flow') && improvedText.includes('first version'), 'What improved must explain shopping flow and v1 scope');
 });
 
-test('Prompt Coach recognizes strong prompts as already clear and preserves multiline constraints', () => {
-  const strongPrompt = `In my TypeScript + Astro study planner (src/pages/index.astro and src/lib/store.ts),
-add a priority filter dropdown above the task list.
-Constraints: do not use external libraries, keep localStorage key study-planner:v1 unchanged, and make sure it works at 390px mobile width.
-Done when: choosing "High" shows only high-priority tasks, choosing "All" restores every task, and npm test passes.`;
+test('Prompt Coach distinguishes existing-project edits and debugging requests without placeholders', () => {
+  const checkout = coachPrompt('add checkout');
+  assert.equal(checkout.kind, 'coached');
+  assert.equal(checkout.resolvedGoal, 'edit');
+  assert.equal(/\[[^\]]+\]/.test(checkout.improvedPrompt), false, 'Edit rewrite must have zero bracketed placeholders');
+  assert.ok(checkout.improvedPrompt.toLowerCase().includes('existing project'));
+  assert.ok(checkout.whatWasUnclear.length >= 2);
+  assert.ok(checkout.whatImproved.length >= 2);
 
-  const res = coachPrompt(strongPrompt, 'build');
+  const login = coachPrompt('fix my login');
+  assert.equal(login.kind, 'coached');
+  assert.equal(login.resolvedGoal, 'debug');
+  assert.equal(/\[[^\]]+\]/.test(login.improvedPrompt), false, 'Debug rewrite must have zero bracketed placeholders');
+  const loginUnclear = login.whatWasUnclear.map((i) => i.title.toLowerCase()).join(' | ');
+  assert.ok(loginUnclear.includes('expected'), 'Debug feedback must flag missing expected behavior');
+  assert.ok(loginUnclear.includes('error') || loginUnclear.includes('status'), 'Debug feedback must flag missing observed error');
+  assert.ok(loginUnclear.includes('code') || loginUnclear.includes('file'), 'Debug feedback must flag missing relevant code');
+});
+
+test('Prompt Coach recognizes already-detailed prompts, keeps them concise, and preserves explicit constraints', () => {
+  const strongPrompt = `In my vanilla JS study planner (index.html and app.js), add a subject filter dropdown above the task list. Constraints: no external libraries, keep localStorage key study-planner:v1 unchanged, and make sure it works at 390px mobile width. Done when: selecting "Math" shows only Math tasks, selecting "All" restores every task, and existing unit tests still pass.`;
+
+  const res = coachPrompt(strongPrompt);
   assert.equal(res.kind, 'coached');
-  assert.equal(res.isAlreadyClear, true, 'Strong prompt with goal, context, constraints & checks should be marked already clear');
-  assert.equal(res.whatToImprove.length, 0);
-  assert.equal(res.followUpQuestion, null);
-  assert.ok(res.suggestedDraft.includes('do not use external libraries'));
-  assert.ok(res.suggestedDraft.includes('study-planner:v1'));
+  assert.equal(res.resolvedGoal, 'edit');
+  assert.equal(res.isAlreadyClear, true, 'Detailed prompt should be recognized as already clear');
+  assert.equal(res.whatWasUnclear.length, 0);
+  assert.equal(/\[[^\]]+\]/.test(res.improvedPrompt), false);
+  assert.ok(res.improvedPrompt.includes('no external libraries'));
+  assert.ok(res.improvedPrompt.includes('study-planner:v1'));
+  assert.ok(res.improvedPrompt.length < strongPrompt.length + 220, 'Already-clear rewrite should stay concise');
 
-  const multilineWithConstraint = `Help me debug my Python script.\nDo not rewrite my whole file.\nGive me one hint first.`;
-  const multiRes = coachPrompt(multilineWithConstraint, 'debug');
-  assert.equal(multiRes.kind, 'coached');
+  const constrainedDebug = `fix my login in auth.js.\nDo not rewrite unrelated routes.\nWait for my attempt first.`;
+  const debugRes = coachPrompt(constrainedDebug);
+  assert.equal(debugRes.resolvedGoal, 'debug');
+  assert.equal(/\[[^\]]+\]/.test(debugRes.improvedPrompt), false);
   assert.ok(
-    multiRes.suggestedDraft.toLowerCase().includes('do not rewrite my whole file'),
-    'Must preserve explicit user constraints in suggested draft'
+    debugRes.improvedPrompt.toLowerCase().includes('do not rewrite unrelated routes'),
+    'Must preserve explicit user constraints'
   );
 });
 
-test('Prompt Coach fictional examples work and UI keeps pasted text strictly in memory', () => {
-  assert.equal(FICTIONAL_PROMPT_EXAMPLES.length, 3);
+test('Prompt Coach UI uses Improved prompt / Copy prompt / Edit / View original and stays strictly local', () => {
+  assert.ok(FICTIONAL_PROMPT_EXAMPLES.length >= 3);
   for (const ex of FICTIONAL_PROMPT_EXAMPLES) {
     const res = coachPrompt(ex.prompt, ex.goal);
-    assert.equal(res.kind, 'coached', `Fictional example ${ex.id} failed`);
-    assert.ok(res.suggestedDraft.length > 20);
+    assert.equal(res.kind, 'coached', `Example ${ex.id} failed`);
+    assert.equal(/\[[^\]]+\]/.test(res.improvedPrompt), false, `Example ${ex.id} must not output bracketed placeholders`);
   }
 
   const coachPage = fs.readFileSync(path.resolve('src/pages/ai/prompt-coach.astro'), 'utf8');
+  assert.ok(coachPage.includes('Improved prompt'), 'Heading must be renamed to Improved prompt');
+  assert.ok(coachPage.includes('Copy prompt'), 'Button must be renamed to Copy prompt');
+  assert.equal(coachPage.includes('Suggested draft'), false, 'Old "Suggested draft" label must be removed');
+  assert.equal(coachPage.includes('Copy suggested draft'), false, 'Old "Copy suggested draft" label must be removed');
+  assert.ok(coachPage.includes('What was unclear'), 'Missing "What was unclear" section');
+  assert.ok(coachPage.includes('What improved'), 'Missing "What improved" section');
+  assert.ok(coachPage.includes('View original'), 'Missing "View original" disclosure');
   assert.ok(
     coachPage.includes('Remove passwords, API keys, and private data before pasting'),
-    'Prompt Coach must include privacy reminder'
+    'Missing privacy reminder'
   );
-  assert.ok(coachPage.includes('Suggested draft'), 'Output must label the draft as a suggested draft');
   assert.equal(coachPage.includes('localStorage'), false, 'Prompt Coach must not persist prompts to localStorage');
   assert.equal(coachPage.includes('sessionStorage'), false, 'Prompt Coach must not persist prompts to sessionStorage');
   assert.equal(coachPage.includes('fetch('), false, 'Prompt Coach must not send pasted prompts over network');

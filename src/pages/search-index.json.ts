@@ -223,13 +223,13 @@ export const GET: APIRoute = async () => {
       id: 'ai/prompt-coach',
       title: 'Prompt Coach — Improve Your Prompts Locally',
       description:
-        'Paste a rough coding prompt to see what already works, up to three specific gaps, and an editable suggested draft with labeled placeholders.',
+        'Paste a rough coding prompt to get a ready-to-use improved prompt, see what was unclear, and understand what improved — 100% locally in your browser.',
       section: 'AI for Developers',
       stage: 'Interactive Tool',
       level: 'Beginner',
       url: '/ai/prompt-coach',
-      headings: ['Paste your prompt', 'What already works', 'What to improve', 'A better prompt'],
-      keywords: ['prompt coach', 'prompting', 'improve prompt', 'fix my login', 'add checkout', 'ai', 'hint', 'review'],
+      headings: ['Paste your prompt', 'Improved prompt', 'What was unclear', 'What improved'],
+      keywords: ['prompt coach', 'prompting', 'improve prompt', 'fix my login', 'add checkout', 'art store', 'ai', 'hint', 'review'],
       errorPhrases: [],
     },
     {
