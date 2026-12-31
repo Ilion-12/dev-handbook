@@ -88,6 +88,15 @@ const ai = defineCollection({
     description: z.string(),
     order: z.number(),
     stage: stageEnum.default('Learn Now'),
+    track: z.enum(['Prompting', 'AI Engineering', 'Guides']).default('Guides'),
+    duration: z.string().optional(),
+    outcome: z.string().optional(),
+    nextLesson: z
+      .object({
+        title: z.string(),
+        href: z.string(),
+      })
+      .optional(),
     keywords: z.array(z.string()).default([]),
   }),
 });

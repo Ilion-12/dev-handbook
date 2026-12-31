@@ -1,8 +1,9 @@
 ---
 title: "Verifying AI Output & Choosing the Fastest Tool"
 description: "How to check AI suggestions safely, scrub private data, and recognize when an editor, debugger, or official docs beat chatting with an AI."
-order: 2
+order: 8
 stage: "Learn Now"
+track: "Guides"
 keywords:
   - verify
   - secrets

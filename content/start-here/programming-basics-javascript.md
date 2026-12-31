@@ -44,6 +44,16 @@ console.log(`Total study hours: ${total.toFixed(1)}`);
 
 **Expected output:** `Total study hours: 8.0`
 
+### Trace the loop step by step
+
+| Pass | `hours` | `total` before | `total += hours` |
+| :--- | :--- | :--- | :--- |
+| 1 | `1.5` | `0` | `1.5` |
+| 2 | `2.0` | `1.5` | `3.5` |
+| 3 | `0.5` | `3.5` | `4.0` |
+| 4 | `2.5` | `4.0` | `6.5` |
+| 5 | `1.5` | `6.5` | **`8.0`** |
+
 ## Walk through the four building blocks
 
 Every line above uses one of JavaScript's four core building blocks:
@@ -82,6 +92,14 @@ console.log(evaluateWeek(dailyLog, 7));
 ```
 
 **Expected output:** `Goal reached! You studied 8.0 hours (target: 7.0).`
+
+## Common mistakes in JavaScript (and what they look like)
+
+| Mistake | What Node / Browser prints | Quick fix |
+| :--- | :--- | :--- |
+| Reassigning a `const` loop total (`const total = 0; total += hours;`) | `TypeError: Assignment to constant variable.` | Use `let total = 0;` for variables that change; keep `const` for values that never change. |
+| Forgetting `return` inside a function | `undefined` when calling `console.log(evaluateWeek(...))` | Return the computed value explicitly (`return ...`). |
+| Using `==` instead of `===` (`"5" == 5` is `true`) | Subtle logic bugs when comparing form input strings to numbers | Always use strict equality `===` / `!==` and convert strings with `Number(value)`. |
 
 ## Try a small variation
 

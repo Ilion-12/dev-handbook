@@ -75,6 +75,14 @@ print(message)
 
 Notice that `evaluate_week` **returns** a string instead of calling `print()` inside the calculation. Returning values makes functions easy to test automatically later.
 
+## Common mistakes in Python (and what they look like)
+
+| Mistake | What Python prints | Quick fix |
+| :--- | :--- | :--- |
+| Calling `print(...)` inside a function instead of `return` | `None` when you print the returned value | Use `return result` inside the function and `print(my_fn())` outside. |
+| Mixing numbers and text with `+` (`"Total: " + 8`) | `TypeError: can only concatenate str (not "int") to str` | Use an f-string: `f"Total: {total}"`. |
+| Inconsistent spaces inside `for` or `if` | `IndentationError: unexpected indent` | Indent every block with 4 spaces consistently (VS Code does this automatically). |
+
 ## Try a small variation
 
 Write a function `count_passing(scores, passing_mark=60)` in a new file `grades.py`:

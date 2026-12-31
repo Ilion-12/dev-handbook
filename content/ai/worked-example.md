@@ -1,8 +1,9 @@
 ---
 title: "Worked Example: Vague Request → Useful Answer → Verification"
 description: "See a real debugging conversation transformed from 'fix my code' into a targeted hint, a clean fix, and an automated test."
-order: 1
+order: 7
 stage: "Learn Now"
+track: "Guides"
 keywords:
   - worked example
   - prompt

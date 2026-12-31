@@ -4,6 +4,9 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
 import { stageBadgeClass } from '../../lib/stage';
 
 const guides = (await getCollection('ai')).sort((a, b) => a.data.order - b.data.order);
+const promptingLessons = guides.filter((g) => g.data.track === 'Prompting');
+const engineeringLessons = guides.filter((g) => g.data.track === 'AI Engineering');
+const supportingGuides = guides.filter((g) => g.data.track === 'Guides');
 
 const workflows = [
   { title: '1. Explain Unfamiliar Code', desc: 'Paste 15–30 sanitized lines and ask for plain-English inputs, side effects, and edge cases.' },
@@ -144,6 +147,8 @@ const aiModels = [
       engineer in charge.
     </p>
     <nav aria-label="AI page sections" style="display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.88rem;">
+      <a class="text-link" href="/ai/prompt-coach">Prompt Coach</a>
+      <a class="text-link" href="#ai-learning-path">6-Lesson AI Path</a>
       <a class="text-link" href="#short-worked-example">Worked example</a>
       <a class="text-link" href="#ai-workflows">10 Workflows</a>
       <a class="text-link" href="#prompt-library">Prompt library (9)</a>
@@ -152,6 +157,69 @@ const aiModels = [
       <a class="text-link" href="#responsible-ai">Responsible AI</a>
     </nav>
   </header>
+
+  <section class="card" style="margin: 0 0 1.65rem; border-left: 3px solid var(--accent);" aria-labelledby="prompt-coach-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="max-width: 62ch;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem;">
+          <span class="badge badge-now">Interactive Tool</span>
+          <span class="badge badge-meta">100% Local · No API Call</span>
+        </div>
+        <h2 id="prompt-coach-banner" style="margin: 0 0 0.35rem; font-size: 1.32rem;">Prompt Coach: Turn a rough prompt into a clear draft</h2>
+        <p style="margin: 0; color: var(--ink-secondary); font-size: 0.93rem;">
+          Paste a short prompt like <code>fix my login</code> or <code>add checkout</code>. See what already works,
+          up to three specific gaps, and an editable draft you can copy straight into your preferred AI assistant.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="/ai/prompt-coach">Open Prompt Coach →</a>
+    </div>
+  </section>
+
+  <section id="ai-learning-path" style="margin-bottom: 2rem;" aria-labelledby="ai-path-heading">
+    <h2 id="ai-path-heading" style="margin-top: 0;">AI Prompting &amp; AI Engineering Path (6 Ordered Lessons)</h2>
+    <p style="color: var(--ink-secondary); max-width: 72ch; margin-bottom: 1rem; font-size: 0.93rem;">
+      <strong>Simple rule:</strong> <strong>Prompting</strong> teaches you to ask clearly and verify answers in your daily coding.
+      <strong>AI Engineering</strong> teaches you to build, validate, and test a software feature that calls a model — all runnable locally with mock responses and zero paid API keys.
+    </p>
+
+    <h3 style="margin: 0.9rem 0 0.55rem; font-size: 1rem; color: var(--accent);">Part A — AI Prompting (Lessons 1–2)</h3>
+    <div class="grid-2" style="margin-bottom: 1.15rem;">
+      {
+        promptingLessons.map((lesson) => (
+          <a class="card card-link" href={`/ai/${lesson.id}`} data-lesson-card={`ai/${lesson.id}`}>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.45rem;">
+              <div style="display: flex; gap: 0.35rem; align-items: center;">
+                <span class={stageBadgeClass(lesson.data.stage)}>{lesson.data.stage}</span>
+                {lesson.data.duration && <span class="badge badge-meta">{lesson.data.duration}</span>}
+              </div>
+              <span class="lesson-done-pill">✓ Done</span>
+            </div>
+            <h3>{lesson.data.title}</h3>
+            <p>{lesson.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+
+    <h3 style="margin: 0.9rem 0 0.55rem; font-size: 1rem; color: var(--amber);">Part B — AI Engineering (Lessons 3–6)</h3>
+    <div class="grid-2">
+      {
+        engineeringLessons.map((lesson) => (
+          <a class="card card-link" href={`/ai/${lesson.id}`} data-lesson-card={`ai/${lesson.id}`}>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.45rem;">
+              <div style="display: flex; gap: 0.35rem; align-items: center;">
+                <span class={stageBadgeClass(lesson.data.stage)}>{lesson.data.stage}</span>
+                {lesson.data.duration && <span class="badge badge-meta">{lesson.data.duration}</span>}
+              </div>
+              <span class="lesson-done-pill">✓ Done</span>
+            </div>
+            <h3>{lesson.data.title}</h3>
+            <p>{lesson.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
 
   <section class="teaching-visual" aria-labelledby="short-worked-example" style="margin: 0 0 2rem;">
     <div class="teaching-visual-head">
@@ -364,10 +432,10 @@ npx skills add anthropics/skills`}</code></pre>
   </section>
 
   <section style="margin-bottom: 2.25rem;">
-    <h2>Guides &amp; Worked Examples</h2>
+    <h2>Deep-Dive Guides &amp; Worked Examples</h2>
     <div class="grid-2" style="margin-top: 1rem;">
       {
-        guides.map((guide) => (
+        supportingGuides.map((guide) => (
           <a class="card card-link" href={`/ai/${guide.id}`} data-lesson-card={`ai/${guide.id}`}>
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
               <span class={stageBadgeClass(guide.data.stage)}>{guide.data.stage}</span>

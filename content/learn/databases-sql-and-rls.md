@@ -47,6 +47,41 @@ keywords:
 
 Application bugs are annoying; corrupted or leaked database rows can permanently break a product. Putting constraints, indexes, transactions, and RLS inside the database turns your database into a reliable safety net.
 
+## Run a tiny SQL join in 15 seconds (zero server setup)
+
+Before setting up PostgreSQL, save these 10 lines as `sql_demo.py` and run `python sql_demo.py` (works identically in PowerShell and Bash using Python's built-in `sqlite3`):
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+  CREATE TABLE users (id INT, name TEXT);
+  CREATE TABLE expenses (user_id INT, amount INT);
+  INSERT INTO users VALUES (1, 'Maya'), (2, 'Liam');
+  INSERT INTO expenses VALUES (1, 650), (1, 400);
+""")
+rows = db.execute("""
+  SELECT u.name, COUNT(e.amount)
+  FROM users u
+  LEFT JOIN expenses e ON e.user_id = u.id
+  GROUP BY u.id, u.name
+  ORDER BY u.id
+""").fetchall()
+print(rows)
+```
+
+**Expected output:**
+
+```text
+[('Maya', 2), ('Liam', 0)]
+```
+
+| `u.name` | `COUNT(e.amount)` | Why |
+| :--- | :--- | :--- |
+| Maya | `2` | Matched 2 expense rows (`650`, `400`). |
+| Liam | `0` | `LEFT JOIN` kept Liam even with zero expenses; `COUNT(e.amount)` ignores `NULL`. |
+
 ## Database choices compared
 
 | Database | Model | Best Fit |
@@ -105,6 +140,7 @@ USING ((SELECT auth.uid()) = user_id);
 - **Building SQL with string concatenation (`"SELECT * FROM users WHERE email = '" + email + "'"`):** Opens catastrophic **SQL Injection** vulnerabilities! Always use parameterized placeholders (`$1`, `?`).
 - **Storing money as `FLOAT`:** Use integer cents (`amount_cents`) or `NUMERIC(10, 2)` so rounding errors never creep in.
 - **Enabling RLS on a Supabase table without creating any policy:** Default-deny means every query returns `0 rows` silently until you add a `SELECT` / `INSERT` policy!
+- **Filtering a `LEFT JOIN` right-side column inside `WHERE`:** Writing `WHERE sub.status = 'graded'` turns your `LEFT JOIN` into an `INNER JOIN` and drops unmatched rows! Put that filter inside the `ON` clause instead — practice this in the [SQL LEFT JOIN Debugging Lab](/stuck/debugging-lab?lab=sql-left-join-dropped-rows).
 
 ## Hands-on exercise
 

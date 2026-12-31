@@ -42,8 +42,14 @@ const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.
   <div class="article-layout">
     <article class="prose">
       <h1>{entry.data.title}</h1>
-      <LessonMetaBar lessonId={lessonId} stage={entry.data.stage} showComplete={false} />
-      <p class="lesson-goal">{entry.data.description}</p>
+      <LessonMetaBar
+        lessonId={lessonId}
+        stage={entry.data.stage}
+        duration={entry.data.duration}
+        extraBadge={entry.data.track !== 'Guides' ? entry.data.track : undefined}
+        showComplete={false}
+      />
+      <p class="lesson-goal">{entry.data.outcome || entry.data.description}</p>
 
       <MobileToc headings={tocHeadings} />
 
@@ -54,6 +60,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.
         title={entry.data.title}
         url={`/ai/${entry.id}`}
         sectionLabel="AI for Developers"
+        nextStep={entry.data.nextLesson}
       />
     </article>
 
@@ -77,7 +84,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.
         <details class="sidebar-secondary" open>
           <summary>AI for Developers</summary>
           <ul class="sidebar-list">
-            <li><a href="/ai">Prompt Library &amp; Checklist</a></li>
+            <li><a href="/ai">AI Hub &amp; Prompt Library</a></li>
+            <li><a href="/ai/prompt-coach" style="font-weight: 600; color: var(--accent);">Prompt Coach (Interactive) →</a></li>
             {
               allGuides.map((item) => (
                 <li>
