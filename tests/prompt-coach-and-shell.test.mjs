@@ -2,11 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import nspell from 'nspell';
 import {
   coachPrompt,
   FICTIONAL_PROMPT_EXAMPLES,
 } from '../src/lib/prompt-coach.ts';
+import { normalizePromptText } from '../src/lib/text-normalizer.ts';
 import { normalizeShell, TERMINAL_STORAGE_KEY } from '../src/lib/terminal-pref.ts';
+
+const aff = fs.readFileSync(path.resolve('node_modules/dictionary-en/index.aff'), 'utf8');
+const dic = fs.readFileSync(path.resolve('node_modules/dictionary-en/index.dic'), 'utf8');
+const spell = nspell({ aff, dic });
+const realSpellChecker = {
+  correct: (word) => spell.correct(word),
+  suggest: (word) => spell.suggest(word),
+};
 
 test('Terminal shell preference normalizes safely and powers Setup, Git, and Deploy lessons', () => {
   assert.equal(normalizeShell('bash'), 'bash');
@@ -101,9 +111,14 @@ test('Prompt Coach recognizes already-detailed prompts, keeps them concise, and 
 test('Prompt Coach UI uses Improved prompt / Copy prompt / Edit / View original and stays strictly local', () => {
   assert.ok(FICTIONAL_PROMPT_EXAMPLES.length >= 3);
   for (const ex of FICTIONAL_PROMPT_EXAMPLES) {
-    const res = coachPrompt(ex.prompt, ex.goal);
+    const res = coachPrompt(ex.prompt, ex.goal, { spellChecker: realSpellChecker });
     assert.equal(res.kind, 'coached', `Example ${ex.id} failed`);
-    assert.equal(/\[[^\]]+\]/.test(res.improvedPrompt), false, `Example ${ex.id} must not output bracketed placeholders`);
+    // Disallow fill-in placeholders like [paste the exact error] while allowing real code literals like [80, 91]
+    assert.equal(
+      /\[[a-z][a-z\s-]{2,}\]/i.test(res.improvedPrompt),
+      false,
+      `Example ${ex.id} must not output bracketed placeholders`
+    );
   }
 
   const coachPage = fs.readFileSync(path.resolve('src/pages/ai/prompt-coach.astro'), 'utf8');
@@ -151,4 +166,103 @@ test('6 ordered AI Prompting and AI Engineering lessons and expanded core lesson
 
   const sqlMd = fs.readFileSync(path.resolve('content/learn/databases-sql-and-rls.md'), 'utf8');
   assert.ok(sqlMd.includes('Run a tiny SQL join in 15 seconds'), 'SQL lesson should include quick runnable join near top');
+});
+
+test('Text normalizer handles typos, swapped letters, duplicate words, joined words, and protects code/compounds/Taglish', () => {
+  // Valid compounds & developer identifiers stay untouched
+  const protectedInput =
+    'Update `src/pages/checkout.astro` and `PUBLIC_API_URL` on my website checkout navbar using https://example.dev/api and `npm run build` without breaking `loginpage_id`';
+  const protRes = normalizePromptText(protectedInput, { spellChecker: realSpellChecker });
+  assert.equal(protRes.correctedText, protectedInput, 'Valid compounds, code, paths, URLs, and env vars must not be altered');
+  assert.equal(protRes.appliedCorrections.length, 0);
+  assert.equal(protRes.suggestedCorrections.length, 0);
+
+  // Typos, duplicate words, and clearly joined words ("loginpage") are fixed and reported
+  const messy = 'crate a a schol atendance webiste with loginpage and export to csv no paid api';
+  const messyRes = normalizePromptText(messy, { spellChecker: realSpellChecker });
+  assert.equal(
+    messyRes.correctedText,
+    'create a school attendance website with login page and export to csv no paid api'
+  );
+  assert.ok(messyRes.appliedCorrections.some((c) => c.from === 'crate' && c.to === 'create'));
+  assert.ok(messyRes.appliedCorrections.some((c) => c.from === 'loginpage' && c.to === 'login page' && c.category === 'spacing'));
+  assert.ok(messyRes.appliedCorrections.some((c) => c.category === 'duplicate'));
+
+  // Uncertain dictionary corrections remain opt-in suggestions unless accepted
+  const uncertain = 'add a chartt view to my checkout website';
+  const unaccepted = normalizePromptText(uncertain, { spellChecker: realSpellChecker });
+  assert.ok(unaccepted.correctedText.includes('chartt'), 'Uncertain typo must stay intact until accepted');
+  assert.ok(
+    unaccepted.suggestedCorrections.some((s) => s.from === 'chartt' && s.to === 'chart' && s.confidence === 'suggestion'),
+    'nspell should propose chartt -> chart as an opt-in suggestion'
+  );
+
+  const acceptedId = unaccepted.suggestedCorrections.find((s) => s.from === 'chartt').id;
+  const accepted = normalizePromptText(uncertain, {
+    spellChecker: realSpellChecker,
+    acceptedSuggestions: [acceptedId],
+  });
+  assert.ok(accepted.correctedText.includes('chart view'), 'Accepted suggestion must be applied cleanly');
+});
+
+test('Prompt Coach produces distinct, tailored rewrites for school attendance, Taglish mobile fix, Python debug, and conflicting constraints', () => {
+  // 1. School attendance app with typos + joined word + constraint
+  const school = coachPrompt(
+    'crate a schol atendance webiste with loginpage and export to csv no paid api',
+    'auto',
+    { spellChecker: realSpellChecker }
+  );
+  assert.equal(school.resolvedGoal, 'create');
+  assert.ok(/attendance/i.test(school.improvedPrompt));
+  assert.ok(/csv/i.test(school.improvedPrompt));
+  assert.ok(/no paid api/i.test(school.improvedPrompt));
+  assert.ok(school.optionalIdeas.length >= 1, 'Optional ideas should be separated outside the copied prompt');
+  for (const idea of school.optionalIdeas) {
+    assert.equal(school.improvedPrompt.includes(idea), false, 'Optional ideas must stay outside improvedPrompt');
+  }
+
+  // 2. Taglish mobile layout fix honoring selected goal + extra task + 390 px check
+  const mobile = coachPrompt(
+    'pa-fix naman ng mobile menu sa navbar.astro nag ooverlap sa 390px screen, keep the current layout and also add a close button on Escape',
+    'edit',
+    { spellChecker: realSpellChecker }
+  );
+  assert.equal(mobile.resolvedGoal, 'edit', 'Must honor user-selected goal');
+  assert.equal(mobile.appliedCorrections.length, 0, 'Must preserve Taglish words without false spell edits');
+  assert.ok(mobile.improvedPrompt.includes('navbar.astro'));
+  assert.ok(mobile.improvedPrompt.includes('390 px'));
+  assert.ok(mobile.improvedPrompt.toLowerCase().includes('keep the current layout'));
+  assert.ok(mobile.improvedPrompt.toLowerCase().includes('close button on escape'));
+  assert.ok(
+    mobile.whatImproved.some((i) => i.title.includes('390 px')),
+    'What improved must explain why the 390 px check was added'
+  );
+
+  // 3. Python debugging with typo & inline code preserved
+  const pyDebug = coachPrompt(
+    'my pyhton script `summary.py` throws `KeyError: "amount"` when parsing `expenses.csv` expected total 1500 but crashes on row 2',
+    'debug',
+    { spellChecker: realSpellChecker }
+  );
+  assert.equal(pyDebug.resolvedGoal, 'debug');
+  assert.ok(pyDebug.appliedCorrections.some((c) => c.from === 'pyhton' && c.to === 'python'));
+  assert.ok(pyDebug.improvedPrompt.includes('`summary.py`'));
+  assert.ok(pyDebug.improvedPrompt.includes('`KeyError: "amount"`'));
+  assert.ok(pyDebug.improvedPrompt.includes('`expenses.csv`'));
+
+  // Distinct rewrites across the three tasks
+  assert.notEqual(school.improvedPrompt, mobile.improvedPrompt);
+  assert.notEqual(mobile.improvedPrompt, pyDebug.improvedPrompt);
+  assert.notEqual(school.improvedPrompt, pyDebug.improvedPrompt);
+
+  // 4. Conflicting constraints detection
+  const conflict = coachPrompt(
+    'rebuild my checkout website with Tailwind and keep the current layout with no external libraries',
+    'edit',
+    { spellChecker: realSpellChecker }
+  );
+  assert.ok(
+    conflict.whatWasUnclear.some((i) => /conflict/i.test(i.title)),
+    'Must flag conflicting constraints in What was unclear'
+  );
 });

@@ -4,7 +4,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
 
 <HandbookLayout
   title="Prompt Coach — AI for Developers"
-  description="Paste a rough prompt to get a ready-to-use improved prompt alongside a clear explanation of what was unclear in the original, what changed, and why — 100% locally in your browser."
+  description="Paste a rough prompt to get a ready-to-use improved prompt, exact spelling/spacing corrections, and a clear explanation of what was unclear, what changed, and why — 100% locally in your browser."
   section="ai"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -18,7 +18,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
   <header class="coach-page-head">
     <h1>Prompt Coach</h1>
     <p class="lead">
-      Write or paste a rough coding prompt to get a complete, ready-to-use rewrite — with clear notes on what was unclear in the original, what changed, and why.
+      Write or paste a rough coding prompt — typos, shorthand, Taglish, or code included — to get a copy-ready rewrite alongside exact text corrections, what was unclear, and what improved.
     </p>
   </header>
 
@@ -36,7 +36,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         <textarea
           id="coach-prompt-input"
           rows="8"
-          placeholder='Write or paste your prompt here (for example: "create a ecommerce website about arts", "fix my login", or "add checkout")...'
+          placeholder='Write or paste your prompt here (for example: "crate a schol atendance app for teachers with loginpage and export csv, no paid API" or "create a ecommerce website about arts")...'
         ></textarea>
 
         <div class="coach-goals-row">
@@ -70,28 +70,33 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       <div id="coach-empty-state" class="coach-placeholder-panel">
         <div class="coach-placeholder-head">
           <h2>What you'll get here</h2>
-          <span class="badge badge-meta">Ready to copy · Zero placeholders</span>
+          <span class="badge badge-meta">Local dictionary · Zero placeholders</span>
         </div>
         <p class="coach-placeholder-intro">
-          Paste any prompt on the left and click <strong>Improve prompt</strong>. Prompt Coach identifies whether you are creating a new project, editing existing code, debugging, learning, or reviewing — then writes a complete prompt you can paste straight into your AI assistant.
+          Paste any prompt on the left and click <strong>Improve prompt</strong>. Prompt Coach fixes obvious typos and missing spaces while protecting code, file paths, Taglish, valid compounds (like <code>website</code> and <code>checkout</code>), and your constraints.
         </p>
         <div class="coach-sample-preview">
           <div class="csp-row">
             <span class="csp-label">1. Improved prompt</span>
-            <p>Full-width, selectable rewrite tailored to your request — no bracketed blanks to fill in first.</p>
+            <p>Full-width, copy-ready rewrite tailored to your exact task — optional ideas stay outside the copied text.</p>
           </div>
           <div class="csp-row">
-            <span class="csp-label">2. What was unclear in the original</span>
-            <p>Specific gaps or ambiguities in your exact prompt (or confirmation when it is already clear).</p>
+            <span class="csp-label">2. Text corrections</span>
+            <p>Exact spelling and spacing edits shown separately, with clickable suggestions for uncertain words.</p>
           </div>
           <div class="csp-row">
-            <span class="csp-label">3. What changed and why</span>
-            <p>Concrete changes — such as clarifying first-version scope or shopping flow — so you learn the habit.</p>
+            <span class="csp-label">3. What was unclear &amp; what changed</span>
+            <p>Concrete gaps, conflicting constraints, and why each structural change gets a better AI response.</p>
           </div>
         </div>
-        <button type="button" class="btn btn-sm" id="coach-quick-art-btn">
-          Try "create a ecommerce website about arts" →
-        </button>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+          <button type="button" class="btn btn-sm" id="coach-quick-art-btn">
+            Try art-store example →
+          </button>
+          <button type="button" class="btn btn-sm" id="coach-quick-attendance-btn">
+            Try typo/attendance example →
+          </button>
+        </div>
       </div>
 
       <!-- Live result container -->
@@ -123,7 +128,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     .coach-page-head .lead {
       margin: 0;
       font-size: 0.99rem;
-      max-width: 64ch;
+      max-width: 66ch;
     }
 
     /* Split Writing Workspace: More space for the Result (~60% vs ~40%) */
@@ -281,10 +286,6 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       font-weight: 600;
       color: var(--accent);
     }
-    #coach-quick-art-btn {
-      align-self: flex-start;
-    }
-
     .coach-output {
       min-width: 0;
     }
@@ -337,7 +338,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     #coach-output .coach-result-stack {
       display: flex;
       flex-direction: column;
-      gap: 1.05rem;
+      gap: 1rem;
       min-width: 0;
     }
     #coach-output .improved-card {
@@ -417,6 +418,71 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       min-height: 15rem;
     }
 
+    /* Separate Text Corrections Card (Spelling & Spacing) */
+    #coach-output .coach-corrections-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    #coach-output .coach-corrections-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+    #coach-output .coach-corr-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    #coach-output .coach-corr-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    #coach-output .coach-corr-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.6rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+    #coach-output .coach-corr-from {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    #coach-output .coach-corr-to {
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    #coach-output .coach-sug-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--amber-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
     /* Feedback section directly below the rewrite */
     #coach-output .coach-feedback-band {
       background: var(--bg-surface);
@@ -456,6 +522,19 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     #coach-output .coach-list strong {
       color: var(--ink);
     }
+    #coach-output .coach-optional-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.05rem;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+    #coach-output .coach-optional-box h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
     #coach-output .coach-original-details {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -492,6 +571,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     }
     @media (max-width: 640px) {
       #coach-output .improved-card,
+      #coach-output .coach-corrections-card,
       #coach-output .coach-feedback-band {
         padding: 0.9rem 0.85rem;
       }
@@ -508,7 +588,9 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       coachPrompt,
       FICTIONAL_PROMPT_EXAMPLES,
       type PromptGoal,
+      type SpellChecker,
     } from '../../lib/prompt-coach';
+    import { loadBrowserSpellChecker } from '../../lib/spellcheck-browser';
 
     const form = document.getElementById('prompt-coach-form') as HTMLFormElement | null;
     const input = document.getElementById('coach-prompt-input') as HTMLTextAreaElement | null;
@@ -516,12 +598,20 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     const exampleBtn = document.getElementById('coach-example-btn') as HTMLButtonElement | null;
     const clearBtn = document.getElementById('coach-clear-btn') as HTMLButtonElement | null;
     const quickArtBtn = document.getElementById('coach-quick-art-btn') as HTMLButtonElement | null;
+    const quickAttendanceBtn = document.getElementById('coach-quick-attendance-btn') as HTMLButtonElement | null;
     const exampleStatus = document.getElementById('coach-example-status');
     const emptyStateEl = document.getElementById('coach-empty-state');
     const outputEl = document.getElementById('coach-output');
 
     let selectedGoal: PromptGoal = 'auto';
     let exampleIndex = 0;
+    let activeSpellChecker: SpellChecker | null = null;
+    const acceptedSuggestions = new Set<string>();
+
+    // Lazily warm up local nspell + dictionary-en chunk ONLY on /ai/prompt-coach
+    loadBrowserSpellChecker().then((checker) => {
+      activeSpellChecker = checker;
+    });
 
     function setGoal(goal: PromptGoal) {
       selectedGoal = goal;
@@ -532,7 +622,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       btn.addEventListener('click', () => {
         const g = (btn.dataset.coachGoal || 'auto') as PromptGoal;
         setGoal(g);
-        if (input && input.value.trim()) runCoach();
+        if (input && input.value.trim()) void runCoach();
       });
     });
 
@@ -541,9 +631,16 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       el.style.height = `${Math.max(el.scrollHeight + 4, minPx)}px`;
     }
 
-    function runCoach() {
+    async function runCoach() {
       if (!input || !outputEl) return;
-      const result = coachPrompt(input.value, selectedGoal);
+      if (!activeSpellChecker) {
+        activeSpellChecker = await loadBrowserSpellChecker();
+      }
+
+      const result = coachPrompt(input.value, selectedGoal, {
+        spellChecker: activeSpellChecker,
+        acceptedSuggestions,
+      });
       outputEl.innerHTML = '';
 
       if (result.kind === 'empty') {
@@ -553,7 +650,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         note.className = 'editorial-note';
         note.style.margin = '0';
         note.textContent =
-          'Paste a prompt on the left (for example "create a ecommerce website about arts" or "fix my login"), or click "Try an example".';
+          'Paste a prompt on the left (for example "create a ecommerce website about arts" or "crate a schol atendance app"), or click "Try an example".';
         outputEl.appendChild(note);
         return;
       }
@@ -676,8 +773,76 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       });
 
       improvedCard.append(head, promptBlock, editorWrap);
+      stack.appendChild(improvedCard);
 
-      // 2. Structured Feedback Band directly below the rewrite
+      // 2. Text Corrections (Spelling & spacing shown separately from meaning/structure)
+      if (result.appliedCorrections.length > 0 || result.suggestedCorrections.length > 0) {
+        const corrCard = document.createElement('section');
+        corrCard.className = 'coach-corrections-card';
+        corrCard.setAttribute('aria-labelledby', 'coach-corrections-heading');
+
+        const corrH = document.createElement('h3');
+        corrH.id = 'coach-corrections-heading';
+        corrH.textContent = 'Text corrections (spelling & spacing)';
+        corrCard.appendChild(corrH);
+
+        if (result.appliedCorrections.length > 0) {
+          const sub = document.createElement('p');
+          sub.className = 'coach-corr-sub';
+          sub.textContent = 'Applied before detecting your intent (code, paths, Taglish, and valid compounds left untouched):';
+          corrCard.appendChild(sub);
+
+          const list = document.createElement('ul');
+          list.className = 'coach-corr-list';
+          for (const item of result.appliedCorrections) {
+            const li = document.createElement('li');
+            li.className = 'coach-corr-pill';
+            const fromSpan = document.createElement('span');
+            fromSpan.className = 'coach-corr-from';
+            fromSpan.textContent = item.from;
+            const arrow = document.createElement('span');
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '→';
+            const toSpan = document.createElement('span');
+            toSpan.className = 'coach-corr-to';
+            toSpan.textContent = item.to;
+            li.append(fromSpan, arrow, toSpan);
+            list.appendChild(li);
+          }
+          corrCard.appendChild(list);
+        }
+
+        if (result.suggestedCorrections.length > 0) {
+          const sugIntro = document.createElement('p');
+          sugIntro.className = 'coach-corr-sub';
+          sugIntro.textContent = 'Optional suggestions (left unchanged unless you accept):';
+          corrCard.appendChild(sugIntro);
+
+          for (const sug of result.suggestedCorrections) {
+            const row = document.createElement('div');
+            row.className = 'coach-sug-row';
+
+            const txt = document.createElement('span');
+            txt.textContent = `"${sug.from}" → "${sug.to}" (${sug.reason})`;
+
+            const acceptBtn = document.createElement('button');
+            acceptBtn.type = 'button';
+            acceptBtn.className = 'btn btn-sm';
+            acceptBtn.textContent = `Accept "${sug.to}"`;
+            acceptBtn.addEventListener('click', () => {
+              acceptedSuggestions.add(sug.id);
+              void runCoach();
+            });
+
+            row.append(txt, acceptBtn);
+            corrCard.appendChild(row);
+          }
+        }
+
+        stack.appendChild(corrCard);
+      }
+
+      // 3. Structured Feedback Band: What was unclear + What changed and why
       const feedbackBand = document.createElement('div');
       feedbackBand.className = 'coach-feedback-band';
 
@@ -724,8 +889,26 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       changedCol.append(changedH, impUl);
 
       feedbackBand.append(unclearCol, changedCol);
+      stack.appendChild(feedbackBand);
 
-      // 3. View original collapsible comparison
+      // 4. Optional Ideas (explicitly outside the copied prompt)
+      if (result.optionalIdeas.length > 0) {
+        const optBox = document.createElement('section');
+        optBox.className = 'coach-optional-box';
+        const optH = document.createElement('h3');
+        optH.textContent = 'Optional ideas for later (not included in the copied prompt)';
+        const optUl = document.createElement('ul');
+        optUl.className = 'coach-list';
+        for (const idea of result.optionalIdeas) {
+          const li = document.createElement('li');
+          li.textContent = idea;
+          optUl.appendChild(li);
+        }
+        optBox.append(optH, optUl);
+        stack.appendChild(optBox);
+      }
+
+      // 5. View original collapsible comparison
       const origDetails = document.createElement('details');
       origDetails.className = 'coach-original-details';
       const origSummary = document.createElement('summary');
@@ -734,32 +917,33 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       origPre.className = 'coach-original-pre';
       origPre.textContent = result.originalPrompt;
       origDetails.append(origSummary, origPre);
+      stack.appendChild(origDetails);
 
-      stack.append(improvedCard, feedbackBand, origDetails);
       outputEl.appendChild(stack);
     }
 
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
-      runCoach();
+      void runCoach();
     });
 
     input?.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        runCoach();
+        void runCoach();
       }
     });
 
     function loadExample(idx: number) {
       if (!input) return;
+      acceptedSuggestions.clear();
       const ex = FICTIONAL_PROMPT_EXAMPLES[idx % FICTIONAL_PROMPT_EXAMPLES.length];
       setGoal(ex.goal);
       input.value = ex.prompt;
       if (exampleStatus) {
         exampleStatus.textContent = `Example (${(idx % FICTIONAL_PROMPT_EXAMPLES.length) + 1}/${FICTIONAL_PROMPT_EXAMPLES.length}): ${ex.label}`;
       }
-      runCoach();
+      void runCoach();
       input.focus();
     }
 
@@ -773,7 +957,13 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       loadExample(0);
     });
 
+    quickAttendanceBtn?.addEventListener('click', () => {
+      exampleIndex = 2;
+      loadExample(1);
+    });
+
     clearBtn?.addEventListener('click', () => {
+      acceptedSuggestions.clear();
       if (input) {
         input.value = '';
         input.focus();
