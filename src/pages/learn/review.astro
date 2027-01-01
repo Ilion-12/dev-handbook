@@ -1,0 +1,745 @@
+---
+import HandbookLayout from '../../layouts/HandbookLayout.astro';
+import { PRACTICE_LESSONS, PRACTICE_QUESTIONS } from '../../lib/practice-review';
+---
+
+<HandbookLayout
+  title="Daily Review — Spaced Practice"
+  description="Review up to 5 due questions from lessons you have practiced, prioritizing missed items with a 1, 3, and 7 day spaced schedule — works locally for guests with no account."
+  section="learn"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/learn">Learn</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Daily Review</span>
+  </nav>
+
+  <header class="dr-head">
+    <h1>Daily Review</h1>
+    <p class="lead">
+      Short spaced review sessions (up to 5 questions) drawn from lessons you have practiced — prioritizing missed questions first.
+    </p>
+  </header>
+
+  <!-- Live Schedule Summary Bar -->
+  <section class="dr-status-bar" aria-label="Review queue summary">
+    <div class="dr-stat">
+      <span class="dr-stat-label">Due today</span>
+      <strong id="dr-due-count" class="dr-stat-val">0</strong>
+    </div>
+    <div class="dr-stat">
+      <span class="dr-stat-label">Practiced questions</span>
+      <strong id="dr-practiced-count" class="dr-stat-val">0 / {PRACTICE_QUESTIONS.length}</strong>
+    </div>
+    <div class="dr-stat">
+      <span class="dr-stat-label">Next review</span>
+      <strong id="dr-next-label" class="dr-stat-val">After Quick Practice</strong>
+    </div>
+  </section>
+
+  <p class="dr-storage-note">
+    Saved locally in this browser (available to guests, no account needed) and tracked separately from lesson completion.
+    Missed questions return tomorrow; correct answers space out to 1, 3, and 7 days.
+  </p>
+
+  <!-- Main Review Stage -->
+  <section id="daily-review-stage" class="dr-stage" role="region" aria-live="polite" aria-label="Daily review session">
+    <p style="margin: 0; color: var(--ink-muted);">Checking your local review schedule…</p>
+  </section>
+
+  <!-- Lessons with Quick Practice -->
+  <section class="dr-lessons-section" aria-labelledby="dr-lessons-heading">
+    <h2 id="dr-lessons-heading">Lessons with Quick Practice</h2>
+    <p class="dr-lessons-sub">
+      Finish the 3-question Quick Practice at the end of any lesson below to add its questions to your Daily Review queue:
+    </p>
+    <div class="dr-lessons-grid">
+      {
+        PRACTICE_LESSONS.map((lesson) => (
+          <a class="card card-link" href={lesson.practiceUrl}>
+            <span class="badge badge-now" style="align-self: flex-start;">3 Quick Practice questions</span>
+            <h3>{lesson.shortTitle}</h3>
+            <p>{lesson.title}</p>
+            <span class="text-link" style="margin-top: auto; padding-top: 0.35rem; font-size: 0.86rem;">
+              Open lesson practice →
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <style>
+    .dr-head {
+      margin-bottom: 1.15rem;
+    }
+    .dr-head h1 {
+      margin-bottom: 0.35rem;
+    }
+    .dr-head .lead {
+      margin: 0;
+    }
+    .dr-status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    @media (max-width: 680px) {
+      .dr-status-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .dr-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.78rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .dr-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .dr-stat-val {
+      font-size: 1.05rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .dr-storage-note {
+      margin: 0 0 1.25rem;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    .dr-stage {
+      min-width: 0;
+      max-width: 740px;
+    }
+    .dr-lessons-section {
+      margin-top: 2.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .dr-lessons-section h2 {
+      margin: 0 0 0.35rem;
+    }
+    .dr-lessons-sub {
+      margin: 0 0 1rem;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+    .dr-lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .dr-lessons-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+
+  <style is:global>
+    #daily-review-stage .dr-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+    #daily-review-stage .dr-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    #daily-review-stage .dr-counter {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #daily-review-stage .dr-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    #daily-review-stage .dr-prompt {
+      margin: 0;
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+    #daily-review-stage pre.dr-code {
+      margin: 0;
+      padding: 0.88rem 1rem;
+      background: var(--bg-code);
+      color: #e6edf3;
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.56;
+      overflow-x: auto;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #daily-review-stage .dr-fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+    #daily-review-stage .dr-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: var(--ink);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    #daily-review-stage .dr-option:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated-hover);
+    }
+    #daily-review-stage .dr-option:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    #daily-review-stage .dr-option[data-opt-state='correct'] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    #daily-review-stage .dr-option[data-opt-state='incorrect'] {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    #daily-review-stage .dr-option input[type='radio'] {
+      margin: 0.22rem 0 0;
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    #daily-review-stage .dr-opt-key {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      min-width: 1.15rem;
+      padding-top: 0.06rem;
+    }
+    #daily-review-stage .dr-opt-text {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    #daily-review-stage .dr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    #daily-review-stage .dr-error-hint {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+    #daily-review-stage .dr-feedback {
+      padding: 0.92rem 1.02rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    #daily-review-stage .dr-feedback[data-result='correct'] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    #daily-review-stage .dr-feedback[data-result='missed'] {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+    #daily-review-stage .dr-feedback-status {
+      margin: 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    #daily-review-stage .dr-feedback-explain {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+      line-height: 1.54;
+    }
+    #daily-review-stage .dr-expected-box {
+      padding: 0.55rem 0.75rem;
+      background: var(--bg-code);
+      color: #e6edf3;
+      border: 1px solid var(--code-border);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      overflow-x: auto;
+    }
+    #daily-review-stage .dr-expected-box span {
+      color: #94a3b8;
+      margin-right: 0.45rem;
+    }
+    #daily-review-stage .dr-feedback-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem 0.9rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      padding-top: 0.25rem;
+    }
+    #daily-review-stage .dr-empty-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    #daily-review-stage .dr-empty-card h2 {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+    #daily-review-stage .dr-empty-card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+    }
+    @media (max-width: 640px) {
+      #daily-review-stage .dr-card,
+      #daily-review-stage .dr-empty-card {
+        padding: 0.95rem 0.88rem;
+      }
+    }
+  </style>
+
+  <script>
+    import {
+      PRACTICE_LESSONS,
+      buildDailyReviewStatus,
+      formatRelativeReviewDay,
+      loadPracticeState,
+      recordPracticeAnswer,
+      savePracticeState,
+      toLocalDayKey,
+      type PracticeQuestion,
+    } from '../../lib/practice-review';
+
+    const stage = document.getElementById('daily-review-stage');
+    const dueCountEl = document.getElementById('dr-due-count');
+    const practicedCountEl = document.getElementById('dr-practiced-count');
+    const nextLabelEl = document.getElementById('dr-next-label');
+
+    function updateSummaryBar() {
+      const state = loadPracticeState();
+      const status = buildDailyReviewStatus(state);
+      if (dueCountEl) dueCountEl.textContent = String(status.totalDueCount);
+      if (practicedCountEl) practicedCountEl.textContent = `${status.practicedCount} / ${status.totalQuestions}`;
+      if (nextLabelEl) {
+        if (status.totalDueCount > 0) {
+          nextLabelEl.textContent = 'Ready now';
+        } else if (status.nextReviewLabel) {
+          nextLabelEl.textContent = status.nextReviewLabel;
+        } else {
+          nextLabelEl.textContent = 'After first Quick Practice';
+        }
+      }
+      return { state, status };
+    }
+
+    function renderIdleOrEmpty() {
+      if (!stage) return;
+      const { status } = updateSummaryBar();
+      stage.innerHTML = '';
+
+      if (status.practicedCount === 0) {
+        const card = document.createElement('div');
+        card.className = 'dr-empty-card';
+
+        const h = document.createElement('h2');
+        h.textContent = 'No practiced questions yet';
+
+        const p = document.createElement('p');
+        p.textContent =
+          'Complete the short 3-question Quick Practice at the end of Python Basics, JavaScript Basics, or Git & GitHub. Your answers will automatically build your Daily Review schedule.';
+
+        const actions = document.createElement('div');
+        actions.className = 'dr-actions';
+        PRACTICE_LESSONS.forEach((lesson, idx) => {
+          const a = document.createElement('a');
+          a.href = lesson.practiceUrl;
+          a.className = idx === 0 ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+          a.textContent = `${lesson.shortTitle} Practice →`;
+          actions.appendChild(a);
+        });
+
+        card.append(h, p, actions);
+        stage.appendChild(card);
+        return;
+      }
+
+      if (status.dueQueue.length === 0) {
+        const card = document.createElement('div');
+        card.className = 'dr-empty-card';
+
+        const h = document.createElement('h2');
+        h.textContent = '✓ All caught up for today';
+
+        const p = document.createElement('p');
+        p.textContent = status.nextReviewLabel
+          ? `Nothing is due right now. Your next review is available ${status.nextReviewLabel} (${status.nextReviewCount} ${status.nextReviewCount === 1 ? 'question' : 'questions'} scheduled).`
+          : 'Nothing is due right now. Practice another lesson below to grow your queue.';
+
+        const actions = document.createElement('div');
+        actions.className = 'dr-actions';
+        PRACTICE_LESSONS.forEach((lesson, idx) => {
+          const a = document.createElement('a');
+          a.href = lesson.practiceUrl;
+          a.className = idx === 0 ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+          a.textContent = `Practice ${lesson.shortTitle} →`;
+          actions.appendChild(a);
+        });
+
+        card.append(h, p, actions);
+        stage.appendChild(card);
+        return;
+      }
+
+      // Questions are due! Start or invite the session cleanly
+      const queue = [...status.dueQueue];
+      startSession(queue, status.missedDueCount);
+    }
+
+    function startSession(queue: PracticeQuestion[], missedPriorityCount: number) {
+      if (!stage) return;
+      let activeQueue = [...queue];
+      let idx = 0;
+      let isRetryPass = false;
+      let correctCount = 0;
+      const missedInSession: PracticeQuestion[] = [];
+
+      function renderQuestion() {
+        if (!stage) return;
+        const q = activeQueue[idx];
+        if (!q) {
+          renderSessionDone();
+          return;
+        }
+
+        const currentState = loadPracticeState();
+        const prevRec = currentState.questions[q.id];
+
+        stage.innerHTML = '';
+        const card = document.createElement('form');
+        card.className = 'dr-card';
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'dr-meta-row';
+
+        const counter = document.createElement('span');
+        counter.className = 'dr-counter';
+        counter.textContent = isRetryPass
+          ? `Retry ${idx + 1} of ${activeQueue.length}`
+          : `Review ${idx + 1} of ${activeQueue.length}`;
+
+        const tags = document.createElement('div');
+        tags.className = 'dr-tags';
+
+        const lessonBadge = document.createElement('span');
+        lessonBadge.className = 'badge badge-meta';
+        lessonBadge.textContent = q.lessonTitle;
+        tags.appendChild(lessonBadge);
+
+        const taskBadge = document.createElement('span');
+        taskBadge.className = 'badge badge-now';
+        taskBadge.textContent = q.taskLabel;
+        tags.appendChild(taskBadge);
+
+        if (prevRec?.lastResult === 'missed') {
+          const missedBadge = document.createElement('span');
+          missedBadge.className = 'badge badge-next';
+          missedBadge.textContent = 'Missed previously';
+          tags.appendChild(missedBadge);
+        }
+
+        metaRow.append(counter, tags);
+
+        const promptP = document.createElement('p');
+        promptP.className = 'dr-prompt';
+        promptP.textContent = q.prompt;
+
+        card.append(metaRow, promptP);
+
+        if (q.code) {
+          const pre = document.createElement('pre');
+          pre.className = 'dr-code';
+          const codeEl = document.createElement('code');
+          codeEl.textContent = q.code;
+          pre.appendChild(codeEl);
+          card.appendChild(pre);
+        }
+
+        const fieldset = document.createElement('fieldset');
+        fieldset.className = 'dr-fieldset';
+        const legend = document.createElement('legend');
+        legend.className = 'skip-link';
+        legend.textContent = q.prompt;
+        fieldset.appendChild(legend);
+
+        const optionEls = new Map<string, HTMLLabelElement>();
+        const radioEls: HTMLInputElement[] = [];
+
+        for (const opt of q.options) {
+          const label = document.createElement('label');
+          label.className = 'dr-option';
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = `dr-choice-${q.id}`;
+          radio.value = opt.id;
+
+          const keySpan = document.createElement('span');
+          keySpan.className = 'dr-opt-key';
+          keySpan.textContent = `${opt.id.toUpperCase()}.`;
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'dr-opt-text';
+          textSpan.textContent = opt.label;
+
+          label.append(radio, keySpan, textSpan);
+          fieldset.appendChild(label);
+          optionEls.set(opt.id, label);
+          radioEls.push(radio);
+        }
+
+        card.appendChild(fieldset);
+
+        const errorHint = document.createElement('p');
+        errorHint.className = 'dr-error-hint';
+        errorHint.hidden = true;
+        card.appendChild(errorHint);
+
+        const actions = document.createElement('div');
+        actions.className = 'dr-actions';
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'btn btn-primary btn-sm';
+        submitBtn.textContent = 'Check answer';
+        actions.appendChild(submitBtn);
+        card.appendChild(actions);
+
+        const feedbackSlot = document.createElement('div');
+        feedbackSlot.hidden = true;
+        card.appendChild(feedbackSlot);
+
+        let submitted = false;
+
+        card.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (submitted) return;
+          const chosen = radioEls.find((r) => r.checked)?.value as PracticeQuestion['correctOptionId'] | undefined;
+          if (!chosen) {
+            errorHint.hidden = false;
+            errorHint.textContent = 'Choose an option before checking your answer.';
+            radioEls[0]?.focus();
+            return;
+          }
+
+          submitted = true;
+          errorHint.hidden = true;
+          const isCorrect = chosen === q.correctOptionId;
+
+          if (isCorrect) {
+            if (!isRetryPass) correctCount += 1;
+          } else if (!missedInSession.some((m) => m.id === q.id)) {
+            missedInSession.push(q);
+          }
+
+          const latest = loadPracticeState();
+          const { state: nextState, record } = recordPracticeAnswer(latest, q.id, isCorrect);
+          savePracticeState(nextState);
+          updateSummaryBar();
+
+          radioEls.forEach((r) => {
+            r.disabled = true;
+          });
+
+          optionEls.get(q.correctOptionId)?.setAttribute('data-opt-state', 'correct');
+          if (!isCorrect) {
+            optionEls.get(chosen)?.setAttribute('data-opt-state', 'incorrect');
+          }
+
+          const correctOpt = q.options.find((o) => o.id === q.correctOptionId);
+
+          feedbackSlot.innerHTML = '';
+          feedbackSlot.hidden = false;
+          const fb = document.createElement('div');
+          fb.className = 'dr-feedback';
+          fb.setAttribute('data-result', isCorrect ? 'correct' : 'missed');
+
+          const statusP = document.createElement('p');
+          statusP.className = 'dr-feedback-status';
+          statusP.textContent = isCorrect
+            ? `✓ Correct (${q.correctOptionId.toUpperCase()})`
+            : `✕ Not quite — Correct answer is ${q.correctOptionId.toUpperCase()}: ${correctOpt?.label ?? ''}`;
+
+          const explainP = document.createElement('p');
+          explainP.className = 'dr-feedback-explain';
+          explainP.textContent = q.explanation;
+
+          fb.append(statusP, explainP);
+
+          if (q.expectedValue) {
+            const expBox = document.createElement('div');
+            expBox.className = 'dr-expected-box';
+            const expLbl = document.createElement('span');
+            expLbl.textContent = `${q.expectedLabel || 'Expected'}:`;
+            const expCode = document.createElement('code');
+            expCode.textContent = q.expectedValue;
+            expBox.append(expLbl, expCode);
+            fb.appendChild(expBox);
+          }
+
+          const foot = document.createElement('div');
+          foot.className = 'dr-feedback-foot';
+
+          const secLink = document.createElement('a');
+          secLink.href = q.sectionUrl;
+          secLink.className = 'text-link';
+          secLink.textContent = `Review section: ${q.sectionLabel} →`;
+
+          const sched = document.createElement('span');
+          const nextWhen = formatRelativeReviewDay(toLocalDayKey(), record.nextReviewDay);
+          sched.textContent = `Next review: ${nextWhen}`;
+
+          foot.append(secLink, sched);
+          fb.appendChild(foot);
+          feedbackSlot.appendChild(fb);
+
+          actions.innerHTML = '';
+          if (!isCorrect) {
+            const retryNowBtn = document.createElement('button');
+            retryNowBtn.type = 'button';
+            retryNowBtn.className = 'btn btn-sm';
+            retryNowBtn.textContent = 'Retry this question';
+            retryNowBtn.addEventListener('click', () => renderQuestion());
+            actions.appendChild(retryNowBtn);
+          }
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn btn-primary btn-sm';
+          nextBtn.textContent = idx + 1 < activeQueue.length ? 'Next question →' : 'Finish session →';
+          nextBtn.addEventListener('click', () => {
+            idx += 1;
+            renderQuestion();
+          });
+          actions.appendChild(nextBtn);
+          nextBtn.focus();
+        });
+
+        stage.appendChild(card);
+      }
+
+      function renderSessionDone() {
+        if (!stage) return;
+        const { status } = updateSummaryBar();
+        stage.innerHTML = '';
+
+        const card = document.createElement('div');
+        card.className = 'dr-empty-card';
+
+        const h = document.createElement('h2');
+        h.textContent = `✓ Daily Review session complete (${correctCount} of ${queue.length} correct)`;
+
+        const p = document.createElement('p');
+        if (status.totalDueCount > 0) {
+          p.textContent = `You still have ${status.totalDueCount} more due ${status.totalDueCount === 1 ? 'question' : 'questions'} ready for another short session.`;
+        } else if (status.nextReviewLabel) {
+          p.textContent = `You're caught up for today. Next review available ${status.nextReviewLabel} (${status.nextReviewCount} ${status.nextReviewCount === 1 ? 'question' : 'questions'} scheduled).`;
+        } else {
+          p.textContent =
+            missedPriorityCount > 0
+              ? 'Great work reviewing your missed items. Check back tomorrow for your next review.'
+              : 'All due items reviewed.';
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'dr-actions';
+
+        if (missedInSession.length > 0) {
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn-primary btn-sm';
+          retryBtn.textContent = `Retry missed (${missedInSession.length})`;
+          retryBtn.addEventListener('click', () => {
+            activeQueue = [...missedInSession];
+            missedInSession.length = 0;
+            idx = 0;
+            isRetryPass = true;
+            renderQuestion();
+          });
+          actions.appendChild(retryBtn);
+        }
+
+        if (status.dueQueue.length > 0) {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = missedInSession.length === 0 ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+          moreBtn.textContent = `Review next ${status.dueQueue.length} due →`;
+          moreBtn.addEventListener('click', () => renderIdleOrEmpty());
+          actions.appendChild(moreBtn);
+        }
+
+        const dashLink = document.createElement('a');
+        dashLink.href = '/dashboard';
+        dashLink.className = 'btn btn-sm';
+        dashLink.textContent = 'Back to Dashboard';
+        actions.appendChild(dashLink);
+
+        card.append(h, p, actions);
+        stage.appendChild(card);
+      }
+
+      renderQuestion();
+    }
+
+    renderIdleOrEmpty();
+  </script>
+</HandbookLayout>

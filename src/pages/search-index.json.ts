@@ -51,6 +51,19 @@ export const GET: APIRoute = async () => {
       errorPhrases: [],
     })),
     {
+      id: 'learn/review',
+      title: 'Daily Review — Spaced Quick Practice Queue',
+      description:
+        'Review up to 5 due questions from Python Basics, JavaScript Basics, and Git & GitHub with a 1, 3, and 7 day spaced schedule.',
+      section: 'Learn',
+      stage: 'Interactive Practice',
+      level: 'Beginner',
+      url: '/learn/review',
+      headings: ['Daily Review', 'Lessons with Quick Practice'],
+      keywords: ['daily review', 'quick practice', 'spaced repetition', 'quiz', 'python', 'javascript', 'git', 'review'],
+      errorPhrases: [],
+    },
+    {
       id: 'learn/visual-guides',
       title: 'Visual Architecture & Concept Diagrams (12 Diagrams)',
       description:

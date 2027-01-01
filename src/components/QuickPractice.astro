@@ -1,0 +1,581 @@
+---
+import type { PracticeQuestion } from '../lib/practice-review';
+
+export interface Props {
+  lessonSlug: string;
+  lessonTitle: string;
+  questions: PracticeQuestion[];
+}
+
+const { lessonSlug, lessonTitle, questions } = Astro.props;
+---
+
+<section
+  id="quick-practice"
+  class="quick-practice-section"
+  data-practice-lesson={lessonSlug}
+  aria-labelledby="quick-practice-heading"
+>
+  <header class="qp-head">
+    <div class="qp-head-top">
+      <h2 id="quick-practice-heading">Quick Practice</h2>
+      <span class="badge badge-meta">Optional · {questions.length} short questions</span>
+    </div>
+    <p class="qp-lead">
+      Check your understanding of <strong>{lessonTitle}</strong> one question at a time. Answers save locally for
+      <a href="/learn/review">Daily Review</a> and stay separate from lesson completion — skip anytime to keep moving.
+    </p>
+  </header>
+
+  <div class="qp-stage" id="qp-stage" role="region" aria-live="polite">
+    <p class="qp-loading">Loading practice question…</p>
+  </div>
+</section>
+
+<style is:global>
+  #quick-practice.quick-practice-section {
+    margin: 2.25rem 0 1.75rem;
+    padding: 1.25rem 1.3rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #quick-practice .qp-head {
+    margin-bottom: 1rem;
+  }
+  #quick-practice .qp-head-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+  #quick-practice h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.38rem;
+  }
+  #quick-practice .qp-lead {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--ink-secondary);
+  }
+  #quick-practice .qp-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+  #quick-practice .qp-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    font-size: 0.82rem;
+  }
+  #quick-practice .qp-counter {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #quick-practice .qp-task-label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.16rem 0.5rem;
+    border-radius: 4px;
+  }
+  #quick-practice .qp-prompt {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.48;
+  }
+  #quick-practice pre.qp-code {
+    margin: 0 !important;
+    padding: 0.85rem 1rem !important;
+    background: var(--bg-code) !important;
+    color: #e6edf3 !important;
+    border: 1px solid var(--code-border) !important;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.56;
+    overflow-x: auto;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #quick-practice .qp-fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+  #quick-practice .qp-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.68rem 0.82rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  #quick-practice .qp-option:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated-hover);
+  }
+  #quick-practice .qp-option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  #quick-practice .qp-option[data-opt-state='correct'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  #quick-practice .qp-option[data-opt-state='incorrect'] {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  #quick-practice .qp-option input[type='radio'] {
+    margin: 0.22rem 0 0;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  #quick-practice .qp-opt-key {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    min-width: 1.15rem;
+    padding-top: 0.06rem;
+    text-transform: uppercase;
+  }
+  #quick-practice .qp-opt-text {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  #quick-practice .qp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  #quick-practice .qp-error-hint {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--danger);
+  }
+  #quick-practice .qp-feedback {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  #quick-practice .qp-feedback[data-result='correct'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  #quick-practice .qp-feedback[data-result='missed'] {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+  #quick-practice .qp-feedback-status {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  #quick-practice .qp-feedback-explain {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.52;
+  }
+  #quick-practice .qp-expected-box {
+    padding: 0.52rem 0.72rem;
+    background: var(--bg-code);
+    color: #e6edf3;
+    border: 1px solid var(--code-border);
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    overflow-x: auto;
+  }
+  #quick-practice .qp-expected-box span {
+    color: #94a3b8;
+    margin-right: 0.45rem;
+  }
+  #quick-practice .qp-feedback-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem 0.9rem;
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+    padding-top: 0.25rem;
+  }
+  #quick-practice .qp-summary {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  #quick-practice .qp-summary h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  #quick-practice .qp-summary p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+  @media (max-width: 640px) {
+    #quick-practice.quick-practice-section {
+      padding: 0.95rem 0.85rem;
+    }
+    #quick-practice .qp-card,
+    #quick-practice .qp-summary {
+      padding: 0.9rem 0.85rem;
+    }
+  }
+</style>
+
+<script>
+  import {
+    formatRelativeReviewDay,
+    getPracticeQuestionsForLesson,
+    loadPracticeState,
+    recordPracticeAnswer,
+    savePracticeState,
+    toLocalDayKey,
+    type PracticeQuestion,
+  } from '../lib/practice-review';
+
+  const section = document.getElementById('quick-practice');
+  const stage = document.getElementById('qp-stage');
+  const lessonSlug = section?.getAttribute('data-practice-lesson') || '';
+  const allLessonQuestions = lessonSlug ? getPracticeQuestionsForLesson(lessonSlug) : [];
+
+  if (section && stage && allLessonQuestions.length > 0) {
+    let activeQuestions: PracticeQuestion[] = [...allLessonQuestions];
+    let currentIdx = 0;
+    let isRetryPass = false;
+    const missedIds = new Set<string>();
+    const passedIds = new Set<string>();
+
+    function renderQuestion() {
+      if (!stage) return;
+      const q = activeQuestions[currentIdx];
+      if (!q) {
+        renderSummary();
+        return;
+      }
+
+      stage.innerHTML = '';
+      const card = document.createElement('form');
+      card.className = 'qp-card';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'qp-meta-row';
+
+      const counter = document.createElement('span');
+      counter.className = 'qp-counter';
+      counter.textContent = isRetryPass
+        ? `Retry ${currentIdx + 1} of ${activeQuestions.length}`
+        : `Question ${currentIdx + 1} of ${activeQuestions.length}`;
+
+      const taskTag = document.createElement('span');
+      taskTag.className = 'qp-task-label';
+      taskTag.textContent = q.taskLabel;
+
+      metaRow.append(counter, taskTag);
+
+      const promptP = document.createElement('p');
+      promptP.className = 'qp-prompt';
+      promptP.id = `qp-prompt-${q.id}`;
+      promptP.textContent = q.prompt;
+
+      card.append(metaRow, promptP);
+
+      if (q.code) {
+        const pre = document.createElement('pre');
+        pre.className = 'qp-code';
+        pre.setAttribute('data-no-auto-copy', '');
+        const codeEl = document.createElement('code');
+        codeEl.textContent = q.code;
+        pre.appendChild(codeEl);
+        card.appendChild(pre);
+      }
+
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'qp-fieldset';
+      const legend = document.createElement('legend');
+      legend.className = 'skip-link';
+      legend.textContent = q.prompt;
+      fieldset.appendChild(legend);
+
+      const optionEls = new Map<string, HTMLLabelElement>();
+      const radioEls: HTMLInputElement[] = [];
+
+      for (const opt of q.options) {
+        const label = document.createElement('label');
+        label.className = 'qp-option';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `qp-choice-${q.id}`;
+        radio.value = opt.id;
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'qp-opt-key';
+        keySpan.textContent = `${opt.id.toUpperCase()}.`;
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'qp-opt-text';
+        textSpan.textContent = opt.label;
+
+        label.append(radio, keySpan, textSpan);
+        fieldset.appendChild(label);
+        optionEls.set(opt.id, label);
+        radioEls.push(radio);
+      }
+
+      card.appendChild(fieldset);
+
+      const errorHint = document.createElement('p');
+      errorHint.className = 'qp-error-hint';
+      errorHint.hidden = true;
+      card.appendChild(errorHint);
+
+      const actions = document.createElement('div');
+      actions.className = 'qp-actions';
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'submit';
+      submitBtn.className = 'btn btn-primary btn-sm';
+      submitBtn.textContent = 'Check answer';
+
+      actions.appendChild(submitBtn);
+      card.appendChild(actions);
+
+      const feedbackSlot = document.createElement('div');
+      feedbackSlot.hidden = true;
+      card.appendChild(feedbackSlot);
+
+      let submitted = false;
+
+      card.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (submitted) return;
+        const chosen = radioEls.find((r) => r.checked)?.value as PracticeQuestion['correctOptionId'] | undefined;
+        if (!chosen) {
+          errorHint.hidden = false;
+          errorHint.textContent = 'Select an option above before checking your answer.';
+          radioEls[0]?.focus();
+          return;
+        }
+
+        submitted = true;
+        errorHint.hidden = true;
+        const isCorrect = chosen === q.correctOptionId;
+
+        if (isCorrect) {
+          passedIds.add(q.id);
+          missedIds.delete(q.id);
+        } else {
+          missedIds.add(q.id);
+        }
+
+        // Persist in browser storage under practice-review key (distinct from lesson completion)
+        const prevState = loadPracticeState();
+        const { state: nextState, record } = recordPracticeAnswer(prevState, q.id, isCorrect);
+        savePracticeState(nextState);
+
+        radioEls.forEach((r) => {
+          r.disabled = true;
+        });
+
+        optionEls.get(q.correctOptionId)?.setAttribute('data-opt-state', 'correct');
+        if (!isCorrect) {
+          optionEls.get(chosen)?.setAttribute('data-opt-state', 'incorrect');
+        }
+
+        const correctOption = q.options.find((o) => o.id === q.correctOptionId);
+
+        // Build non-color-only feedback directly under the answer
+        feedbackSlot.innerHTML = '';
+        feedbackSlot.hidden = false;
+        const fb = document.createElement('div');
+        fb.className = 'qp-feedback';
+        fb.setAttribute('data-result', isCorrect ? 'correct' : 'missed');
+
+        const statusP = document.createElement('p');
+        statusP.className = 'qp-feedback-status';
+        statusP.textContent = isCorrect
+          ? `✓ Correct (${q.correctOptionId.toUpperCase()})`
+          : `✕ Not quite — Correct answer is ${q.correctOptionId.toUpperCase()}: ${correctOption?.label ?? ''}`;
+
+        const explainP = document.createElement('p');
+        explainP.className = 'qp-feedback-explain';
+        explainP.textContent = q.explanation;
+
+        fb.append(statusP, explainP);
+
+        if (q.expectedValue) {
+          const expBox = document.createElement('div');
+          expBox.className = 'qp-expected-box';
+          const expLbl = document.createElement('span');
+          expLbl.textContent = `${q.expectedLabel || 'Expected'}:`;
+          const expCode = document.createElement('code');
+          expCode.textContent = q.expectedValue;
+          expBox.append(expLbl, expCode);
+          fb.appendChild(expBox);
+        }
+
+        const foot = document.createElement('div');
+        foot.className = 'qp-feedback-foot';
+
+        const secLink = document.createElement('a');
+        secLink.href = q.sectionUrl;
+        secLink.className = 'text-link';
+        secLink.textContent = `Review lesson section: ${q.sectionLabel} ↑`;
+
+        const schedNote = document.createElement('span');
+        const nextWhen = formatRelativeReviewDay(toLocalDayKey(), record.nextReviewDay);
+        schedNote.textContent = isCorrect
+          ? `Next Daily Review: ${nextWhen}`
+          : `Revisit in Daily Review: ${nextWhen}`;
+
+        foot.append(secLink, schedNote);
+        fb.appendChild(foot);
+        feedbackSlot.appendChild(fb);
+
+        // Update actions: clear single primary action + optional retry when missed
+        actions.innerHTML = '';
+
+        if (!isCorrect) {
+          const retryNowBtn = document.createElement('button');
+          retryNowBtn.type = 'button';
+          retryNowBtn.className = 'btn btn-sm';
+          retryNowBtn.textContent = 'Retry this question';
+          retryNowBtn.addEventListener('click', () => {
+            renderQuestion();
+          });
+          actions.appendChild(retryNowBtn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn btn-primary btn-sm';
+        nextBtn.textContent =
+          currentIdx + 1 < activeQuestions.length ? 'Next question →' : 'See practice summary →';
+        nextBtn.addEventListener('click', () => {
+          currentIdx += 1;
+          renderQuestion();
+        });
+        actions.appendChild(nextBtn);
+        nextBtn.focus();
+      });
+
+      stage.appendChild(card);
+    }
+
+    function renderSummary() {
+      if (!stage) return;
+      stage.innerHTML = '';
+
+      const box = document.createElement('div');
+      box.className = 'qp-summary';
+
+      const total = allLessonQuestions.length;
+      const correctCount = passedIds.size;
+      const missedList = allLessonQuestions.filter((q) => missedIds.has(q.id));
+
+      const h = document.createElement('h3');
+      h.textContent =
+        missedList.length === 0
+          ? `✓ Quick Practice complete — ${correctCount} of ${total} correct`
+          : `Quick Practice complete — ${correctCount} of ${total} correct (${missedList.length} to retry)`;
+
+      const p = document.createElement('p');
+      p.textContent =
+        missedList.length === 0
+          ? 'Your answers are saved locally for spaced Daily Review (1, 3, and 7 day intervals). You can move on to the next lesson anytime.'
+          : 'Missed questions are queued for tomorrow in Daily Review, or you can retry them right now while the explanation is fresh.';
+
+      const actions = document.createElement('div');
+      actions.className = 'qp-actions';
+
+      if (missedList.length > 0) {
+        const retryMissedBtn = document.createElement('button');
+        retryMissedBtn.type = 'button';
+        retryMissedBtn.className = 'btn btn-primary btn-sm';
+        retryMissedBtn.textContent = `Retry missed (${missedList.length})`;
+        retryMissedBtn.addEventListener('click', () => {
+          activeQuestions = [...missedList];
+          currentIdx = 0;
+          isRetryPass = true;
+          renderQuestion();
+        });
+        actions.appendChild(retryMissedBtn);
+      }
+
+      const reviewLink = document.createElement('a');
+      reviewLink.href = '/learn/review';
+      reviewLink.className = missedList.length === 0 ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      reviewLink.textContent = 'Open Daily Review →';
+      actions.appendChild(reviewLink);
+
+      const restartBtn = document.createElement('button');
+      restartBtn.type = 'button';
+      restartBtn.className = 'btn btn-sm';
+      restartBtn.textContent = 'Practice all 3 again';
+      restartBtn.addEventListener('click', () => {
+        activeQuestions = [...allLessonQuestions];
+        currentIdx = 0;
+        isRetryPass = false;
+        missedIds.clear();
+        passedIds.clear();
+        renderQuestion();
+      });
+      actions.appendChild(restartBtn);
+
+      box.append(h, p, actions);
+      stage.appendChild(box);
+    }
+
+    renderQuestion();
+  }
+</script>

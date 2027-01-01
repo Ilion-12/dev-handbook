@@ -70,15 +70,28 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
       </div>
     </div>
 
-    <div class="card" id="dash-continue-card" style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-      <div>
-        <span class="badge badge-now" style="margin-bottom: 0.35rem;">Continue Learning</span>
-        <h3 id="dash-continue-title" style="margin: 0.15rem 0 0.2rem; font-size: 1.05rem;">Start your first lesson</h3>
-        <p id="dash-continue-meta" style="margin: 0; font-size: 0.86rem; color: var(--ink-secondary);">
-          Open any lesson or project and Dev Handbook will track your next step automatically.
-        </p>
+    <div class="grid-2" style="margin-top: 1rem;">
+      <div class="card" id="dash-continue-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span class="badge badge-now" style="margin-bottom: 0.35rem;">Continue Learning</span>
+          <h3 id="dash-continue-title" style="margin: 0.15rem 0 0.2rem; font-size: 1.05rem;">Start your first lesson</h3>
+          <p id="dash-continue-meta" style="margin: 0; font-size: 0.86rem; color: var(--ink-secondary);">
+            Open any lesson or project and Dev Handbook will track your next step automatically.
+          </p>
+        </div>
+        <a id="dash-continue-link" href="/start-here" class="btn btn-primary btn-sm">Resume →</a>
       </div>
-      <a id="dash-continue-link" href="/start-here" class="btn btn-primary btn-sm">Resume →</a>
+
+      <div class="card" id="dash-review-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span class="badge badge-next" id="dash-review-badge" style="margin-bottom: 0.35rem;">Daily Review</span>
+          <h3 id="dash-review-title" style="margin: 0.15rem 0 0.2rem; font-size: 1.05rem;">Spaced Quick Practice</h3>
+          <p id="dash-review-meta" style="margin: 0; font-size: 0.86rem; color: var(--ink-secondary);">
+            Practice Python, JavaScript, or Git to unlock up to 5 due review questions each day.
+          </p>
+        </div>
+        <a id="dash-review-link" href="/learn/review" class="btn btn-primary btn-sm">Open Daily Review →</a>
+      </div>
     </div>
   </section>
 
@@ -337,6 +350,7 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
       buildRecommendedRoadmap,
     } from '../../lib/recommendations';
     import { getLabById } from '../../data/debugging-labs';
+    import { buildDailyReviewStatus, loadPracticeState } from '../../lib/practice-review';
     import type { SkillLevel } from '../../lib/database.types';
 
     const LOCAL_PATH_KEY = 'dev-handbook:local-roadmap:v1';
@@ -690,9 +704,44 @@ import { AVAILABLE_GOALS, AVAILABLE_TECHNOLOGIES, CATALOG_LESSONS } from '../../
       }
     }
 
+    function renderDailyReviewCard() {
+      const reviewStatus = buildDailyReviewStatus(loadPracticeState());
+      const badge = document.getElementById('dash-review-badge');
+      const title = document.getElementById('dash-review-title');
+      const meta = document.getElementById('dash-review-meta');
+      const link = document.getElementById('dash-review-link') as HTMLAnchorElement | null;
+      if (!badge || !title || !meta || !link) return;
+
+      if (reviewStatus.totalDueCount > 0) {
+        badge.className = 'badge badge-now';
+        badge.textContent = `${reviewStatus.totalDueCount} due today`;
+        title.textContent =
+          reviewStatus.missedDueCount > 0
+            ? `${reviewStatus.dueQueue.length} questions ready (${reviewStatus.missedDueCount} missed first)`
+            : `${reviewStatus.dueQueue.length} spaced review questions ready`;
+        meta.textContent = `${reviewStatus.practicedCount} of ${reviewStatus.totalQuestions} practiced · Saved locally in this browser.`;
+        link.textContent = 'Start Daily Review →';
+      } else if (reviewStatus.practicedCount > 0) {
+        badge.className = 'badge badge-meta';
+        badge.textContent = 'Caught up today';
+        title.textContent = reviewStatus.nextReviewLabel
+          ? `Next review: ${reviewStatus.nextReviewLabel}`
+          : 'All practiced questions reviewed';
+        meta.textContent = `${reviewStatus.practicedCount} of ${reviewStatus.totalQuestions} questions in your schedule.`;
+        link.textContent = 'View schedule →';
+      } else {
+        badge.className = 'badge badge-next';
+        badge.textContent = 'Daily Review';
+        title.textContent = 'Spaced Quick Practice';
+        meta.textContent = 'Try 3 short questions at the end of Python, JavaScript, or Git to build your queue.';
+        link.textContent = 'Open Daily Review →';
+      }
+    }
+
     function renderAllLocal() {
       const state = browserAdapter.load();
       renderOverviewAndRoadmap(state);
+      renderDailyReviewCard();
       renderLibrary(state);
       const localActivities = state.recentlyViewed.map((item) => ({
         title: item.title,

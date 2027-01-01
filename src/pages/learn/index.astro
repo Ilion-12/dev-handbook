@@ -34,6 +34,7 @@ const allTrackedIds = [
     </p>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
       <a class="btn btn-primary btn-sm" href="/start-here">New to coding? Start Here →</a>
+      <a class="btn btn-sm" href="/learn/review" id="learn-daily-review-btn">Daily Review</a>
       <a class="btn btn-sm" href="/learn/visual-guides">Visual Architecture Diagrams (12)</a>
       <a class="btn btn-sm" href="/projects">Build Projects</a>
     </div>
@@ -113,4 +114,16 @@ const allTrackedIds = [
       ))
     }
   </div>
+
+  <script>
+    import { buildDailyReviewStatus, loadPracticeState } from '../../lib/practice-review';
+
+    const btn = document.getElementById('learn-daily-review-btn');
+    if (btn) {
+      const status = buildDailyReviewStatus(loadPracticeState());
+      if (status.totalDueCount > 0) {
+        btn.textContent = `Daily Review (${status.totalDueCount} due)`;
+      }
+    }
+  </script>
 </HandbookLayout>

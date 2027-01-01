@@ -9,6 +9,8 @@ import PythonTraceVisual from '../../components/visuals/PythonTraceVisual.astro'
 import GitBranchVisual from '../../components/visuals/GitBranchVisual.astro';
 import HttpFetchVisual from '../../components/visuals/HttpFetchVisual.astro';
 import ShellSwitchBar from '../../components/ShellSwitchBar.astro';
+import QuickPractice from '../../components/QuickPractice.astro';
+import { getPracticeQuestionsForLesson } from '../../lib/practice-review';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('startHere');
@@ -29,10 +31,12 @@ const extraTopHeadings =
     : [];
 
 const hasShellSwitch = ['setup-and-terminal', 'git-and-github', 'ship-a-project'].includes(entry.id);
+const practiceQuestions = getPracticeQuestionsForLesson(entry.id);
 
 const tocHeadings = [
   ...extraTopHeadings,
   ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(practiceQuestions.length > 0 ? [{ slug: 'quick-practice', text: 'Quick Practice' }] : []),
 ];
 ---
 
@@ -97,6 +101,16 @@ const tocHeadings = [
       {hasShellSwitch && <ShellSwitchBar />}
 
       <Content />
+
+      {
+        practiceQuestions.length > 0 && (
+          <QuickPractice
+            lessonSlug={entry.id}
+            lessonTitle={entry.data.title}
+            questions={practiceQuestions}
+          />
+        )
+      }
 
       <CompletionFooter
         lessonId={lessonId}
