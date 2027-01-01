@@ -238,7 +238,7 @@ test('Prompt Coach produces distinct, tailored rewrites for school attendance, T
     'What improved must explain why the 390 px check was added'
   );
 
-  // 3. Python debugging with typo & inline code preserved
+  // 3. Python debugging with typo & inline code preserved (and decimal expected output like 85.5)
   const pyDebug = coachPrompt(
     'my pyhton script `summary.py` throws `KeyError: "amount"` when parsing `expenses.csv` expected total 1500 but crashes on row 2',
     'debug',
@@ -249,6 +249,14 @@ test('Prompt Coach produces distinct, tailored rewrites for school attendance, T
   assert.ok(pyDebug.improvedPrompt.includes('`summary.py`'));
   assert.ok(pyDebug.improvedPrompt.includes('`KeyError: "amount"`'));
   assert.ok(pyDebug.improvedPrompt.includes('`expenses.csv`'));
+
+  const pyFloat = coachPrompt(
+    'fix my pyhton script `grades.py`, it prints None instead of 85.5 when calling calc_avg([80, 91])',
+    'auto',
+    { spellChecker: realSpellChecker }
+  );
+  assert.ok(pyFloat.improvedPrompt.includes('`85.5`'), 'Expected decimal output 85.5 must be preserved intact');
+  assert.ok(pyFloat.improvedPrompt.includes('calc_avg([80, 91])'));
 
   // Distinct rewrites across the three tasks
   assert.notEqual(school.improvedPrompt, mobile.improvedPrompt);

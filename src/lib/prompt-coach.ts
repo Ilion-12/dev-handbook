@@ -317,10 +317,11 @@ function inspectSlots(corrected: string): ExtractedSlots {
   const conflicts = detectConflictingConstraints(corrected);
 
   // Extract observed vs expected ("prints None instead of 85.5", "returns [] instead of ...")
+  // Preserve decimal numbers like 85.5 while stopping before clauses like "when calling ..."
   let observedOutput: string | null = null;
   let expectedOutput: string | null = null;
   const insteadMatch = corrected.match(
-    /\b(?:prints?|returns?|outputs?|shows?|gives?)\s+([^\n,.;]{1,45}?)\s+instead\s+of\s+([^\n,.;]{1,45})/i
+    /\b(?:prints?|returns?|outputs?|shows?|gives?)\s+([^\n,;]{1,45}?)\s+instead\s+of\s+([^\n,;]{1,45}?)(?=\s+(?:when|if|because|while|for|but)\b|\.(?:\s|$)|[!?\n,;]|$)/i
   );
   if (insteadMatch) {
     observedOutput = insteadMatch[1].trim();
