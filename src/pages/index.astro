@@ -9,6 +9,11 @@ const reference = (await getCollection('reference'))
   .filter((r) => r.id !== 'curriculum-notes')
   .sort((a, b) => a.data.order - b.data.order);
 
+const featuredFreeToolIds = ['vercel-hobby', 'supabase-free', 'open-meteo', 'github-student-pack', 'pglite'];
+const featuredFreeTools = featuredFreeToolIds
+  .map((id) => FREE_TOOLS.find((t) => t.id === id))
+  .filter((t): t is (typeof FREE_TOOLS)[number] => Boolean(t));
+
 const topErrors = [
   {
     slug: 'command-not-found',
@@ -108,34 +113,68 @@ const toolboxQuickLinks = [
 
 <HandbookLayout
   title="Dev Handbook"
-  description="Learn. Build. Debug. Ship. A developer curriculum, troubleshooting knowledge base, prompt coach, interactive toolbox, and verified free tools directory."
+  description="Learn. Build. Debug. Ship. An editorial developer handbook with interactive error diagnosis, structured lessons, project checklists, a local prompt coach, and verified free tools."
   section="home"
 >
+  <!-- Balanced Editorial Hero: Headline & actions on left, live Paste Your Error preview on right -->
   <section class="home-hero">
-    <h1>Learn. Build. Debug. Ship.</h1>
-    <p class="lead">
-      A practical developer handbook from first terminal command to production — structured lessons,
-      searchable error fixes, project checklists, and private browser tools.
-    </p>
+    <div class="hero-copy">
+      <h1>Learn. Build. Debug. Ship.</h1>
+      <p class="lead">
+        An editorial developer handbook from first terminal command to production — structured lessons,
+        instant error triage, guided projects, and private browser tools.
+      </p>
 
-    <form id="home-hero-search" class="hero-search-bar" role="search">
-      <label for="home-search-input" class="skip-link">Search commands, errors, lessons, projects, and tools</label>
-      <input
-        id="home-search-input"
-        type="search"
-        placeholder="Search errors, commands, or lessons..."
-      />
-      <button type="submit" class="btn btn-primary">Search</button>
-    </form>
+      <div class="hero-primary-actions">
+        <a href="/start-here" class="btn btn-primary">Start Learning →</a>
+        <a href="/stuck#paste-error" class="btn">Paste Your Error</a>
+        <a href="/ai/prompt-coach" class="btn">Prompt Coach</a>
+      </div>
 
-    <nav class="quick-paths" aria-label="Primary handbook destinations">
-      <a href="/start-here">Start Here</a>
-      <a href="/ai/prompt-coach">Prompt Coach</a>
-      <a href="/stuck#paste-error">Paste Your Error</a>
-      <a href="/projects">Projects</a>
-      <a href="/tools">Dev Toolbox</a>
-      <a href="/free-tools">Free Tools</a>
-    </nav>
+      <form id="home-hero-search" class="hero-search-bar" role="search">
+        <label for="home-search-input" class="skip-link">Search commands, errors, lessons, projects, and tools</label>
+        <input
+          id="home-search-input"
+          type="search"
+          placeholder="Search errors, commands, or lessons..."
+        />
+        <button type="submit" class="btn btn-sm">Search</button>
+      </form>
+
+      <nav class="quick-paths" aria-label="Secondary handbook destinations">
+        <a href="/projects">Projects</a>
+        <a href="/free-tools">Free Tools</a>
+        <a href="/tools">Dev Toolbox</a>
+        <a href="/reference">Reference Docs</a>
+      </nav>
+    </div>
+
+    <aside class="hero-preview" aria-label="Preview of Paste Your Error tool">
+      <div class="hero-preview-bar">
+        <span class="hero-preview-title">Paste Your Error · Live Example</span>
+        <span class="hero-preview-tag">Local triage</span>
+      </div>
+
+      <div class="hero-terminal" role="img" aria-label="Terminal showing Python is not recognized error">
+        <div class="hero-term-line"><span class="term-prompt">PS C:\dev\app&gt;</span> python app.py</div>
+        <div class="hero-term-err">python : The term 'python' is not recognized as the name of a cmdlet or operable program.</div>
+      </div>
+
+      <div class="hero-diagnosis">
+        <div class="hero-diag-row">
+          <span class="hero-diag-label">What it means</span>
+          <p>Your shell cannot find <code>python</code> on its <code>PATH</code> yet.</p>
+        </div>
+        <div class="hero-diag-row">
+          <span class="hero-diag-label">First check</span>
+          <div class="hero-diag-cmd"><code>where.exe python</code> <span>(Windows)</span> · <code>which python3</code> <span>(macOS/Linux)</span></div>
+        </div>
+      </div>
+
+      <div class="hero-preview-foot">
+        <a href="/stuck#paste-error" class="text-link">Diagnose your own terminal or browser error →</a>
+      </div>
+    </aside>
   </section>
 
   <!-- Compact Progress Bar (expands personal history only when user has activity) -->
@@ -170,47 +209,47 @@ const toolboxQuickLinks = [
     </div>
   </section>
 
-  <!-- Interactive Learning Roadmap -->
+  <!-- Ordered Learning Roadmap -->
   <section id="roadmap" class="home-section">
     <div class="section-head">
-      <h2>Learning Roadmap</h2>
+      <div>
+        <h2>Learning Roadmap</h2>
+        <p class="section-sub">Follow one ordered path from terminal setup to shipping your first deployed project.</p>
+      </div>
       <div class="section-head-links">
         <a class="text-link" href="/learn">7-track curriculum →</a>
         <a class="text-link" href="/learn/visual-guides">Architecture diagrams →</a>
       </div>
     </div>
 
-    <ol class="row-list" style="list-style: none; padding: 0; margin: 0;">
+    <ol class="roadmap-list">
       {
         roadmapRows.map((row) => (
-          <li class="row-item" data-lesson-card={row.id}>
-            <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; min-width: 0; flex: 1;">
-              <span style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: var(--accent); min-width: 1.7rem; font-variant-numeric: tabular-nums;">
-                {row.step}
-              </span>
+          <li class="roadmap-row" data-lesson-card={row.id}>
+            <span class="roadmap-num">{row.step}</span>
+            <div class="roadmap-main">
               {row.href ? (
-                <a href={row.href} style="font-weight: 600; color: var(--ink); text-decoration: none;">
+                <a href={row.href} class="roadmap-link">
                   {row.title}
                 </a>
               ) : (
-                <span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.55rem;">
-                  <strong style="color: var(--ink); font-weight: 600;">{row.title}:</strong>
+                <span class="roadmap-alt-group">
+                  <strong class="roadmap-alt-title">{row.title}:</strong>
                   {row.alternatives?.map((alt, i) => (
                     <>
                       <a href={alt.href} data-lesson-card={alt.id} class="text-link">
                         {alt.label}
                       </a>
-                      {i === 0 && <span style="color: var(--ink-muted); font-size: 0.88rem;">or</span>}
+                      {i === 0 && <span class="roadmap-or">or</span>}
                     </>
                   ))}
                 </span>
               )}
             </div>
-
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+            <div class="roadmap-meta">
               <span class="lesson-done-pill">✓ Done</span>
               <span class={stageBadgeClass(row.stage)}>{row.stage}</span>
-              <span style="font-size: 0.82rem; color: var(--ink-muted); min-width: 4rem; text-align: right; font-variant-numeric: tabular-nums;">{row.duration}</span>
+              <span class="roadmap-duration">{row.duration}</span>
             </div>
           </li>
         ))
@@ -218,105 +257,184 @@ const toolboxQuickLinks = [
     </ol>
   </section>
 
-  <!-- Popular Troubleshooting Guides + Debugging Lab -->
-  <section id="troubleshooting" class="home-section home-triage">
-    <div class="triage-main">
-      <div class="section-head">
-        <h2>Common Errors</h2>
-        <div class="section-head-links">
-          <a class="text-link" href="/stuck#paste-error">Paste your error →</a>
-          <a class="text-link" href="/stuck">All guides →</a>
+  <!-- Contrasting Surface Band: Common Errors + Real Debugging Lab Visual Preview -->
+  <section id="troubleshooting" class="home-band">
+    <div class="home-triage">
+      <div class="triage-main">
+        <div class="section-head">
+          <div>
+            <h2>Common Errors</h2>
+            <p class="section-sub">Searchable guides written in the exact words beginners see on screen.</p>
+          </div>
+          <div class="section-head-links">
+            <a class="text-link" href="/stuck#paste-error">Paste your error →</a>
+            <a class="text-link" href="/stuck">All guides →</a>
+          </div>
         </div>
+
+        <ul class="error-rows">
+          {
+            topErrors.map((err) => (
+              <li>
+                <a href={`/stuck/${err.slug}`}>
+                  <strong>{err.label}</strong>
+                  <span>{err.hint}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
 
-      <ul class="error-rows">
-        {
-          topErrors.map((err) => (
-            <li>
-              <a href={`/stuck/${err.slug}`}>
-                <strong>{err.label}</strong>
-                <span>{err.hint}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+      <aside id="debugging-lab" class="lab-preview-card" aria-labelledby="lab-heading">
+        <div class="lab-preview-top">
+          <span class="lab-meta">Interactive Debugging Lab · 3 Scenarios</span>
+          <span class="badge badge-meta">10 min</span>
+        </div>
 
-    <aside id="debugging-lab" class="lab-panel" aria-labelledby="lab-heading">
-      <span class="lab-meta">Interactive Debugging Lab · 10 min</span>
-      <h2 id="lab-heading" style="margin: 0.25rem 0 0.45rem; font-size: 1.32rem;">
-        Why is this task list blank?
-      </h2>
-      <p style="margin: 0 0 1rem; color: var(--ink-secondary); font-size: 0.92rem;">
-        Inspect a simulated Console, Network JSON payload, and <code>app.js</code> to separate a red-herring
-        404 from the real <code>TypeError</code>, then verify the fix.
-      </p>
-      <a class="btn btn-primary" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
-    </aside>
+        <h2 id="lab-heading" class="lab-title">Why is this task list blank?</h2>
+        <p class="lab-desc">
+          Inspect real clues in a simulated DevTools Console and Network panel, rule out a red-herring 404, and verify your fix live.
+        </p>
+
+        <div class="mini-devtools" role="img" aria-label="Mini DevTools preview showing a TypeError in app.js and a 200 OK JSON response">
+          <div class="mini-dt-tabs">
+            <span class="mini-dt-tab active">Console (1 error)</span>
+            <span class="mini-dt-tab">Network (/api/tasks 200)</span>
+          </div>
+          <div class="mini-dt-body">
+            <div class="mini-dt-err">✕ TypeError: Cannot read properties of undefined (reading 'map')</div>
+            <div class="mini-dt-sub">at renderTasks (app.js:18) · Response payload key is <code>items</code>, not <code>tasks</code></div>
+          </div>
+        </div>
+
+        <div class="lab-actions">
+          <a class="btn btn-primary btn-sm" href="/stuck/debugging-lab">Start the 10-minute lab →</a>
+          <a class="text-link" href="/stuck/debugging-lab?lab=sql-left-join-dropped-rows" style="font-size: 0.85rem;">Or try SQL Lab</a>
+        </div>
+      </aside>
+    </div>
   </section>
 
-  <!-- Featured Projects -->
+  <!-- Featured Projects with Concrete Output Preview -->
   <section id="featured-projects" class="home-section">
     <div class="section-head">
-      <h2>Featured Projects</h2>
+      <div>
+        <h2>Featured Projects</h2>
+        <p class="section-sub">Build real portfolio projects with milestones, sample outputs, and a README generator.</p>
+      </div>
       <a class="text-link" href="/projects" style="font-size: 0.88rem;">All {projects.length} project blueprints →</a>
     </div>
 
-    <div class="grid-3">
+    <div class="projects-showcase">
       {
-        projects.slice(0, 3).map((project) => (
-          <a class="card card-link" href={`/projects/${project.id}`} data-lesson-card={`projects/${project.id}`}>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--ink-muted);">
+        projects.slice(0, 3).map((project, idx) => (
+          <article class={idx === 0 ? 'project-feature-card is-pilot' : 'project-feature-card'} data-lesson-card={`projects/${project.id}`}>
+            <div class="project-card-top">
               <span class={project.data.level === 'Beginner' ? 'badge badge-now' : project.data.level === 'Intermediate' ? 'badge badge-next' : 'badge badge-later'}>
                 {project.data.level}
               </span>
-              <span>{project.data.duration}</span>
+              <span class="project-duration">{project.data.duration}</span>
+              {idx === 0 && <span class="badge badge-meta">Builder Companion</span>}
               <span class="lesson-done-pill" style="margin-left: auto;">✓ Done</span>
             </div>
-            <h3>{project.data.title}</h3>
-            <p>{project.data.description}</p>
-            <span style="margin-top: auto; padding-top: 0.45rem; font-size: 0.82rem; color: var(--ink-muted);">
-              {project.data.stack}
-            </span>
+
+            <h3>
+              <a href={`/projects/${project.id}`}>{project.data.title}</a>
+            </h3>
+            <p class="project-desc">{project.data.description}</p>
+
+            {idx === 0 && (
+              <div class="project-mini-output" aria-label="Sample terminal output for Python Expense Summary">
+                <div>$ python expense_summary.py expenses.csv</div>
+                <div class="pmo-accent">Grand Total: $91.00 · Top Category: Food (39.0%)</div>
+              </div>
+            )}
+
+            <div class="project-card-foot">
+              <span class="project-stack">{project.data.stack}</span>
+              <a href={idx === 0 ? '/projects/expense-summary#builder-companion' : `/projects/${project.id}`} class="text-link">
+                {idx === 0 ? 'Open Checklist & README →' : 'Open Blueprint →'}
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Free Developer Tools: Readable Directory Rows (distinct from card grids) -->
+  <section id="free-tools-preview" class="home-section">
+    <div class="section-head">
+      <div>
+        <h2>Verified Free Developer Tools</h2>
+        <p class="section-sub">Real free allowances and main limitations — verified against official docs, with zero hype.</p>
+      </div>
+      <a class="text-link" href="/free-tools" style="font-size: 0.88rem;">Filter all {FREE_TOOLS.length} free tools →</a>
+    </div>
+
+    <div class="free-tools-rows" role="list">
+      {
+        featuredFreeTools.map((tool) => (
+          <a class="ft-row" href={`/free-tools#${tool.id}`} role="listitem">
+            <div class="ft-col-name">
+              <strong>{tool.name}</strong>
+              <span class="badge badge-meta">{tool.accessLabel}</span>
+            </div>
+            <div class="ft-col-free">
+              <span class="ft-label">Free:</span> {tool.whatsFree}
+            </div>
+            <div class="ft-col-limit">
+              <span class="ft-label">Main limit:</span> {tool.mainLimitation}
+            </div>
           </a>
         ))
       }
     </div>
   </section>
 
-  <!-- Interactive Developer Toolbox -->
-  <section id="toolbox" class="home-section">
-    <div class="section-head">
-      <h2>Developer Toolbox</h2>
-      <a class="text-link" href="/tools" style="font-size: 0.88rem;">All 15 browser utilities →</a>
-    </div>
-    <p style="color: var(--ink-secondary); margin: -0.25rem 0 0.85rem; font-size: 0.92rem;">
-      Private browser-only utilities — your JSON, JWTs, and SQL never leave your device.
-    </p>
+  <!-- Closing Band: Prompt Coach, Reference Docs & Browser Toolbox -->
+  <section id="recent-docs" class="home-band">
+    <div class="closing-grid">
+      <div class="closing-col">
+        <h2>Prompt Coach &amp; AI Path</h2>
+        <p class="closing-lead">
+          Turn a vague prompt into a clear, copy-ready brief alongside what was unclear and why it improved — 100% locally.
+        </p>
+        <div class="prompt-mini-preview">
+          <div class="pmp-before"><span>Original:</span> "create a ecommerce website about arts"</div>
+          <div class="pmp-after"><span>Rewrite:</span> Scoped v1 art store (gallery, details, cart, mock checkout) + stack flexibility.</div>
+        </div>
+        <div class="closing-links">
+          <a class="btn btn-primary btn-sm" href="/ai/prompt-coach">Open Prompt Coach →</a>
+          <a class="text-link" href="/ai#ai-learning-path">6 AI lessons</a>
+        </div>
+      </div>
 
-    <ul class="toolbox-directory">
-      {
-        toolboxQuickLinks.map((tool) => (
-          <li>
-            <a href={`/tools#${tool.id}`}>
-              <strong>{tool.name}</strong>
-              <span>{tool.desc}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+      <div class="closing-col">
+        <h2>Developer Toolbox</h2>
+        <p class="closing-lead">15 fast browser utilities — your JSON, JWTs, and SQL stay on your device.</p>
+        <ul class="compact-dir">
+          {
+            toolboxQuickLinks.map((tool) => (
+              <li>
+                <a href={`/tools#${tool.id}`}>
+                  <strong>{tool.name}</strong>
+                  <span>{tool.desc}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="text-link" href="/tools" style="font-size: 0.86rem;">Open all 15 utilities →</a>
+      </div>
 
-  <!-- Docs, Free Tools & AI -->
-  <section id="recent-docs" class="home-section">
-    <div class="grid-3 editorial-columns">
-      <div class="editorial-col">
-        <h2>Reference Docs</h2>
+      <div class="closing-col">
+        <h2>Reference Cheatsheets</h2>
+        <p class="closing-lead">Copyable commands and checklists you can reach in two seconds while coding.</p>
         <ul class="compact-links">
           {
-            reference.slice(0, 5).map((doc) => (
+            reference.slice(0, 6).map((doc) => (
               <li>
                 <a href={`/reference/${doc.id}`}>{doc.data.title || extractMarkdownTitle(doc.body, doc.id)}</a>
               </li>
@@ -325,82 +443,172 @@ const toolboxQuickLinks = [
         </ul>
         <a class="text-link" href="/reference" style="font-size: 0.86rem;">All {reference.length} reference guides →</a>
       </div>
-
-      <div class="editorial-col">
-        <h2>Verified Free Tools</h2>
-        <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0.7rem;">
-          Filter {FREE_TOOLS.length}+ free tiers, open-source tools, no-key public APIs, and student packs with verification dates.
-        </p>
-        <ul class="compact-links">
-          <li><a href="/free-tools?noApiKey=1">No-API-Key Public APIs</a></li>
-          <li><a href="/free-tools?noPayment=1">No Credit Card Required</a></li>
-          <li><a href="/free-tools?student=1">Student Packs &amp; Claim Guide</a></li>
-        </ul>
-        <a class="text-link" href="/free-tools" style="font-size: 0.86rem;">Open Free Tools Directory →</a>
-      </div>
-
-      <div class="editorial-col">
-        <h2>AI for Developers</h2>
-        <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0.7rem;">
-          Rewrite rough prompts locally, ask for debugging hints before full answers, and inspect diffs before trusting AI edits.
-        </p>
-        <ul class="compact-links">
-          <li><a href="/ai/prompt-coach">Prompt Coach (Local Improver)</a></li>
-          <li><a href="/ai#ai-learning-path">6 Prompting &amp; AI Engineering Lessons</a></li>
-          <li><a href="/ai">Prompt Library &amp; Model Directory</a></li>
-        </ul>
-      </div>
     </div>
   </section>
 
   <style>
+    /* Balanced 2-column Editorial Hero */
     .home-hero {
-      padding: 0.6rem 0 1.4rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 2.25rem;
+      align-items: center;
+      padding: 0.75rem 0 1.75rem;
     }
-    .home-hero h1 {
-      font-size: clamp(2.25rem, 5vw, 3.35rem);
+    .hero-copy h1 {
+      font-size: clamp(2.25rem, 4.6vw, 3.35rem);
       letter-spacing: -0.03em;
-      margin: 0 0 0.55rem;
+      line-height: 1.08;
+      margin: 0 0 0.7rem;
     }
-    .home-hero .lead {
+    .hero-copy .lead {
       margin-bottom: 1.25rem;
-      max-width: 58ch;
+      max-width: 50ch;
+      font-size: 1.03rem;
+    }
+    .hero-primary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
     }
     .hero-search-bar {
       display: flex;
-      gap: 0.5rem;
-      max-width: 40rem;
-      margin-bottom: 1rem;
+      gap: 0.45rem;
+      max-width: 31rem;
+      margin-bottom: 0.9rem;
     }
     .hero-search-bar input {
       flex: 1;
       min-width: 0;
-      padding: 0.72rem 0.95rem;
-      font-size: 0.96rem;
+      padding: 0.58rem 0.85rem;
+      font-size: 0.91rem;
     }
     .quick-paths {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem 1.15rem;
-      font-size: 0.9rem;
+      gap: 0.35rem 1.05rem;
+      font-size: 0.87rem;
     }
     .quick-paths a {
       color: var(--ink-secondary);
       text-decoration: none;
       font-weight: 600;
-      padding: 0.15rem 0;
     }
     .quick-paths a:hover {
       color: var(--accent);
       text-decoration: underline;
     }
+
+    /* Hero Feature Preview (Paste Your Error) */
+    .hero-preview {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .hero-preview-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+    .hero-preview-title {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .hero-preview-tag {
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.14rem 0.48rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .hero-terminal {
+      background: var(--bg-code);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      padding: 0.78rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e6edf3;
+      overflow-wrap: anywhere;
+    }
+    .term-prompt {
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .hero-term-err {
+      margin-top: 0.3rem;
+      color: #fca5a5;
+    }
+    .hero-diagnosis {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.78rem 0.9rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .hero-diag-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+    .hero-diag-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .hero-diag-row p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink);
+    }
+    .hero-diag-cmd {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+    .hero-diag-cmd code {
+      font-family: var(--font-mono);
+      background: var(--bg-muted);
+      color: var(--ink);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+    .hero-preview-foot {
+      font-size: 0.86rem;
+      padding-top: 0.1rem;
+    }
+
+    @media (max-width: 920px) {
+      .home-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0.35rem 0 1.25rem;
+      }
+    }
+
+    /* Progress Strip */
     .progress-strip {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.95rem 1.15rem;
-      margin-top: 0.25rem;
+      padding: 0.9rem 1.1rem;
     }
     .progress-strip-top {
       display: flex;
@@ -408,28 +616,28 @@ const toolboxQuickLinks = [
       justify-content: space-between;
       align-items: baseline;
       gap: 0.35rem 1rem;
-      margin-bottom: 0.55rem;
+      margin-bottom: 0.5rem;
     }
     .progress-strip-title {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: 0.35rem 0.75rem;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
     }
     .progress-strip-note {
       font-size: 0.82rem;
       color: var(--ink-muted);
     }
     .progress-strip-cta {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
     .personal-activity-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
-      margin-top: 0.9rem;
-      padding-top: 0.85rem;
+      margin-top: 0.85rem;
+      padding-top: 0.8rem;
       border-top: 1px solid var(--border);
     }
     @media (max-width: 680px) {
@@ -440,32 +648,10 @@ const toolboxQuickLinks = [
     .personal-activity-heading {
       margin: 0 0 0.4rem;
       font-family: var(--font-sans);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--ink-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .home-section {
-      padding-top: 1.85rem;
-      margin-top: 1.85rem;
-      border-top: 1px solid var(--border);
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 0.45rem 0.85rem;
-      margin-bottom: 0.9rem;
-    }
-    .section-head h2 {
-      margin: 0;
-    }
-    .section-head-links {
-      display: flex;
-      gap: 0.9rem;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
+      letter-spacing: 0.05em;
     }
     .personal-list {
       list-style: none;
@@ -489,16 +675,134 @@ const toolboxQuickLinks = [
       color: var(--accent);
       text-decoration: underline;
     }
+
+    /* Section Rhythm & Alternating Editorial Bands */
+    .home-section {
+      padding-top: 2.15rem;
+      margin-top: 2.15rem;
+      border-top: 1px solid var(--border);
+    }
+    .home-band {
+      margin-top: 2.25rem;
+      padding: 1.65rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 640px) {
+      .home-band {
+        padding: 1.2rem 0.95rem;
+      }
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1.05rem;
+    }
+    .section-head h2 {
+      margin: 0;
+    }
+    .section-sub {
+      margin: 0.25rem 0 0;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+    .section-head-links {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    /* Ordered Roadmap List */
+    .roadmap-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.45rem 0.85rem;
+      padding: 0.82rem 0.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .roadmap-row:last-child {
+      border-bottom: none;
+    }
+    .roadmap-num {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .roadmap-link {
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .roadmap-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .roadmap-alt-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 0.5rem;
+    }
+    .roadmap-alt-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .roadmap-or {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+    .roadmap-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .roadmap-duration {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      min-width: 4.1rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 640px) {
+      .roadmap-row {
+        grid-template-columns: 1.9rem minmax(0, 1fr);
+      }
+      .roadmap-meta {
+        grid-column: 2;
+        margin-top: 0.15rem;
+      }
+      .roadmap-duration {
+        text-align: left;
+      }
+    }
+
+    /* Troubleshooting + Mini DevTools Lab Preview */
     .home-triage {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-      gap: 1.75rem;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 1.85rem;
       align-items: start;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .home-triage {
         grid-template-columns: minmax(0, 1fr);
-        gap: 1.35rem;
+        gap: 1.4rem;
       }
     }
     .error-rows {
@@ -514,7 +818,7 @@ const toolboxQuickLinks = [
       display: flex;
       flex-direction: column;
       gap: 0.12rem;
-      padding: 0.68rem 0.25rem;
+      padding: 0.7rem 0.2rem;
       text-decoration: none;
       color: var(--ink);
     }
@@ -526,66 +830,296 @@ const toolboxQuickLinks = [
       font-size: 0.85rem;
       color: var(--ink-secondary);
     }
-    .lab-panel {
+    .lab-preview-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 1.25rem 1.35rem;
+      padding: 1.15rem 1.2rem;
       box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
       min-width: 0;
     }
+    .lab-preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
     .lab-meta {
-      display: inline-block;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--amber);
     }
-    .toolbox-directory {
-      list-style: none;
-      padding: 0;
+    .lab-title {
+      margin: 0 !important;
+      font-size: 1.3rem;
+    }
+    .lab-desc {
       margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+    .mini-devtools {
+      background: var(--bg-code);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: #e6edf3;
+    }
+    .mini-dt-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.4rem 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--code-border);
+      color: #94a3b8;
+    }
+    .mini-dt-tab.active {
+      color: #fca5a5;
+      font-weight: 600;
+    }
+    .mini-dt-body {
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .mini-dt-err {
+      color: #fca5a5;
+      overflow-wrap: anywhere;
+    }
+    .mini-dt-sub {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      overflow-wrap: anywhere;
+    }
+    .mini-dt-sub code {
+      color: #5eead4;
+      background: transparent;
+      padding: 0;
+    }
+    .lab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Featured Projects Showcase */
+    .projects-showcase {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0 1.4rem;
-      border-top: 1px solid var(--border);
+      grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
     }
-    @media (max-width: 820px) {
-      .toolbox-directory {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 540px) {
-      .toolbox-directory {
+    @media (max-width: 900px) {
+      .projects-showcase {
         grid-template-columns: minmax(0, 1fr);
       }
     }
-    .toolbox-directory li {
-      border-bottom: 1px solid var(--border);
-    }
-    .toolbox-directory a {
+    .project-feature-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem;
       display: flex;
       flex-direction: column;
-      gap: 0.12rem;
-      padding: 0.72rem 0.15rem;
-      text-decoration: none;
-      color: var(--ink);
+      gap: 0.55rem;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
     }
-    .toolbox-directory a:hover strong {
+    .project-feature-card.is-pilot {
+      border-color: var(--border-strong);
+    }
+    .project-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .project-feature-card h3 {
+      margin: 0.1rem 0 0;
+      font-size: 1.04rem;
+    }
+    .project-feature-card h3 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .project-feature-card h3 a:hover {
       color: var(--accent);
       text-decoration: underline;
     }
-    .toolbox-directory strong {
-      font-size: 0.94rem;
-      font-weight: 600;
-    }
-    .toolbox-directory span {
-      font-size: 0.84rem;
+    .project-desc {
+      margin: 0;
+      font-size: 0.9rem;
       color: var(--ink-secondary);
     }
-    .editorial-col h2 {
-      margin: 0 0 0.65rem;
-      font-size: 1.42rem;
+    .project-mini-output {
+      background: var(--bg-code);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      overflow-wrap: anywhere;
+    }
+    .pmo-accent {
+      margin-top: 0.2rem;
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .project-card-foot {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem 0.8rem;
+      font-size: 0.83rem;
+    }
+    .project-stack {
+      color: var(--ink-muted);
+    }
+
+    /* Free Tools Readable Directory Rows */
+    .free-tools-rows {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .ft-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1.15fr);
+      gap: 0.45rem 1.25rem;
+      align-items: baseline;
+      padding: 0.8rem 0.25rem;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--ink);
+      transition: background 0.14s ease;
+    }
+    .ft-row:last-child {
+      border-bottom: none;
+    }
+    .ft-row:hover {
+      background: var(--bg-surface);
+      color: var(--ink);
+    }
+    .ft-row:hover .ft-col-name strong {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .ft-col-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .ft-col-free,
+    .ft-col-limit {
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+    .ft-label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    @media (max-width: 820px) {
+      .ft-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.3rem;
+      }
+    }
+
+    /* Closing Band */
+    .closing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: 1.75rem;
+    }
+    @media (max-width: 900px) {
+      .closing-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+    }
+    .closing-col h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.38rem;
+    }
+    .closing-lead {
+      margin: 0 0 0.85rem;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+    .prompt-mini-preview {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      margin-bottom: 0.85rem;
+    }
+    .pmp-before {
+      color: var(--ink-muted);
+    }
+    .pmp-before span,
+    .pmp-after span {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .pmp-after {
+      color: var(--ink-secondary);
+    }
+    .closing-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.87rem;
+    }
+    .compact-dir {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .compact-dir li {
+      border-bottom: 1px solid var(--border);
+    }
+    .compact-dir a {
+      display: flex;
+      flex-direction: column;
+      padding: 0.48rem 0;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .compact-dir a:hover strong {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .compact-dir strong {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .compact-dir span {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
     }
     .compact-links {
       list-style: none;
@@ -624,7 +1158,6 @@ const toolboxQuickLinks = [
         });
       }
 
-      // Only expand personal activity row when the visitor actually has recent items or bookmarks
       const activityPanel = document.getElementById('home-personal-activity');
       if (activityPanel && window.__devHandbookStore && typeof window.__devHandbookStore.readStore === 'function') {
         const s = window.__devHandbookStore.readStore();

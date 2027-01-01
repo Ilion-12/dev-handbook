@@ -111,8 +111,8 @@ test('Prompt Coach UI uses Improved prompt / Copy prompt / Edit / View original 
   assert.ok(coachPage.includes('Copy prompt'), 'Button must be renamed to Copy prompt');
   assert.equal(coachPage.includes('Suggested draft'), false, 'Old "Suggested draft" label must be removed');
   assert.equal(coachPage.includes('Copy suggested draft'), false, 'Old "Copy suggested draft" label must be removed');
-  assert.ok(coachPage.includes('What was unclear'), 'Missing "What was unclear" section');
-  assert.ok(coachPage.includes('What improved'), 'Missing "What improved" section');
+  assert.ok(coachPage.includes('What was unclear in the original'), 'Missing "What was unclear in the original" section');
+  assert.ok(coachPage.includes('What changed and why'), 'Missing "What changed and why" section');
   assert.ok(coachPage.includes('View original'), 'Missing "View original" disclosure');
   assert.ok(
     coachPage.includes('Remove passwords, API keys, and private data before pasting'),

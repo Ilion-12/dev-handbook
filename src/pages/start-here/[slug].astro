@@ -66,7 +66,10 @@ const tocHeadings = [
         showComplete={false}
       />
 
-      <p class="lesson-goal">{entry.data.goal}</p>
+      <div class="lesson-outcome">
+        <span class="lesson-outcome-label">What you'll be able to do</span>
+        <p class="lesson-goal">{entry.data.goal}</p>
+      </div>
 
       {
         entry.data.prerequisites.length === 0 ? (

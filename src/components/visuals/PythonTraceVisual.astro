@@ -8,35 +8,62 @@ const rows = [
 ];
 ---
 
-<section aria-labelledby="run-first-python">
-  <h2 id="run-first-python" style="margin-top: 0.4rem;">Run your first Python file</h2>
-  <p style="margin-bottom: 0.55rem;">
-    Save these 5 lines as <code>study_hours.py</code> and run <code>python study_hours.py</code> in your terminal:
+<section class="starter-example-block" aria-labelledby="run-first-python">
+  <h2 id="run-first-python" style="margin-top: 0.35rem;">Run your first Python file</h2>
+  <p style="margin-bottom: 0.7rem;">
+    Save these 5 lines as <code>study_hours.py</code> and run it in your terminal to see a loop add up a week of study sessions:
   </p>
-  <pre><code>{`daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]
+
+  <div class="code-output-pair">
+    <div class="code-file-bar">
+      <span class="code-file-name">study_hours.py</span>
+      <span class="code-file-lang">Python 3</span>
+    </div>
+    <pre class="paired-code-pre"><code>{`daily_hours = [1.5, 2.0, 0.5, 2.5, 1.5]
 total = 0.0
 for hours in daily_hours:
     total += hours
 print(f"Total study hours: {total:.1f}")`}</code></pre>
-  <p style="margin: -0.55rem 0 0.9rem; font-size: 0.9rem;">
-    <strong>Expected output:</strong> <code>Total study hours: 8.0</code>
-  </p>
+    <div class="expected-output-strip" aria-label="Expected terminal output">
+      <span class="eos-cmd">$ python study_hours.py</span>
+      <span class="eos-result">Total study hours: 8.0</span>
+    </div>
+  </div>
 </section>
 
 <figure class="teaching-visual" aria-labelledby="py-trace-title">
   <div class="teaching-visual-head">
-    <h2 id="py-trace-title" class="teaching-visual-title" style="border: none; padding: 0;">
-      Visual: Step-by-Step Loop Trace (<code>total += hours</code>)
-    </h2>
+    <div>
+      <span class="trace-eyebrow">Interactive Loop Trace</span>
+      <h2 id="py-trace-title" class="teaching-visual-title" style="border: none; padding: 0; margin: 0.1rem 0 0;">
+        Step through the loop pass by pass
+      </h2>
+    </div>
     <div class="visual-toggle-group">
       <button type="button" class="visual-toggle-btn" id="trace-prev-btn">← Prev</button>
-      <button type="button" class="visual-toggle-btn" id="trace-next-btn" aria-pressed="true">Next pass →</button>
+      <button type="button" class="visual-toggle-btn btn-primary" id="trace-next-btn">Next pass →</button>
       <button type="button" class="visual-toggle-btn" id="trace-reset-btn">Reset</button>
     </div>
   </div>
 
+  <!-- Live Variable Watch Strip -->
+  <div class="trace-watch-bar" aria-label="Current variable values">
+    <div class="trace-watch-cell">
+      <span class="tw-key">Pass</span>
+      <strong id="tw-pass" class="tw-val">0 / 5</strong>
+    </div>
+    <div class="trace-watch-cell">
+      <span class="tw-key">Current item</span>
+      <strong id="tw-hours" class="tw-val">—</strong>
+    </div>
+    <div class="trace-watch-cell is-accent">
+      <span class="tw-key">Running sum</span>
+      <strong id="tw-total" class="tw-val">0.0</strong>
+    </div>
+  </div>
+
   <p id="trace-status" class="trace-status" role="status" aria-live="polite">
-    <strong>Before loop starts:</strong> <code>total</code> begins at <code>0.0</code>. Click <strong>Next pass →</strong> to watch each item in <code>[1.5, 2.0, 0.5, 2.5, 1.5]</code> get added.
+    Before loop starts: <code>total</code> begins at <code>0.0</code>. Click <strong>Next pass →</strong> to step through <code>[1.5, 2.0, 0.5, 2.5, 1.5]</code>.
   </p>
 
   <div class="trace-table-wrap">
@@ -52,7 +79,7 @@ print(f"Total study hours: {total:.1f}")`}</code></pre>
       <tbody>
         {
           rows.map((r) => (
-            <tr data-trace-row={r.pass} data-active="false">
+            <tr data-trace-row={r.pass} data-active="false" data-reached="false">
               <td>Pass {r.pass}</td>
               <td><code>{r.hours}</code></td>
               <td><code>{r.calc}</code></td>
@@ -88,23 +115,126 @@ print(f"Total study hours: {total:.1f}")`}</code></pre>
 </figure>
 
 <style>
-  .trace-status {
-    margin: 0 0 0.7rem;
-    padding: 0.55rem 0.75rem;
+  .code-output-pair {
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 0.75rem 0 1.4rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .code-file-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    background: #141c28;
+    border-bottom: 1px solid var(--code-border);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #cbd5e1;
+  }
+  .code-file-name {
+    font-weight: 600;
+    color: #f8fafc;
+  }
+  .code-file-lang {
+    color: #5eead4;
+  }
+  .code-output-pair :global(.code-wrapper) {
+    margin: 0;
+  }
+  .code-output-pair :global(pre.paired-code-pre) {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .expected-output-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    padding: 0.62rem 0.95rem;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .eos-cmd {
+    color: var(--ink-muted);
+  }
+  .eos-result {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .trace-eyebrow {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+  .trace-watch-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+  .trace-watch-cell {
     background: var(--bg);
-    border-left: 3px solid var(--accent);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+  .trace-watch-cell.is-accent {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+  }
+  .tw-key {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+  .tw-val {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .trace-watch-cell.is-accent .tw-val {
+    color: var(--accent);
+  }
+  .trace-status {
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     font-size: 0.87rem;
   }
+  .trace-table tbody tr[data-reached='false'] {
+    opacity: 0.58;
+  }
+  .trace-table tbody tr[data-active='true'] {
+    opacity: 1;
+  }
   .trace-predict {
-    margin-top: 0.8rem;
-    padding: 0.65rem 0.75rem;
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.85rem;
     background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    font-size: 0.85rem;
+    gap: 0.5rem;
+    font-size: 0.86rem;
   }
   .trace-feedback {
     margin: 0;
@@ -115,17 +245,30 @@ print(f"Total study hours: {total:.1f}")`}</code></pre>
 
 <script is:inline>
   (() => {
-    const steps = [
-      'Before loop starts: total begins at 0.0. Click Next pass to step through [1.5, 2.0, 0.5, 2.5, 1.5].',
-      'Pass 1: hours = 1.5 -> total becomes 0.0 + 1.5 = 1.5.',
-      'Pass 2: hours = 2.0 -> total becomes 1.5 + 2.0 = 3.5.',
-      'Pass 3: hours = 0.5 -> total becomes 3.5 + 0.5 = 4.0.',
-      'Pass 4: hours = 2.5 -> total becomes 4.0 + 2.5 = 6.5.',
-      'Pass 5 (final): hours = 1.5 -> total becomes 6.5 + 1.5 = 8.0. Loop ends and prints Total study hours: 8.0.',
+    const stepData = [
+      {
+        passLabel: '0 / 5',
+        hours: '—',
+        total: '0.0',
+        text: 'Before loop starts: total begins at 0.0. Click Next pass to step through [1.5, 2.0, 0.5, 2.5, 1.5].',
+      },
+      { passLabel: '1 / 5', hours: '1.5', total: '1.5', text: 'Pass 1: hours = 1.5 -> total becomes 0.0 + 1.5 = 1.5.' },
+      { passLabel: '2 / 5', hours: '2.0', total: '3.5', text: 'Pass 2: hours = 2.0 -> total becomes 1.5 + 2.0 = 3.5.' },
+      { passLabel: '3 / 5', hours: '0.5', total: '4.0', text: 'Pass 3: hours = 0.5 -> total becomes 3.5 + 0.5 = 4.0.' },
+      { passLabel: '4 / 5', hours: '2.5', total: '6.5', text: 'Pass 4: hours = 2.5 -> total becomes 4.0 + 2.5 = 6.5.' },
+      {
+        passLabel: '5 / 5',
+        hours: '1.5',
+        total: '8.0',
+        text: 'Pass 5 (final): hours = 1.5 -> total becomes 6.5 + 1.5 = 8.0. Loop ends and prints Total study hours: 8.0.',
+      },
     ];
 
     let current = 0;
     const statusEl = document.getElementById('trace-status');
+    const passEl = document.getElementById('tw-pass');
+    const hoursEl = document.getElementById('tw-hours');
+    const totalEl = document.getElementById('tw-total');
     const prevBtn = document.getElementById('trace-prev-btn');
     const nextBtn = document.getElementById('trace-next-btn');
     const resetBtn = document.getElementById('trace-reset-btn');
@@ -133,10 +276,15 @@ print(f"Total study hours: {total:.1f}")`}</code></pre>
     if (!statusEl || !prevBtn || !nextBtn || !resetBtn) return;
 
     function render() {
-      statusEl.textContent = steps[current];
+      const s = stepData[current];
+      statusEl.textContent = s.text;
+      if (passEl) passEl.textContent = s.passLabel;
+      if (hoursEl) hoursEl.textContent = s.hours;
+      if (totalEl) totalEl.textContent = s.total;
       rows.forEach((row) => {
         const idx = Number(row.getAttribute('data-trace-row'));
         row.setAttribute('data-active', String(idx === current));
+        row.setAttribute('data-reached', String(current === 0 ? false : idx <= current));
       });
     }
 
@@ -172,5 +320,7 @@ print(f"Total study hours: {total:.1f}")`}</code></pre>
         }
       });
     });
+
+    render();
   })();
 </script>
