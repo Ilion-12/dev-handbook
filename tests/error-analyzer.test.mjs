@@ -35,23 +35,41 @@ At line:1 char:1
   assert.ok(bashRes.matches[0].command?.command.includes('which '), 'Expected Bash which check');
 });
 
-test('Core required error signatures match their exact guides', () => {
-  // Module not found (Node ESM + CJS + Python)
-  const modEsm = analyzePastedError("Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/demo/utils.js'");
-  assert.equal(modEsm.kind, 'match');
-  assert.equal(modEsm.matches[0].guideSlug, 'module-not-found');
-  assert.equal(modEsm.matches[0].command?.command, 'pwd && ls');
+test('Core required error signatures match their exact guides with read-only diagnostic commands and shell preference', () => {
+  // Module not found (Node ESM + CJS + Python) honoring preferredShell
+  const modEsmPs = analyzePastedError("Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/demo/utils.js'", {
+    preferredShell: 'powershell',
+  });
+  assert.equal(modEsmPs.kind, 'match');
+  assert.equal(modEsmPs.matches[0].guideSlug, 'module-not-found');
+  assert.equal(modEsmPs.matches[0].command?.command, 'pwd ; ls');
+  assert.equal(modEsmPs.matches[0].command?.readOnly, true);
+
+  const modEsmBash = analyzePastedError("Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/demo/utils.js'", {
+    preferredShell: 'bash',
+  });
+  assert.equal(modEsmBash.matches[0].command?.command, 'pwd && ls');
 
   const modPy = analyzePastedError("Traceback (most recent call last):\n  File \"main.py\", line 1\nModuleNotFoundError: No module named 'requests'");
   assert.equal(modPy.kind, 'match');
   assert.equal(modPy.matches[0].guideSlug, 'module-not-found');
   assert.equal(modPy.matches[0].command?.command, 'python -m pip list');
 
-  // EADDRINUSE & ERR_CONNECTION_REFUSED
-  const portBusy = analyzePastedError('Error: listen EADDRINUSE: address already in use :::4321');
-  assert.equal(portBusy.kind, 'match');
-  assert.equal(portBusy.matches[0].guideSlug, 'localhost-wont-open');
-  assert.ok(portBusy.matches[0].command?.command.includes('4321'), 'Expected detected port 4321 in check command');
+  // EADDRINUSE & ERR_CONNECTION_REFUSED honoring preferredShell
+  const portBusyBash = analyzePastedError('Error: listen EADDRINUSE: address already in use :::4321', {
+    preferredShell: 'bash',
+  });
+  assert.equal(portBusyBash.kind, 'match');
+  assert.equal(portBusyBash.matches[0].guideSlug, 'localhost-wont-open');
+  assert.ok(portBusyBash.matches[0].command?.command.includes('lsof -i :4321'), 'Expected Bash lsof check for port 4321');
+
+  const portBusyPs = analyzePastedError('Error: listen EADDRINUSE: address already in use :::4321', {
+    preferredShell: 'powershell',
+  });
+  assert.ok(
+    portBusyPs.matches[0].command?.command.includes('Get-NetTCPConnection -LocalPort 4321'),
+    'Expected PowerShell Get-NetTCPConnection check for port 4321'
+  );
 
   const connRefused = analyzePastedError('Failed to load resource: net::ERR_CONNECTION_REFUSED at http://localhost:5173');
   assert.equal(connRefused.kind, 'match');
@@ -63,18 +81,33 @@ test('Core required error signatures match their exact guides', () => {
   assert.equal(jsTypeErr.kind, 'match');
   assert.equal(jsTypeErr.matches[0].guideSlug, 'page-is-blank');
   assert.equal(jsTypeErr.matches[0].command, null, 'Blank-page guide uses DevTools check, not a shell command');
+  assert.ok(jsTypeErr.matches[0].firstCheck.includes('app.js:18:12'), 'First check should cite exact file:line');
 
-  // Git push rejected (non-fast-forward)
+  // Git push rejected (non-fast-forward) prefers read-only diagnostic check before mutating git pull
   const gitErr = analyzePastedError(" ! [rejected] main -> main (non-fast-forward)\nerror: failed to push some refs to 'https://github.com/example/demo.git'");
   assert.equal(gitErr.kind, 'match');
   assert.equal(gitErr.matches[0].guideSlug, 'git-push-rejected');
-  assert.equal(gitErr.matches[0].command?.command, 'git pull --rebase origin main');
+  assert.equal(gitErr.matches[0].command?.command, 'git status -sb');
+  assert.equal(gitErr.matches[0].command?.readOnly, true);
+  assert.ok(
+    gitErr.matches[0].whatToDoNext.includes('git pull --rebase origin main'),
+    'Safe fix command belongs in What to do next after diagnostic check'
+  );
 
   // Vercel missing environment variable
   const vercelEnv = analyzePastedError('Vercel build failed: Missing required environment variable PUBLIC_DEMO_API_URL in production');
   assert.equal(vercelEnv.kind, 'match');
   assert.equal(vercelEnv.matches[0].guideSlug, 'works-locally-fails-on-vercel');
+  assert.ok(vercelEnv.matches[0].firstCheck.includes('PUBLIC_DEMO_API_URL'));
   assert.equal(vercelEnv.matches[0].command?.command, 'npm run build');
+
+  // Every match provides the complete 4-part actionable flow
+  for (const m of [modEsmPs.matches[0], gitErr.matches[0], vercelEnv.matches[0]]) {
+    assert.ok(m.firstCheck.length > 15);
+    assert.ok(m.whyThisMatches.errorLine.length > 3 && m.whyThisMatches.explanation.length > 15);
+    assert.ok(m.whatToDoNext.length > 15);
+    assert.ok(m.howToVerify.length > 15);
+  }
 });
 
 test('Multiline logs with ANSI color codes and mixed casing normalize and match cleanly', () => {
@@ -90,19 +123,53 @@ test('Multiline logs with ANSI color codes and mixed casing normalize and match 
   assert.equal(res.matches[0].guideSlug, 'cors-blocked');
 });
 
-test('Overlapping multi-cause logs return up to 3 likely guides with distinguish hints', () => {
-  const overlappingLog = `Vercel build failed: Command "npm run build" exited with 1
-Error: Cannot find module './Header' imported from /vercel/path0/src/pages/index.astro`;
+test('Stronger root-cause clues rank strictly above generic build wrappers in noisy logs', () => {
+  const noisyLog = `14:02:11.201 Running "npm run build"
+14:02:14.889 [vite] Rollup failed to resolve import
+Error: Cannot find module './Header' imported from /vercel/path0/src/pages/index.astro
+14:02:14.912 Error: Command "npm run build" exited with 1
+Vercel build failed`;
 
-  const res = analyzePastedError(overlappingLog);
+  const res = analyzePastedError(noisyLog);
   assert.equal(res.kind, 'multiple');
+  assert.equal(res.didYouMean, null, 'Normal English "resolve" in Vite log must not trigger ERESOLVE Did-you-mean');
   assert.ok(res.matches.length >= 2 && res.matches.length <= 3);
-  const slugs = res.matches.map((m) => m.guideSlug);
-  assert.ok(slugs.includes('works-locally-fails-on-vercel'), 'Expected Vercel guide in overlapping matches');
-  assert.ok(slugs.includes('module-not-found'), 'Expected module-not-found guide in overlapping matches');
+  assert.equal(
+    res.matches[0].guideSlug,
+    'module-not-found',
+    'Concrete Cannot find module ./Header clue MUST rank before generic npm/Vercel build exit wrapper'
+  );
+  assert.equal(res.matches[0].specificity, 'root-cause');
+  assert.ok(res.matches[0].firstCheck.includes('./Header'), 'First check must reference ./Header');
+  assert.ok(res.matches[0].firstCheck.includes('src/pages/index.astro'), 'First check must reference src/pages/index.astro');
+  assert.equal(res.matches[1].guideSlug, 'works-locally-fails-on-vercel');
+  assert.equal(res.matches[1].specificity, 'wrapper');
+  assert.ok(res.matches[1].secondaryClueNote, 'Secondary wrapper should explain why #1 comes first');
   for (const m of res.matches) {
     assert.ok(m.distinguishHint.length > 10, `Missing distinguishHint on ${m.guideSlug}`);
   }
+});
+
+test('Mistyped error names return a separate Did-you-mean suggestion without faking an exact match', () => {
+  const typoRes = analyzePastedError("ModuelNotFoundError: No moduel named 'flask'");
+  assert.equal(typoRes.kind, 'vague', 'Typo must not masquerade as an exact match');
+  assert.equal(typoRes.matches.length, 0);
+  assert.ok(typoRes.didYouMean, 'Should offer Did you mean suggestion');
+  assert.equal(typoRes.didYouMean.rawToken, 'ModuelNotFoundError');
+  assert.equal(typoRes.didYouMean.suggestedTerm, 'ModuleNotFoundError');
+  assert.equal(typoRes.didYouMean.guideSlug, 'module-not-found');
+
+  // Re-analyzing the suggestedQuery yields the exact Python module-not-found match
+  const rechecked = analyzePastedError(typoRes.didYouMean.suggestedQuery);
+  assert.equal(rechecked.kind, 'match');
+  assert.equal(rechecked.matches[0].guideSlug, 'module-not-found');
+  assert.ok(rechecked.matches[0].firstCheck.includes('flask'));
+
+  // Bare 404 asks one specific missing detail (failed URL / request line) and produces no false Did-you-mean
+  const bare404 = analyzePastedError('404');
+  assert.equal(bare404.kind, 'vague');
+  assert.equal(bare404.didYouMean, null);
+  assert.ok(/Request URL|request line/i.test(bare404.guidance?.missingDetailQuestion || ''));
 });
 
 test('Blank input, generic words, bare 404, unknown text, and bare stack traces do not false-match', () => {
