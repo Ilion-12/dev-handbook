@@ -402,6 +402,87 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
       font-weight: 600;
       color: var(--ink);
     }
+    #paste-error-result .frame-spotlight-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.72rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+    }
+    #paste-error-result .frame-spotlight-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    #paste-error-result .frame-spotlight-loc {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    #paste-error-result .frame-spotlight-note {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+    #paste-error-result .bug-report-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+    #paste-error-result .bug-report-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+    }
+    #paste-error-result .bug-report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+    #paste-error-result .bug-report-caveat {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+    #paste-error-result .bug-report-preview-details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+    #paste-error-result .bug-report-pre {
+      margin: 0.5rem 0 0;
+      padding: 0.7rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
   </style>
 
   <script>
@@ -411,6 +492,12 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
       type DidYouMeanSuggestion,
       type MatchedGuideResult,
     } from '../../lib/error-analyzer';
+    import {
+      buildRedactedBugReport,
+      formatFrameLocation,
+      type HighlightedStackFrame,
+      type RedactedBugReport,
+    } from '../../lib/error-redactor';
     import {
       loadLocalTerminal,
       saveLocalTerminal,
@@ -669,10 +756,111 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
       return card;
     }
 
+    function buildFrameSpotlightCard(frame: HighlightedStackFrame): HTMLElement {
+      const box = document.createElement('section');
+      box.className = 'frame-spotlight-card';
+      box.setAttribute('aria-label', 'Suggested stack frame starting point');
+
+      const kicker = document.createElement('span');
+      kicker.className = 'frame-spotlight-kicker';
+      kicker.textContent = frame.label;
+
+      const loc = document.createElement('code');
+      loc.className = 'frame-spotlight-loc';
+      loc.textContent = formatFrameLocation(frame);
+
+      const note = document.createElement('p');
+      note.className = 'frame-spotlight-note';
+      note.textContent =
+        frame.skippedFrameworkFrames > 0
+          ? `Skipped ${frame.skippedFrameworkFrames} framework/dependency frame${frame.skippedFrameworkFrames === 1 ? '' : 's'} to spotlight your likely app code first. Treat this line as a starting point for investigation.`
+          : 'Treat this file and line as a starting point for investigation — the root cause can sometimes begin one step earlier in the call chain.';
+
+      box.append(kicker, loc, note);
+      return box;
+    }
+
+    function buildRedactedReportPanel(report: RedactedBugReport): HTMLElement {
+      const panel = document.createElement('section');
+      panel.className = 'bug-report-panel';
+      panel.setAttribute('aria-label', 'Redacted bug report preview and copy');
+
+      const head = document.createElement('div');
+      head.className = 'bug-report-head';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'bug-report-meta';
+
+      const heading = document.createElement('strong');
+      heading.style.color = 'var(--ink)';
+      heading.textContent = 'Shareable bug report';
+
+      const badge = document.createElement('span');
+      badge.className = report.totalRedacted > 0 ? 'badge badge-now' : 'badge badge-meta';
+      if (report.totalRedacted > 0) {
+        const detail = report.redactions.map((r) => `${r.category} (${r.count})`).join(', ');
+        badge.textContent = `${report.totalRedacted} sensitive value${report.totalRedacted === 1 ? '' : 's'} redacted: ${detail}`;
+      } else {
+        badge.textContent = 'No common secret patterns detected';
+      }
+
+      titleGroup.append(heading, badge);
+
+      const copyReportBtn = document.createElement('button');
+      copyReportBtn.type = 'button';
+      copyReportBtn.className = 'btn btn-sm';
+      copyReportBtn.id = 'copy-redacted-report-btn';
+      copyReportBtn.textContent = 'Copy redacted bug report';
+      const markdownPayload = report.markdown;
+      copyReportBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(markdownPayload);
+          copyReportBtn.textContent = 'Copied redacted report!';
+          window.setTimeout(() => {
+            copyReportBtn.textContent = 'Copy redacted bug report';
+          }, 1800);
+        } catch {
+          copyReportBtn.textContent = 'Select preview below';
+          window.setTimeout(() => {
+            copyReportBtn.textContent = 'Copy redacted bug report';
+          }, 1800);
+        }
+      });
+
+      head.append(titleGroup, copyReportBtn);
+
+      const caveat = document.createElement('p');
+      caveat.className = 'bug-report-caveat';
+      caveat.textContent = report.caveat;
+
+      const details = document.createElement('details');
+      details.className = 'bug-report-preview-details';
+      details.id = 'redacted-report-preview-details';
+      if (report.totalRedacted > 0) {
+        details.open = true;
+      }
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'Preview exact redacted bug report before copying';
+
+      const pre = document.createElement('pre');
+      pre.className = 'bug-report-pre';
+      pre.id = 'redacted-report-preview-pre';
+      pre.textContent = report.markdown;
+
+      details.append(summary, pre);
+      panel.append(head, caveat, details);
+      return panel;
+    }
+
     function runAnalysis(overrideText?: string, statusBanner?: string) {
       if (!textarea || !resultEl) return;
       const inputText = typeof overrideText === 'string' ? overrideText : textarea.value;
       const analysis = analyzePastedError(inputText, { preferredShell: currentShell });
+      const report =
+        analysis.kind !== 'empty'
+          ? buildRedactedBugReport({ rawLog: inputText, analysis })
+          : null;
       resultEl.innerHTML = '';
       resultEl.hidden = false;
 
@@ -685,6 +873,10 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
 
       if (analysis.didYouMean) {
         resultEl.appendChild(buildDidYouMeanBox(analysis.didYouMean));
+      }
+
+      if (report?.frame) {
+        resultEl.appendChild(buildFrameSpotlightCard(report.frame));
       }
 
       if (analysis.kind === 'empty' || analysis.kind === 'vague') {
@@ -731,6 +923,10 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
         links.append(idxLink, helpLink);
         box.append(heading, msg, question, tip, links);
         resultEl.appendChild(box);
+
+        if (report) {
+          resultEl.appendChild(buildRedactedReportPanel(report));
+        }
         return;
       }
 
@@ -750,10 +946,16 @@ const guides = (await getCollection('stuck')).sort((a, b) => a.data.order - b.da
         analysis.matches.forEach((item, idx) => {
           resultEl.appendChild(buildMatchCard(item, idx, true));
         });
+        if (report) {
+          resultEl.appendChild(buildRedactedReportPanel(report));
+        }
         return;
       }
 
       resultEl.appendChild(buildMatchCard(analysis.matches[0], 0, false));
+      if (report) {
+        resultEl.appendChild(buildRedactedReportPanel(report));
+      }
     }
 
     form?.addEventListener('submit', (e) => {

@@ -8,6 +8,12 @@ import {
   ERROR_SIGNATURE_RULES,
   FICTIONAL_ERROR_EXAMPLES,
 } from '../src/lib/error-analyzer.ts';
+import {
+  redactErrorLog,
+  extractUsefulStackFrame,
+  buildRedactedBugReport,
+  REDACTION_CAVEAT,
+} from '../src/lib/error-redactor.ts';
 
 function slugifyHeading(text) {
   return text
@@ -245,4 +251,74 @@ test('All built-in fictional examples match cleanly and Paste Your Error UI keep
   assert.equal(stuckPage.includes('localStorage'), false, 'Paste your error page must not store pasted input in localStorage');
   assert.equal(stuckPage.includes('sessionStorage'), false, 'Paste your error page must not store pasted input in sessionStorage');
   assert.equal(stuckPage.includes('fetch('), false, 'Paste your error page must not send pasted input over network');
+  assert.ok(stuckPage.includes('Copy redacted bug report'), 'Missing Copy redacted bug report button');
+});
+
+test('Secret redactor masks fictional headers, API keys, JWTs, passwords, and connection strings while preserving original text', () => {
+  const fictionalLog = [
+    'Error: 401 Unauthorized calling https://api.example.test/v1/items?api_key=demo_query_secret_999',
+    'Authorization: Bearer demo_bearer_token_abc123456789',
+    'JWT: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHVkZW50XzEifQ.fictionalSigValue12345',
+    'OPENAI_KEY=sk-proj-fictionalDemoKey1234567890abcd',
+    'DATABASE_URL=postgresql://student_admin:SuperSecretDemoPass99@db.example.test:5432/appdb',
+    'DB_PASSWORD=anotherFictionalPassword42',
+    '    at loadItems (C:\\Users\\troy_demo\\projects\\app\\src\\api.ts:24:9)',
+  ].join('\n');
+
+  const res = redactErrorLog(fictionalLog);
+  assert.ok(res.totalRedacted >= 6, `Expected at least 6 redactions, got ${res.totalRedacted}`);
+  assert.equal(res.redactedText.includes('demo_bearer_token_abc123456789'), false);
+  assert.equal(res.redactedText.includes('fictionalSigValue12345'), false);
+  assert.equal(res.redactedText.includes('sk-proj-fictionalDemoKey1234567890abcd'), false);
+  assert.equal(res.redactedText.includes('SuperSecretDemoPass99'), false);
+  assert.equal(res.redactedText.includes('anotherFictionalPassword42'), false);
+  assert.equal(res.redactedText.includes('demo_query_secret_999'), false);
+  assert.equal(res.redactedText.includes('troy_demo'), false);
+  // Structural clues stay intact for debugging
+  assert.ok(res.redactedText.includes('postgresql://[REDACTED_USER]:[REDACTED_PASSWORD]@db.example.test:5432/appdb'));
+  assert.ok(res.redactedText.includes('401 Unauthorized'));
+  assert.ok(res.redactedText.includes('C:\\Users\\<user>\\projects\\app\\src\\api.ts:24:9'));
+});
+
+test('Stack frame highlighter prefers app-code frames over node_modules/runtime frames and builds complete redacted bug reports', () => {
+  const jsStack = `TypeError: Cannot read properties of undefined (reading 'map')
+    at renderWithHooks (file:///workspace/node_modules/react-dom/cjs/react-dom.development.js:14985:18)
+    at finalizeResolution (node:internal/modules/esm/resolve:265:11)
+    at TaskList (file:///Users/student/demo/src/components/TaskList.tsx:42:17)
+    at App (file:///Users/student/demo/src/App.tsx:19:5)`;
+
+  const jsFrame = extractUsefulStackFrame(jsStack);
+  assert.ok(jsFrame, 'Expected JS stack frame');
+  assert.equal(jsFrame.source, 'js-stacktrace-parser');
+  assert.equal(jsFrame.isLikelyAppCode, true);
+  assert.equal(jsFrame.skippedFrameworkFrames, 2);
+  assert.ok(jsFrame.file.includes('src/components/TaskList.tsx'));
+  assert.equal(jsFrame.file.includes('student'), false, 'Local username must be redacted in displayed frame path');
+  assert.equal(jsFrame.lineNumber, 42);
+  assert.equal(jsFrame.methodName, 'TaskList');
+
+  // Python traceback prefers user's own script over site-packages
+  const pyTrace = `Traceback (most recent call last):
+  File "/home/alex/expense-app/summary.py", line 19, in main
+    load_csv("data.csv")
+  File "/usr/lib/python3.12/csv.py", line 112, in __next__
+    return self.reader.__next__()
+KeyError: 'amount'`;
+  const pyFrame = extractUsefulStackFrame(pyTrace);
+  assert.ok(pyFrame, 'Expected Python traceback frame');
+  assert.equal(pyFrame.source, 'python-traceback');
+  assert.equal(pyFrame.isLikelyAppCode, true);
+  assert.ok(pyFrame.file.includes('summary.py'));
+  assert.equal(pyFrame.lineNumber, 19);
+
+  // Plain log without frames gracefully returns null and still builds a complete report
+  const plainLog = `Authorization: Bearer secret_fictional_token_xyz987\n-bash: node: command not found`;
+  assert.equal(extractUsefulStackFrame(plainLog), null);
+  const analysis = analyzePastedError(plainLog);
+  const report = buildRedactedBugReport({ rawLog: plainLog, analysis });
+  assert.equal(report.markdown.includes('secret_fictional_token_xyz987'), false);
+  assert.ok(report.markdown.includes('**Error summary:**'));
+  assert.ok(report.markdown.includes('**Redacted log excerpt:**'));
+  assert.ok(report.markdown.includes('**Suggested first check:**'));
+  assert.equal(report.caveat, REDACTION_CAVEAT);
 });
