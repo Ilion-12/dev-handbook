@@ -111,7 +111,7 @@ const SECRET_RULES: SecretRule[] = [
   },
   {
     category: 'Local username in file path',
-    regex: /(\b[A-Za-z]:\\Users\\|\/(?:Users|home)\/)([^\\/\s:'"]+)/g,
+    regex: /(\b[A-Za-z]:\\Users\\|(?:\/|\b)(?:Users|home)\/)([^\\/\s:'"]+)/g,
     replace: '$1<user>',
   },
 ];
@@ -345,15 +345,17 @@ export function buildRedactedBugReport(params: {
   const redactedEvidence = topMatch ? redactErrorLog(topMatch.evidenceLine).redactedText : undefined;
   const redactedExcerpt = buildExcerpt(redaction.redactedText, redactedEvidence);
 
-  const summary = topMatch
+  const rawSummary = topMatch
     ? `${topMatch.guideTitle} — ${topMatch.whyThisMatches.explanation}`
     : analysis.didYouMean
       ? `Possible typo for ${analysis.didYouMean.suggestedTerm} (no exact signature matched yet).`
       : analysis.guidance?.message || 'Error log awaiting additional context.';
+  const summary = redactErrorLog(rawSummary).redactedText;
 
-  const firstCheck = topMatch
+  const rawFirstCheck = topMatch
     ? topMatch.firstCheck
     : analysis.guidance?.missingDetailQuestion || 'Inspect the exact failing line and surrounding context.';
+  const firstCheck = redactErrorLog(rawFirstCheck).redactedText;
 
   const lines: string[] = [
     '### Bug Report (Redacted)',
@@ -376,7 +378,8 @@ export function buildRedactedBugReport(params: {
   );
 
   if (topMatch?.command) {
-    lines.push('', `**Diagnostic command (${topMatch.command.label}):**`, '```text', topMatch.command.command, '```');
+    const safeCmd = redactErrorLog(topMatch.command.command).redactedText;
+    lines.push('', `**Diagnostic command (${topMatch.command.label}):**`, '```text', safeCmd, '```');
   }
 
   if (topMatch) {
