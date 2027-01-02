@@ -297,6 +297,12 @@ test('Stack frame highlighter prefers app-code frames over node_modules/runtime 
   assert.equal(jsFrame.lineNumber, 42);
   assert.equal(jsFrame.methodName, 'TaskList');
 
+  const jsAnalysis = analyzePastedError(jsStack);
+  assert.ok(
+    jsAnalysis.matches[0].firstCheck.includes('TaskList.tsx:42:17'),
+    'First check should also point to likely app-code frame rather than react-dom in node_modules'
+  );
+
   // Python traceback prefers user's own script over site-packages
   const pyTrace = `Traceback (most recent call last):
   File "/home/alex/expense-app/summary.py", line 19, in main

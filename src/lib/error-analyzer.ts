@@ -277,8 +277,15 @@ function extractEnvVarName(text: string): string | null {
 }
 
 function extractFileLocation(text: string): string | null {
-  const m = text.match(/\b([A-Za-z0-9_./-]+\.(?:js|jsx|ts|tsx|mjs|cjs|astro|py|vue|svelte):\d+(?::\d+)?)\b/);
-  return m && m[1] ? m[1] : null;
+  const matches = Array.from(
+    text.matchAll(/\b([A-Za-z0-9_./-]+\.(?:js|jsx|ts|tsx|mjs|cjs|astro|py|vue|svelte):\d+(?::\d+)?)\b/g)
+  ).map((m) => m[1]);
+  if (matches.length === 0) return null;
+  // Prefer likely app-code file:line over node_modules / framework internals
+  const appMatch = matches.find(
+    (loc) => !/(?:node_modules|node:internal|react-dom|site-packages)/i.test(loc)
+  );
+  return appMatch || matches[0];
 }
 
 function extractUndefinedProp(text: string): string | null {
