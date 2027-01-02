@@ -5,6 +5,7 @@ import LessonMetaBar from '../../components/LessonMetaBar.astro';
 import MobileToc from '../../components/MobileToc.astro';
 import CompletionFooter from '../../components/CompletionFooter.astro';
 import ArchitectureDiagrams from '../../components/visuals/ArchitectureDiagrams.astro';
+import SqlSandbox from '../../components/SqlSandbox.astro';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('learn');
@@ -72,6 +73,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.
         entry.data.diagramIds.map((diagId) => (
           <ArchitectureDiagrams diagramId={diagId as any} />
         ))
+      }
+
+      {
+        entry.id === 'databases-sql-and-rls' && (
+          <SqlSandbox mode="lesson" />
+        )
       }
 
       <Content />

@@ -29,6 +29,12 @@ export default defineConfig({
   output: 'static',
   vite: {
     plugins: [dictionaryEnVitePlugin()],
+    optimizeDeps: {
+      exclude: ['@electric-sql/pglite'],
+    },
+    worker: {
+      format: 'es',
+    },
   },
   markdown: {
     shikiConfig: {

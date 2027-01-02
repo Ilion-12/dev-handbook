@@ -1,6 +1,7 @@
 ---
 import HandbookLayout from '../../layouts/HandbookLayout.astro';
 import { DEBUGGING_LABS } from '../../data/debugging-labs';
+import SqlSandbox from '../../components/SqlSandbox.astro';
 
 const lessonId = 'stuck/debugging-lab';
 
@@ -539,6 +540,14 @@ ORDER BY s.id;`;
           <strong>Aha moment:</strong> <code>WHERE</code> always executes <em>after</em> <code>LEFT JOIN</code>! Think about where the filter can run <em>during</em> the join instead.
         </p>
       </div>
+    </div>
+
+    <div style="padding: 0 1rem 1rem;">
+      <SqlSandbox
+        mode="lab"
+        heading="Try It Live: Click-to-Run PostgreSQL Sandbox"
+        description="Run the broken LEFT JOIN query on the real sample tables above, move sub.status = 'graded' into the ON clause, and verify that all 4 students appear."
+      />
     </div>
   </section>
 

@@ -1,0 +1,519 @@
+---
+import {
+  LAB_SQL_PRESETS,
+  LESSON_SQL_PRESETS,
+  type SqlPreset,
+} from '../lib/sql-sandbox-data';
+
+export interface Props {
+  mode: 'lesson' | 'lab';
+  heading?: string;
+  description?: string;
+}
+
+const {
+  mode,
+  heading = mode === 'lab'
+    ? 'Live PostgreSQL Sandbox (Click to Run)'
+    : 'Try SQL Live in Your Browser (Click to Run)',
+  description = mode === 'lab'
+    ? 'Load an isolated in-memory PostgreSQL sandbox to run the original query, move the filter into ON, and compare your actual rows against the expected 4 students.'
+    : 'Run real PostgreSQL queries against the sample students and submissions tables inside an isolated in-memory Web Worker — nothing loads until you click Start.',
+} = Astro.props;
+
+const presets: SqlPreset[] = mode === 'lab' ? LAB_SQL_PRESETS : LESSON_SQL_PRESETS;
+const initialSql = presets[0].sql;
+const instanceId = `sql-sandbox-${mode}`;
+---
+
+<section
+  id={mode === 'lesson' ? 'sql-sandbox' : 'lab-sql-sandbox'}
+  class="card sql-sandbox-shell"
+  data-sql-sandbox
+  data-sandbox-mode={mode}
+  aria-labelledby={`${instanceId}-heading`}
+>
+  <div class="sql-sandbox-head">
+    <div style="min-width: 0; flex: 1;">
+      <div class="meta-row" style="margin-bottom: 0.3rem;">
+        <span class="badge badge-now">In-browser PostgreSQL</span>
+        <span class="badge badge-meta" data-sql-status-badge>Not loaded (click to start)</span>
+      </div>
+      <h3 id={`${instanceId}-heading`} style="margin: 0 0 0.25rem; font-size: 1.12rem;">{heading}</h3>
+      <p style="margin: 0; font-size: 0.88rem; color: var(--ink-secondary);">{description}</p>
+    </div>
+
+    <div class="sql-sandbox-start-wrap" data-sql-launch-bar>
+      <button type="button" class="btn btn-primary btn-sm" data-sql-start-btn>
+        Start SQL Sandbox
+      </button>
+    </div>
+  </div>
+
+  <p class="sql-sandbox-note">
+    Runs in an isolated in-memory PGlite Web Worker using only the sample <code>students</code> (4 rows) and <code>submissions</code> (3 rows) tables. Zero hosted database or network queries.
+  </p>
+
+  <!-- Fallback message if WASM/Worker cannot load -->
+  <div class="callout-warning" data-sql-fallback hidden style="margin: 0.65rem 0 0;">
+    <strong>In-browser SQL sandbox could not load.</strong>
+    <span data-sql-fallback-reason>Your browser may block WebAssembly or Web Workers here.</span>
+    The walkthrough, sample tables, and local SQLite commands remain fully available on this page.
+  </div>
+
+  <!-- Interactive workspace revealed once the learner starts the sandbox -->
+  <div class="sql-sandbox-workspace" data-sql-workspace hidden>
+    <div class="sql-preset-row" role="group" aria-label="Sample SQL queries">
+      <span class="sql-preset-label">Presets:</span>
+      {
+        presets.map((p, idx) => (
+          <button
+            type="button"
+            class="search-chip"
+            data-sql-preset={p.id}
+            data-sql-preset-text={p.sql}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {p.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <label for={`${instanceId}-editor`} class="skip-link">Editable PostgreSQL query</label>
+    <textarea
+      id={`${instanceId}-editor`}
+      class="sql-sandbox-editor"
+      data-sql-editor
+      rows="6"
+      spellcheck="false"
+    >{initialSql}</textarea>
+
+    <div class="sql-sandbox-actions">
+      <button type="button" class="btn btn-primary btn-sm" data-sql-run-btn>
+        Run SQL
+      </button>
+      <button type="button" class="btn btn-sm" data-sql-stop-btn hidden>
+        Stop query &amp; restart
+      </button>
+      <button type="button" class="btn btn-sm" data-sql-reset-btn>
+        Reset sample data
+      </button>
+      <span class="sql-shortcut-hint">Ctrl+Enter to run · Sample tables: <code>students</code>, <code>submissions</code></span>
+    </div>
+
+    <div class="sql-sandbox-output" data-sql-output role="region" aria-live="polite">
+      <p class="sql-output-placeholder">Sandbox ready. Click <strong>Run SQL</strong> to execute the query above.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sql-sandbox-shell {
+    margin: 1.15rem 0;
+    padding: 1rem 1.1rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+  }
+  .sql-sandbox-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+  .sql-sandbox-start-wrap {
+    flex-shrink: 0;
+  }
+  .sql-sandbox-note {
+    margin: 0.55rem 0 0;
+    font-size: 0.81rem;
+    color: var(--ink-muted);
+    line-height: 1.48;
+  }
+  .sql-sandbox-workspace {
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .sql-sandbox-workspace[hidden] {
+    display: none;
+  }
+  .sql-preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .sql-preset-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    margin-right: 0.15rem;
+  }
+  .sql-sandbox-editor {
+    width: 100%;
+    padding: 0.72rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+    min-height: 7.5rem;
+  }
+  .sql-sandbox-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+  }
+  .sql-shortcut-hint {
+    font-size: 0.79rem;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+  @media (max-width: 640px) {
+    .sql-shortcut-hint {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+  .sql-sandbox-output {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .sql-output-placeholder {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+</style>
+
+<style is:global>
+  [data-sql-sandbox] .sql-compare-banner {
+    padding: 0.6rem 0.78rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.87rem;
+    line-height: 1.48;
+  }
+  [data-sql-sandbox] .sql-compare-pass {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--ink);
+  }
+  [data-sql-sandbox] .sql-compare-diff {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--amber);
+    color: var(--ink);
+  }
+  [data-sql-sandbox] .sql-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    color: var(--ink-muted);
+  }
+  [data-sql-sandbox] .sql-error-box {
+    padding: 0.7rem 0.85rem;
+    background: var(--bg);
+    border: 1px solid var(--danger);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  [data-sql-sandbox] .sql-error-box pre {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink-secondary);
+  }
+  [data-sql-sandbox] .sql-null-cell {
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  import { compareLeftJoinResult } from '../lib/sql-sandbox-data';
+
+  document.querySelectorAll<HTMLElement>('[data-sql-sandbox]').forEach((root) => {
+    if (root.dataset.sqlBound === '1') return;
+    root.dataset.sqlBound = '1';
+
+    const mode = root.dataset.sandboxMode === 'lab' ? 'lab' : 'lesson';
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-sql-start-btn]');
+    const launchBar = root.querySelector<HTMLElement>('[data-sql-launch-bar]');
+    const statusBadge = root.querySelector<HTMLElement>('[data-sql-status-badge]');
+    const fallbackBox = root.querySelector<HTMLElement>('[data-sql-fallback]');
+    const fallbackReason = root.querySelector<HTMLElement>('[data-sql-fallback-reason]');
+    const workspace = root.querySelector<HTMLElement>('[data-sql-workspace]');
+    const editor = root.querySelector<HTMLTextAreaElement>('[data-sql-editor]');
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-sql-run-btn]');
+    const stopBtn = root.querySelector<HTMLButtonElement>('[data-sql-stop-btn]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-sql-reset-btn]');
+    const outputEl = root.querySelector<HTMLElement>('[data-sql-output]');
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sql-preset]'));
+
+    let client: import('../lib/sql-sandbox-client').SqlSandboxClient | null = null;
+    let isRunning = false;
+
+    function setStatus(text: string) {
+      if (statusBadge) statusBadge.textContent = text;
+    }
+
+    function setBusy(busy: boolean) {
+      isRunning = busy;
+      if (runBtn) runBtn.disabled = busy;
+      if (resetBtn) resetBtn.disabled = busy;
+      if (stopBtn) stopBtn.hidden = !busy;
+    }
+
+    function renderError(title: string, detail: string) {
+      if (!outputEl) return;
+      outputEl.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'sql-error-box';
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      const pre = document.createElement('pre');
+      pre.textContent = detail;
+      box.append(strong, pre);
+      outputEl.appendChild(box);
+    }
+
+    function renderRows(
+      columns: string[],
+      rows: Array<Record<string, unknown>>,
+      affectedRows: number,
+      durationMs: number
+    ) {
+      if (!outputEl) return;
+      outputEl.innerHTML = '';
+
+      if (mode === 'lab' && columns.length > 0) {
+        const cmp = compareLeftJoinResult(rows, columns);
+        const cmpBox = document.createElement('div');
+        cmpBox.className = cmp.matchesExpected
+          ? 'sql-compare-banner sql-compare-pass'
+          : 'sql-compare-banner sql-compare-diff';
+        const lead = document.createElement('strong');
+        lead.textContent = cmp.matchesExpected ? 'Expected output matched ✓ — ' : 'Not matching expected rows yet — ';
+        cmpBox.append(lead, document.createTextNode(cmp.summary));
+        outputEl.appendChild(cmpBox);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'sql-meta-line';
+      const left = document.createElement('span');
+      left.textContent =
+        columns.length > 0
+          ? `${rows.length} row${rows.length === 1 ? '' : 's'} returned`
+          : `Statement executed (${affectedRows} row${affectedRows === 1 ? '' : 's'} affected)`;
+      const right = document.createElement('span');
+      right.textContent = `${durationMs} ms · in-memory Postgres`;
+      meta.append(left, right);
+      outputEl.appendChild(meta);
+
+      if (columns.length === 0) {
+        const info = document.createElement('p');
+        info.className = 'sql-output-placeholder';
+        info.textContent = 'Query succeeded. Run a SELECT query to inspect the updated rows, or click Reset sample data to restore defaults.';
+        outputEl.appendChild(info);
+        return;
+      }
+
+      if (rows.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'sql-output-placeholder';
+        empty.textContent = 'Query returned 0 rows.';
+        outputEl.appendChild(empty);
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'trace-table-wrap';
+
+      const table = document.createElement('table');
+      table.className = 'trace-table';
+
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const col of columns) {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+
+      const tbody = document.createElement('tbody');
+      for (const row of rows.slice(0, 100)) {
+        const tr = document.createElement('tr');
+        for (const col of columns) {
+          const td = document.createElement('td');
+          const val = row[col];
+          if (val === null || val === undefined) {
+            const nullEl = document.createElement('span');
+            nullEl.className = 'sql-null-cell';
+            nullEl.textContent = 'NULL';
+            td.appendChild(nullEl);
+          } else {
+            td.textContent = String(val);
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      table.append(thead, tbody);
+      wrap.appendChild(table);
+      outputEl.appendChild(wrap);
+    }
+
+    async function ensureStarted(): Promise<boolean> {
+      if (client && client.isReady()) return true;
+
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = 'Loading PostgreSQL…';
+      }
+      setStatus('Loading PGlite Web Worker…');
+
+      try {
+        // Dynamically import PGlite client + worker ONLY after user clicks Start
+        const { SqlSandboxClient } = await import('../lib/sql-sandbox-client');
+        if (!SqlSandboxClient.isSupported()) {
+          throw new Error('Web Workers or WebAssembly are unavailable in this browser.');
+        }
+        client = new SqlSandboxClient({ queryTimeoutMs: 8000 });
+        const boot = await client.start();
+        setStatus(`Ready (${boot.durationMs} ms)`);
+        if (launchBar) launchBar.hidden = true;
+        if (fallbackBox) fallbackBox.hidden = true;
+        if (workspace) workspace.hidden = false;
+        return true;
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : 'Unable to start PGlite worker.';
+        setStatus('Unavailable (walkthrough active)');
+        if (fallbackReason) fallbackReason.textContent = reason;
+        if (fallbackBox) fallbackBox.hidden = false;
+        if (startBtn) {
+          startBtn.disabled = false;
+          startBtn.textContent = 'Retry SQL Sandbox';
+        }
+        return false;
+      }
+    }
+
+    async function executeCurrentSql() {
+      if (!editor || isRunning) return;
+      const ready = await ensureStarted();
+      if (!ready || !client) return;
+
+      setBusy(true);
+      setStatus('Running query in worker…');
+      const res = await client.run(editor.value);
+      setBusy(false);
+
+      if (res.ok) {
+        setStatus(`Ready · last query ${res.durationMs} ms`);
+        renderRows(res.columns, res.rows, res.affectedRows, res.durationMs);
+      } else {
+        setStatus(res.timedOut || res.cancelled ? 'Restarted clean sample DB' : 'SQL error');
+        renderError(
+          res.timedOut
+            ? 'Long-running query stopped'
+            : res.cancelled
+              ? 'Query cancelled'
+              : 'PostgreSQL error',
+          res.error
+        );
+      }
+    }
+
+    startBtn?.addEventListener('click', async () => {
+      const ok = await ensureStarted();
+      if (ok) {
+        await executeCurrentSql();
+        editor?.focus();
+      }
+    });
+
+    runBtn?.addEventListener('click', () => {
+      void executeCurrentSql();
+    });
+
+    stopBtn?.addEventListener('click', async () => {
+      if (!client) return;
+      setStatus('Stopping worker & restoring sample DB…');
+      try {
+        await client.cancelAndRestart();
+        setStatus('Ready (restarted)');
+      } catch (err) {
+        renderError('Could not restart sandbox', err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    resetBtn?.addEventListener('click', async () => {
+      if (!client || isRunning) return;
+      setBusy(true);
+      setStatus('Resetting sample tables…');
+      try {
+        await client.reset();
+        setStatus('Sample data restored');
+        if (outputEl) {
+          outputEl.innerHTML = '';
+          const p = document.createElement('p');
+          p.className = 'sql-output-placeholder';
+          p.textContent = 'Sample tables (students: 4 rows, submissions: 3 rows) restored cleanly.';
+          outputEl.appendChild(p);
+        }
+      } catch (err) {
+        renderError('Reset failed', err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sql = btn.dataset.sqlPresetText || '';
+        if (editor && sql) {
+          editor.value = sql;
+          presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          void executeCurrentSql();
+        }
+      });
+    });
+
+    editor?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void executeCurrentSql();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      client?.dispose();
+    });
+  });
+</script>
