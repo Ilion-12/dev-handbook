@@ -719,6 +719,37 @@ const searchSuggestions = [
           return indexData;
         }
 
+        async function runHandbookQuery(cleaned) {
+          if (typeof window.__getHandbookSearchEngine === 'function') {
+            try {
+              const engine = await window.__getHandbookSearchEngine();
+              return engine.search(cleaned, {
+                category: activeCat,
+                level: activeLevel,
+                limit: 14,
+              });
+            } catch {
+              // Fall back to lightweight substring search below
+            }
+          }
+          const allData = await loadIndex();
+          const filtered = allData.filter((item) => {
+            const catOk = activeCat === 'All' || item.section === activeCat;
+            const lvl = (item.level || '').toLowerCase();
+            const levelOk = activeLevel === 'All' || lvl === activeLevel.toLowerCase();
+            return catOk && levelOk;
+          });
+          if (!cleaned) {
+            return filtered.slice(0, 10).map((item) => ({ item, score: 0, matchedTerms: [], isFuzzyFallback: false }));
+          }
+          const terms = cleaned.split(/\s+/).filter(Boolean);
+          return filtered
+            .map((item) => ({ item, score: scoreItem(item, terms, cleaned), matchedTerms: terms, isFuzzyFallback: false }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 14);
+        }
+
         function highlightText(text, terms) {
           let safe = escapeHtml(text);
           if (!terms.length) return safe;
@@ -807,29 +838,9 @@ const searchSuggestions = [
         async function renderSearch(query) {
           if (!resultsEl) return;
           const cleaned = query.trim().toLowerCase();
-          const allData = await loadIndex();
+          const ranked = await runHandbookQuery(cleaned);
 
-          const filtered = allData.filter((item) => {
-            const catOk = activeCat === 'All' || item.section === activeCat;
-            const lvl = (item.level || '').toLowerCase();
-            const levelOk = activeLevel === 'All' || lvl === activeLevel.toLowerCase();
-            return catOk && levelOk;
-          });
-
-          const terms = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
-          let list;
-          if (!cleaned) {
-            list = filtered.slice(0, 10);
-          } else {
-            list = filtered
-              .map((item) => ({ item, score: scoreItem(item, terms, cleaned) }))
-              .filter((x) => x.score > 0)
-              .sort((a, b) => b.score - a.score)
-              .slice(0, 14)
-              .map((x) => x.item);
-          }
-
-          if (list.length === 0) {
+          if (ranked.length === 0) {
             resultsEl.innerHTML = `
               <div style="padding: 1rem; color: var(--ink-secondary);">
                 <p style="margin: 0 0 0.45rem;">No matches for <strong>${escapeHtml(query)}</strong> under current filters.</p>
@@ -839,19 +850,21 @@ const searchSuggestions = [
             return;
           }
 
+          const fallbackTerms = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
           activeResultIdx = 0;
-          resultsEl.innerHTML = list
-            .map(
-              (item, idx) => `
+          resultsEl.innerHTML = ranked
+            .map(({ item, matchedTerms, isFuzzyFallback }, idx) => {
+              const hlTerms = matchedTerms && matchedTerms.length ? matchedTerms : fallbackTerms;
+              return `
                 <a class="search-result-item" href="${escapeHtml(item.url)}" data-active="${idx === 0 ? 'true' : 'false'}">
                   <div class="search-result-meta">
-                    ${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}${item.level ? ' · ' + escapeHtml(item.level) : ''}
+                    ${escapeHtml(item.section)}${item.stage ? ' · ' + escapeHtml(item.stage) : ''}${item.level ? ' · ' + escapeHtml(item.level) : ''}${isFuzzyFallback ? ' · Typo-tolerant match' : ''}
                   </div>
-                  <div class="search-result-title">${highlightText(item.title, terms)}</div>
-                  <div class="search-result-desc">${highlightText(item.description, terms)}</div>
+                  <div class="search-result-title">${highlightText(item.title, hlTerms)}</div>
+                  <div class="search-result-desc">${highlightText(item.description, hlTerms)}</div>
                 </a>
-              `
-            )
+              `;
+            })
             .join('');
 
           resultsEl.querySelectorAll('.search-result-item').forEach((link) => {
@@ -986,6 +999,7 @@ const searchSuggestions = [
 
     <script>
       import '../scripts/handbook-cloud';
+      import '../scripts/handbook-search-bridge';
     </script>
   </body>
 </html>
