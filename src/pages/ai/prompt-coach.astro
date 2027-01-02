@@ -569,9 +569,141 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       word-break: break-word;
       overflow-x: visible;
     }
+    /* Optional On-Device AI Bar */
+    #coach-output .ondevice-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+    }
+    #coach-output .ondevice-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+    }
+    #coach-output .ondevice-mode-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem;
+    }
+    #coach-output .ondevice-mode-btn {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.24rem 0.55rem;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    #coach-output .ondevice-mode-btn[aria-pressed='true'] {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+    #coach-output .ondevice-status {
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    #coach-output .ondevice-progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #coach-output .ondevice-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 140ms ease;
+    }
+    /* Accessible Word-Level Diff Card */
+    #coach-output .coach-diff-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    #coach-output .coach-diff-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.75rem;
+    }
+    #coach-output .coach-diff-head h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+    #coach-output .coach-diff-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.9rem;
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+    }
+    #coach-output .coach-diff-body {
+      margin: 0;
+      padding: 0.8rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    #coach-output del.diff-del {
+      background: rgba(220, 68, 55, 0.16);
+      color: var(--ink);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.6px;
+      padding: 0.05rem 0.22rem;
+      border-radius: 3px;
+      border: 1px dashed rgba(220, 68, 55, 0.55);
+    }
+    #coach-output ins.diff-ins {
+      background: rgba(20, 150, 130, 0.17);
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-style: solid;
+      text-decoration-thickness: 1.6px;
+      text-underline-offset: 2px;
+      padding: 0.05rem 0.22rem;
+      border-radius: 3px;
+      border: 1px solid rgba(20, 150, 130, 0.55);
+    }
+    #coach-output .diff-marker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-right: 0.14rem;
+      user-select: none;
+    }
     @media (max-width: 640px) {
       #coach-output .improved-card,
       #coach-output .coach-corrections-card,
+      #coach-output .coach-diff-card,
       #coach-output .coach-feedback-band {
         padding: 0.9rem 0.85rem;
       }
@@ -591,6 +723,12 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       type SpellChecker,
     } from '../../lib/prompt-coach';
     import { loadBrowserSpellChecker } from '../../lib/spellcheck-browser';
+    import { computePromptWordDiff } from '../../lib/prompt-diff';
+    import {
+      checkOnDeviceAIAvailability,
+      runOnDevicePromptRewrite,
+      type OnDeviceAvailability,
+    } from '../../lib/on-device-ai';
 
     const form = document.getElementById('prompt-coach-form') as HTMLFormElement | null;
     const input = document.getElementById('coach-prompt-input') as HTMLTextAreaElement | null;
@@ -606,12 +744,63 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
     let selectedGoal: PromptGoal = 'auto';
     let exampleIndex = 0;
     let activeSpellChecker: SpellChecker | null = null;
+    let onDeviceStatus: OnDeviceAvailability = 'unavailable';
     const acceptedSuggestions = new Set<string>();
 
     // Lazily warm up local nspell + dictionary-en chunk ONLY on /ai/prompt-coach
     loadBrowserSpellChecker().then((checker) => {
       activeSpellChecker = checker;
     });
+
+    // Check Chrome stable Web LanguageModel availability at runtime (NEVER triggers a download)
+    checkOnDeviceAIAvailability().then((status) => {
+      onDeviceStatus = status;
+    });
+
+    function renderDiffSegments(container: HTMLElement, beforeText: string, afterText: string) {
+      const diff = computePromptWordDiff(beforeText, afterText);
+      container.innerHTML = '';
+
+      if (!diff.hasChanges) {
+        const unchangedNote = document.createElement('span');
+        unchangedNote.style.color = 'var(--ink-secondary)';
+        unchangedNote.textContent = afterText;
+        container.appendChild(unchangedNote);
+        return diff;
+      }
+
+      for (const seg of diff.segments) {
+        if (seg.kind === 'unchanged') {
+          container.appendChild(document.createTextNode(seg.value));
+        } else if (seg.kind === 'removed') {
+          const del = document.createElement('del');
+          del.className = 'diff-del';
+          const sr = document.createElement('span');
+          sr.className = 'skip-link';
+          sr.textContent = 'Removed: ';
+          const marker = document.createElement('span');
+          marker.className = 'diff-marker';
+          marker.setAttribute('aria-hidden', 'true');
+          marker.textContent = '−';
+          del.append(sr, marker, document.createTextNode(seg.value));
+          container.appendChild(del);
+        } else {
+          const ins = document.createElement('ins');
+          ins.className = 'diff-ins';
+          const sr = document.createElement('span');
+          sr.className = 'skip-link';
+          sr.textContent = 'Added: ';
+          const marker = document.createElement('span');
+          marker.className = 'diff-marker';
+          marker.setAttribute('aria-hidden', 'true');
+          marker.textContent = '+';
+          ins.append(sr, marker, document.createTextNode(seg.value));
+          container.appendChild(ins);
+        }
+      }
+
+      return diff;
+    }
 
     function setGoal(goal: PromptGoal) {
       selectedGoal = goal;
@@ -659,10 +848,18 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       outputEl.hidden = false;
 
       let currentImprovedText = result.improvedPrompt;
+      const ruleBasedText = result.improvedPrompt;
+      let aiRewriteText: string | null = null;
       let isEditing = false;
+      let activeAbort: AbortController | null = null;
+      let diffMode: 'corrections' | 'full' =
+        result.appliedCorrections.length > 0 ? 'corrections' : 'full';
 
       const stack = document.createElement('div');
       stack.className = 'coach-result-stack';
+
+      // Refresh callback for word-level diff when user edits or switches AI/rule-based version
+      let refreshDiffView: () => void = () => {};
 
       // 1. Primary Rewrite Card at top of result pane
       const improvedCard = document.createElement('section');
@@ -685,7 +882,12 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
       goalBadge.className = 'badge badge-meta';
       goalBadge.textContent = result.goalLabel;
 
-      titleGroup.append(heading, goalBadge);
+      const sourceBadge = document.createElement('span');
+      sourceBadge.className = 'badge badge-meta';
+      sourceBadge.id = 'coach-source-badge';
+      sourceBadge.textContent = 'Rule-based';
+
+      titleGroup.append(heading, goalBadge, sourceBadge);
 
       if (result.isAlreadyClear) {
         const clearBadge = document.createElement('span');
@@ -734,6 +936,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         currentImprovedText = editorArea.value;
         promptBlock.textContent = currentImprovedText;
         autoGrowTextarea(editorArea);
+        refreshDiffView();
       });
 
       editorWrap.append(editorLabel, editorArea);
@@ -753,6 +956,7 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
           editorWrap.hidden = true;
           promptBlock.hidden = false;
           editBtn.textContent = 'Edit';
+          refreshDiffView();
         }
       });
 
@@ -772,8 +976,220 @@ import HandbookLayout from '../../layouts/HandbookLayout.astro';
         }
       });
 
-      improvedCard.append(head, promptBlock, editorWrap);
+      // Optional On-Device AI Bar (Chrome stable Web LanguageModel API — download starts ONLY on user click)
+      const onDeviceBar = document.createElement('div');
+      onDeviceBar.className = 'ondevice-bar';
+      onDeviceBar.id = 'coach-ondevice-bar';
+
+      const onDeviceRow = document.createElement('div');
+      onDeviceRow.className = 'ondevice-row';
+
+      const onDeviceStatusEl = document.createElement('p');
+      onDeviceStatusEl.className = 'ondevice-status';
+      onDeviceStatusEl.id = 'coach-ondevice-status';
+
+      const progressTrack = document.createElement('div');
+      progressTrack.className = 'ondevice-progress-track';
+      progressTrack.hidden = true;
+      const progressFill = document.createElement('div');
+      progressFill.className = 'ondevice-progress-fill';
+      progressTrack.appendChild(progressFill);
+
+      const modeSwitchWrap = document.createElement('div');
+      modeSwitchWrap.className = 'ondevice-mode-group';
+      modeSwitchWrap.setAttribute('role', 'group');
+      modeSwitchWrap.setAttribute('aria-label', 'Switch between rule-based and on-device AI rewrite');
+      modeSwitchWrap.hidden = true;
+
+      const ruleModeBtn = document.createElement('button');
+      ruleModeBtn.type = 'button';
+      ruleModeBtn.className = 'ondevice-mode-btn';
+      ruleModeBtn.textContent = 'Rule-based';
+      ruleModeBtn.setAttribute('aria-pressed', 'true');
+
+      const aiModeBtn = document.createElement('button');
+      aiModeBtn.type = 'button';
+      aiModeBtn.className = 'ondevice-mode-btn';
+      aiModeBtn.textContent = 'On-device AI';
+      aiModeBtn.setAttribute('aria-pressed', 'false');
+
+      function applyDisplayedVersion(mode: 'rules' | 'ai') {
+        currentImprovedText = mode === 'ai' && aiRewriteText ? aiRewriteText : ruleBasedText;
+        promptBlock.textContent = currentImprovedText;
+        editorArea.value = currentImprovedText;
+        sourceBadge.textContent = mode === 'ai' ? 'On-device AI (verified)' : 'Rule-based';
+        ruleModeBtn.setAttribute('aria-pressed', String(mode === 'rules'));
+        aiModeBtn.setAttribute('aria-pressed', String(mode === 'ai'));
+        refreshDiffView();
+      }
+
+      ruleModeBtn.addEventListener('click', () => applyDisplayedVersion('rules'));
+      aiModeBtn.addEventListener('click', () => {
+        if (aiRewriteText) applyDisplayedVersion('ai');
+      });
+      modeSwitchWrap.append(ruleModeBtn, aiModeBtn);
+
+      // Re-check live availability without triggering download
+      const liveAvailability = await checkOnDeviceAIAvailability();
+      onDeviceStatus = liveAvailability;
+
+      if (onDeviceStatus !== 'unavailable') {
+        const aiBtnWrap = document.createElement('div');
+        aiBtnWrap.style.display = 'flex';
+        aiBtnWrap.style.flexWrap = 'wrap';
+        aiBtnWrap.style.gap = '0.45rem';
+        aiBtnWrap.style.alignItems = 'center';
+
+        const aiRewriteBtn = document.createElement('button');
+        aiRewriteBtn.type = 'button';
+        aiRewriteBtn.className = 'btn btn-sm';
+        aiRewriteBtn.id = 'coach-ondevice-ai-btn';
+        aiRewriteBtn.textContent =
+          onDeviceStatus === 'downloadable'
+            ? 'Rewrite with on-device AI (downloads model)'
+            : 'Rewrite with on-device AI';
+
+        const cancelAiBtn = document.createElement('button');
+        cancelAiBtn.type = 'button';
+        cancelAiBtn.className = 'btn btn-sm';
+        cancelAiBtn.textContent = 'Cancel';
+        cancelAiBtn.hidden = true;
+
+        cancelAiBtn.addEventListener('click', () => {
+          activeAbort?.abort();
+        });
+
+        onDeviceStatusEl.textContent =
+          onDeviceStatus === 'downloadable'
+            ? 'Optional on-device Chrome AI is available. Clicking starts a local model download; your rule-based rewrite stays ready.'
+            : 'Optional on-device Chrome AI is ready locally in this browser (zero network prompt upload).';
+
+        aiRewriteBtn.addEventListener('click', async () => {
+          activeAbort?.abort();
+          activeAbort = new AbortController();
+          aiRewriteBtn.disabled = true;
+          cancelAiBtn.hidden = false;
+          progressTrack.hidden = false;
+          progressFill.style.width = '8%';
+          onDeviceStatusEl.textContent = 'Preparing on-device model… You can keep using the rule-based rewrite above.';
+
+          const outcome = await runOnDevicePromptRewrite({
+            originalPrompt: result.originalPrompt,
+            correctedPrompt: result.correctedPrompt,
+            ruleBasedRewrite: ruleBasedText,
+            resolvedGoal: result.resolvedGoal,
+            goalLabel: result.goalLabel,
+            signal: activeAbort.signal,
+            onProgress(pct) {
+              progressFill.style.width = `${Math.max(5, pct)}%`;
+              onDeviceStatusEl.textContent =
+                pct < 100
+                  ? `Downloading on-device model locally: ${pct}% (rule-based rewrite stays ready above)…`
+                  : 'Model ready — generating verified on-device rewrite…';
+            },
+          });
+
+          aiRewriteBtn.disabled = false;
+          cancelAiBtn.hidden = true;
+          progressTrack.hidden = true;
+          progressFill.style.width = '0%';
+
+          if (outcome.ok && outcome.rewrittenPrompt) {
+            aiRewriteText = outcome.rewrittenPrompt;
+            modeSwitchWrap.hidden = false;
+            applyDisplayedVersion('ai');
+            onDeviceStatusEl.textContent =
+              'On-device AI rewrite verified (all constraints & technical identifiers preserved). Switch back to Rule-based anytime.';
+            aiRewriteBtn.textContent = 'Regenerate with on-device AI';
+          } else {
+            const detail = outcome.validationIssues?.length
+              ? ` (${outcome.validationIssues[0]})`
+              : '';
+            onDeviceStatusEl.textContent = `${outcome.reason || 'On-device AI could not run.'}${detail}`;
+          }
+        });
+
+        aiBtnWrap.append(aiRewriteBtn, cancelAiBtn, modeSwitchWrap);
+        onDeviceRow.append(aiBtnWrap);
+        onDeviceBar.append(onDeviceRow, progressTrack, onDeviceStatusEl);
+      } else {
+        onDeviceStatusEl.textContent =
+          'Local rule-based rewrite active. Optional on-device AI appears automatically in Chrome builds supporting the stable Web LanguageModel API (no origin trial needed).';
+        onDeviceBar.append(onDeviceStatusEl);
+      }
+
+      improvedCard.append(head, promptBlock, editorWrap, onDeviceBar);
       stack.appendChild(improvedCard);
+
+      // 1b. Accessible Word-Level Diff Card (jsdiff diffWordsWithSpace — preserves whitespace & missing spaces)
+      const diffCard = document.createElement('section');
+      diffCard.className = 'coach-diff-card';
+      diffCard.id = 'coach-word-diff-card';
+      diffCard.setAttribute('aria-labelledby', 'coach-diff-heading');
+
+      const diffHead = document.createElement('div');
+      diffHead.className = 'coach-diff-head';
+
+      const diffTitle = document.createElement('h3');
+      diffTitle.id = 'coach-diff-heading';
+      diffTitle.textContent = 'Word-level comparison (what changed)';
+
+      const diffControls = document.createElement('div');
+      diffControls.className = 'ondevice-mode-group';
+      diffControls.setAttribute('role', 'group');
+      diffControls.setAttribute('aria-label', 'Choose comparison view');
+
+      const diffCorrBtn = document.createElement('button');
+      diffCorrBtn.type = 'button';
+      diffCorrBtn.className = 'ondevice-mode-btn';
+      diffCorrBtn.textContent = 'Spelling & spacing';
+      diffCorrBtn.hidden = result.appliedCorrections.length === 0;
+
+      const diffFullBtn = document.createElement('button');
+      diffFullBtn.type = 'button';
+      diffFullBtn.className = 'ondevice-mode-btn';
+      diffFullBtn.textContent = 'Full rewrite diff';
+
+      diffControls.append(diffCorrBtn, diffFullBtn);
+      diffHead.append(diffTitle, diffControls);
+
+      const diffLegend = document.createElement('div');
+      diffLegend.className = 'coach-diff-legend';
+
+      const diffStats = document.createElement('span');
+      diffStats.style.fontFamily = 'var(--font-mono)';
+      diffStats.style.fontSize = '0.77rem';
+
+      const legendKey = document.createElement('span');
+      legendKey.textContent = 'Legend: − strikethrough = removed · + underlined = added';
+      diffLegend.append(legendKey, diffStats);
+
+      const diffBody = document.createElement('div');
+      diffBody.className = 'coach-diff-body';
+      diffBody.id = 'coach-diff-body';
+
+      refreshDiffView = () => {
+        const target = diffMode === 'corrections' ? result.correctedPrompt : currentImprovedText;
+        const summary = renderDiffSegments(diffBody, result.originalPrompt, target);
+        diffCorrBtn.setAttribute('aria-pressed', String(diffMode === 'corrections'));
+        diffFullBtn.setAttribute('aria-pressed', String(diffMode === 'full'));
+        diffStats.textContent = summary.hasChanges
+          ? `+${summary.addedWords} added · −${summary.removedWords} removed`
+          : 'No text differences';
+      };
+
+      diffCorrBtn.addEventListener('click', () => {
+        diffMode = 'corrections';
+        refreshDiffView();
+      });
+      diffFullBtn.addEventListener('click', () => {
+        diffMode = 'full';
+        refreshDiffView();
+      });
+
+      refreshDiffView();
+      diffCard.append(diffHead, diffLegend, diffBody);
+      stack.appendChild(diffCard);
 
       // 2. Text Corrections (Spelling & spacing shown separately from meaning/structure)
       if (result.appliedCorrections.length > 0 || result.suggestedCorrections.length > 0) {

@@ -8,6 +8,12 @@ import {
   FICTIONAL_PROMPT_EXAMPLES,
 } from '../src/lib/prompt-coach.ts';
 import { normalizePromptText } from '../src/lib/text-normalizer.ts';
+import { computePromptWordDiff } from '../src/lib/prompt-diff.ts';
+import {
+  checkOnDeviceAIAvailability,
+  validateOnDeviceRewrite,
+  runOnDevicePromptRewrite,
+} from '../src/lib/on-device-ai.ts';
 import { normalizeShell, TERMINAL_STORAGE_KEY } from '../src/lib/terminal-pref.ts';
 
 const aff = fs.readFileSync(path.resolve('node_modules/dictionary-en/index.aff'), 'utf8');
@@ -273,4 +279,101 @@ test('Prompt Coach produces distinct, tailored rewrites for school attendance, T
     conflict.whatWasUnclear.some((i) => /conflict/i.test(i.title)),
     'Must flag conflicting constraints in What was unclear'
   );
+});
+
+test('Prompt Coach word-level diff preserves whitespace and missing-space fixes cleanly', () => {
+  const diff = computePromptWordDiff(
+    'crate a loginpage\nno paid API',
+    'create a login page\nno paid API'
+  );
+  assert.equal(diff.hasChanges, true);
+  assert.ok(diff.segments.some((s) => s.kind === 'removed' && s.value === 'loginpage'));
+  assert.ok(
+    diff.segments.some((s) => s.kind === 'added' && s.value.includes('login') && s.value.includes('page')),
+    'Missing-space split must show the inserted space cleanly'
+  );
+  // Reconstructing added + unchanged yields the exact target string with newlines & spaces intact
+  const reconstructedAfter = diff.segments
+    .filter((s) => s.kind !== 'removed')
+    .map((s) => s.value)
+    .join('');
+  assert.equal(reconstructedAfter, 'create a login page\nno paid API');
+
+  const reconstructedBefore = diff.segments
+    .filter((s) => s.kind !== 'added')
+    .map((s) => s.value)
+    .join('');
+  assert.equal(reconstructedBefore, 'crate a loginpage\nno paid API');
+});
+
+test('On-device LanguageModel helper checks availability, validates constraints/identifiers, reports progress, and falls back safely', async () => {
+  // 1. Unavailable when browser lacks LanguageModel API
+  assert.equal(await checkOnDeviceAIAvailability(null), 'unavailable');
+  const unavailOut = await runOnDevicePromptRewrite({
+    originalPrompt: 'fix Header.astro at 390px',
+    correctedPrompt: 'fix Header.astro at 390px',
+    ruleBasedRewrite: 'Rule rewrite',
+    resolvedGoal: 'debug',
+    goalLabel: 'Debug an issue',
+    api: null,
+  });
+  assert.equal(unavailOut.ok, false);
+
+  // 2. Output validation rejects dropped technical identifiers, constraints, or placeholders
+  const badDrop = validateOnDeviceRewrite(
+    'Please redesign the mobile header using Tailwind CSS so it looks modern and responsive.',
+    'fix mobile overlap in `Header.astro` at 390px, keep the current layout and do not add tailwind'
+  );
+  assert.equal(badDrop.ok, false);
+  assert.ok(badDrop.issues.some((i) => i.includes('Header.astro')));
+  assert.ok(badDrop.issues.some((i) => i.includes('current layout')));
+
+  const badPlaceholder = validateOnDeviceRewrite(
+    'Debug `summary.py` with [paste your error here] and verify output.',
+    'debug `summary.py`'
+  );
+  assert.equal(badPlaceholder.ok, false);
+
+  // 3. Mocked downloadable -> available flow tracks download progress and validates good output
+  const progressEvents = [];
+  let destroyed = false;
+  const mockApi = {
+    async availability() {
+      return 'downloadable';
+    },
+    async create(opts) {
+      if (opts?.monitor) {
+        const listeners = [];
+        opts.monitor({
+          addEventListener(_t, fn) {
+            listeners.push(fn);
+          },
+        });
+        listeners.forEach((fn) => fn({ loaded: 0.4 }));
+        listeners.forEach((fn) => fn({ loaded: 1.0 }));
+      }
+      return {
+        async prompt() {
+          return 'Help me fix the mobile menu overlap in `Header.astro` at 390 px. Keep the current layout intact and do not add tailwind. First ask for the CSS rules if not provided, then confirm 0 px overflow at 390 px.';
+        },
+        destroy() {
+          destroyed = true;
+        },
+      };
+    },
+  };
+
+  assert.equal(await checkOnDeviceAIAvailability(mockApi), 'downloadable');
+  const goodOut = await runOnDevicePromptRewrite({
+    originalPrompt: 'fix mobile menu overlap in `Header.astro` at 390px, keep the current layout and do not add tailwind',
+    correctedPrompt: 'fix mobile menu overlap in `Header.astro` at 390px, keep the current layout and do not add tailwind',
+    ruleBasedRewrite: 'Rule rewrite',
+    resolvedGoal: 'debug',
+    goalLabel: 'Debug an issue',
+    api: mockApi,
+    onProgress: (p) => progressEvents.push(p),
+  });
+  assert.equal(goodOut.ok, true);
+  assert.deepEqual(progressEvents, [40, 100]);
+  assert.equal(destroyed, true, 'LanguageModel session must be destroyed after completion');
 });
